@@ -1,0 +1,69 @@
+'use client';
+
+import { Button } from '@gabiliz/forge-react/button';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+
+const sections = [
+  {
+    title: 'Guides',
+    links: [
+      ['/', 'Overview'],
+      ['/getting-started', 'Getting started'],
+      ['/theming', 'Theming'],
+      ['/tokens', 'Tokens'],
+      ['/accessibility', 'Accessibility'],
+    ],
+  },
+  {
+    title: 'Components',
+    links: [
+      ['/components/button', 'Button'],
+      ['/components/text-field', 'TextField'],
+      ['/components/dialog', 'Dialog'],
+      ['/components/combobox', 'Combobox'],
+      ['/components/calendar', 'Calendar'],
+      ['/components/date-picker', 'DatePicker'],
+    ],
+  },
+] as const;
+
+export function Nav() {
+  const pathname = usePathname();
+  // Only matters on small screens, where the links start collapsed.
+  const [open, setOpen] = useState(false);
+  return (
+    <nav aria-label="Documentation" className="nav">
+      <Button
+        className="nav-toggle"
+        variant="outline"
+        aria-expanded={open}
+        aria-controls="nav-links"
+        onClick={() => setOpen(!open)}
+      >
+        Menu
+      </Button>
+      <div id="nav-links" className="nav-links" data-open={open}>
+        {sections.map(({ title, links }) => (
+          <div key={title}>
+            <p className="nav-title">{title}</p>
+            <ul>
+              {links.map(([href, label]) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={pathname === href ? 'page' : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}

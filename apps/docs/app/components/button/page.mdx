@@ -1,0 +1,21 @@
+# Button
+
+Triggers an action. Follows the [Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+
+<Example name="button-variants" />
+
+It renders a `<button type="button">`, so it does not submit forms unless you set `type="submit"`.
+
+## As a link
+
+Use `asChild` when the action is navigation. The child keeps its own element and gets the button styles.
+
+<Example name="button-link" />
+
+`disabled` has no effect on links. Leave the link out instead.
+
+## Props
+
+Other props go to the `<button>` element.
+
+<PropsTable of="Button" />

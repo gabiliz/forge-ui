@@ -1,0 +1,113 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const app = join(import.meta.dirname, '../app');
+const routes = (readdirSync(app, { recursive: true }) as string[])
+  .filter((file) => file.endsWith('page.mdx'))
+  .map((file) => `/${file.replace(/\/?page\.mdx$/, '')}`);
+
+const themes = ['light', 'dark', 'high-contrast'] as const;
+
+/** Collects console errors, uncaught exceptions and failed requests while a page is used. */
+function watchErrors(page: import('@playwright/test').Page) {
+  const errors: string[] = [];
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+  });
+  return errors;
+}
+
+for (const route of routes) {
+  for (const theme of themes) {
+    test(`${route} (${theme}) has no axe violations or errors`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await page.addInitScript((value) => localStorage.setItem('forge-theme', value), theme);
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      // Open every code block so its contrast is checked too.
+      for (const summary of await page.locator('summary').all()) await summary.click();
+
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+      ).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
+test('open popups have no axe violations', async ({ page }) => {
+  await page.goto('/components/dialog');
+  await page.getByRole('button', { name: 'Edit profile' }).click();
+  await expect(page.getByRole('dialog', { name: 'Edit profile' })).toBeVisible();
+  // Contrast is only meaningful once the entry animation has finished.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.goto('/components/combobox');
+  await page.getByRole('combobox', { name: 'City' }).press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.goto('/components/date-picker');
+  await page.getByRole('button', { name: /Appointment/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('the theme choice survives a reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Theme').selectOption('dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByLabel('Theme')).toHaveValue('dark');
+});
+
+test('the calendar uses the visitor’s date and locale', async ({ page }) => {
+  await page.goto('/components/calendar');
+  const today = await page.evaluate(() => {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((n) => String(n).padStart(2, '0'))
+      .join('-');
+  });
+  const calendar = page.getByRole('grid').first();
+  await expect(calendar.locator('[aria-current="date"]')).toHaveAttribute('data-date', today);
+  await expect(calendar.getByRole('columnheader').first()).toHaveText('dom.');
+});
+
+test('virtualized options stay visible while paging with the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByRole('combobox', { name: 'Part number' });
+  await input.press('ArrowDown');
+  for (let i = 0; i < 30; i++) await input.press('PageDown');
+  const id = await input.getAttribute('aria-activedescendant');
+  await expect(page.locator(`[id="${id}"]`)).toHaveText('Part 00300');
+  await expect(page.locator(`[id="${id}"]`)).toBeInViewport({ ratio: 1 });
+  expect(await page.getByRole('option').count()).toBeLessThan(40);
+});
+
+test('the menu is collapsed on small screens and works from the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const link = page.getByRole('link', { name: 'TextField' });
+  await expect(link).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).press('Enter');
+  await expect(link).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await link.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'TextField' })).toBeVisible();
+  await expect(link).toBeHidden();
+});
+
+test('a Button rendered as a link looks like a button', async ({ page }) => {
+  await page.goto('/components/button');
+  const color = await page
+    .getByRole('button', { name: 'Outline' })
+    .evaluate((element) => getComputedStyle(element).color);
+  await expect(page.getByRole('link', { name: 'Get started' })).toHaveCSS('color', color);
+});

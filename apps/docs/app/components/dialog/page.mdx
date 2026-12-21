@@ -1,0 +1,32 @@
+# Dialog
+
+A modal window for a short task. Follows the [Dialog (Modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+<Example name="dialog-basic" />
+
+## Behavior
+
+- Focus moves into the dialog when it opens and returns to the trigger when it closes.
+- The page behind is inert and does not scroll.
+- Escape or a click on the overlay closes it. With nested dialogs, Escape closes only the innermost one.
+
+## Keep it open
+
+Call `preventDefault()` to stop a dismissal, for example when there are unsaved changes.
+
+```tsx
+<DialogContent
+  onEscapeKeyDown={(event) => hasChanges && event.preventDefault()}
+  onOverlayClick={(event) => hasChanges && event.preventDefault()}
+>
+```
+
+## Dialog props
+
+<PropsTable of="Dialog" />
+
+## DialogContent props
+
+Other props go to the dialog's `<div>`.
+
+<PropsTable of="DialogContent" />

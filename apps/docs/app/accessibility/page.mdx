@@ -1,0 +1,19 @@
+# Accessibility
+
+Each component follows a pattern from the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/), linked from its page.
+
+## What is tested
+
+- **Automated checks.** Component tests run axe-core.
+- **Keyboard.** Tests cover focus order, focus trapping, focus return and the keys of each pattern.
+- **Contrast.** Text tokens meet WCAG AA (4.5:1) in light and dark, and AAA (7:1) in high contrast. Focus indicators meet 3:1.
+
+## What is not tested yet
+
+Components have not been tested by hand with VoiceOver, NVDA or JAWS. Automated tools find only part of the problems, so test your own flows with the screen readers your users have.
+
+## What you still need to do
+
+- Give every field a clear `label`, and every dialog a `DialogTitle`.
+- Write error messages that say how to fix the problem.
+- Translate built-in text. `Calendar` has `labels` for its buttons, and `Combobox` has `emptyMessage`. The other built-in strings are in English for now.

@@ -1,0 +1,241 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* In the library's base layer, so a Button rendered as a link keeps the button color. */
+@layer forge.base {
+  a {
+    color: var(--forge-color-accent-fg);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--forge-space-2);
+  inset-inline-start: var(--forge-space-2);
+  z-index: 10;
+  padding: var(--forge-space-2) var(--forge-space-4);
+  background: var(--forge-color-bg-canvas);
+}
+
+.skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--forge-space-3) var(--forge-space-6);
+  border-block-end: 1px solid var(--forge-color-border-default);
+}
+
+.brand {
+  color: inherit;
+  font-weight: var(--forge-font-weight-bold);
+  text-decoration: none;
+}
+
+.theme-select {
+  display: flex;
+  align-items: center;
+  gap: var(--forge-space-2);
+  font-size: var(--forge-font-size-sm);
+}
+
+.theme-select select {
+  min-block-size: 2rem;
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-sm);
+  background: var(--forge-color-bg-canvas);
+  color: inherit;
+  font: inherit;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 48rem);
+  gap: var(--forge-space-12);
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: var(--forge-space-8) var(--forge-space-6) var(--forge-space-16);
+}
+
+.nav ul {
+  margin: 0 0 var(--forge-space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.nav a {
+  display: block;
+  padding: var(--forge-space-1) var(--forge-space-3);
+  border-inline-start: 2px solid var(--forge-color-border-default);
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--forge-color-fg-default);
+}
+
+.nav a[aria-current="page"] {
+  border-color: var(--forge-color-accent-fg);
+  color: var(--forge-color-accent-fg);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.nav-title {
+  margin: 0 0 var(--forge-space-2);
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.nav-toggle {
+  display: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+main > h1 {
+  margin-block-start: 0;
+  font-size: var(--forge-font-size-3xl);
+  line-height: var(--forge-font-line-height-tight);
+}
+
+main > h2 {
+  margin-block-start: var(--forge-space-10);
+}
+
+code {
+  font-family: var(--forge-font-family-mono);
+  font-size: 0.875em;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--forge-radius-sm);
+  background: var(--forge-color-bg-subtle);
+}
+
+pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--forge-space-4);
+  border-radius: var(--forge-radius-md);
+  font-size: var(--forge-font-size-sm);
+}
+
+main > pre {
+  margin-block: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+}
+
+/* Shiki writes both palettes as variables; pick one with the same rules the tokens use. */
+.shiki,
+.shiki span {
+  background-color: var(--shiki-light-bg);
+  color: var(--shiki-light);
+}
+
+:is([data-theme="dark"], [data-theme="high-contrast"]) :is(.shiki, .shiki span) {
+  background-color: var(--shiki-dark-bg);
+  color: var(--shiki-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) :is(.shiki, .shiki span) {
+    background-color: var(--shiki-dark-bg);
+    color: var(--shiki-dark);
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-block: var(--forge-space-4);
+}
+
+table:not([role="grid"]) {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--forge-font-size-sm);
+}
+
+table:not([role="grid"]) :is(th, td) {
+  padding: var(--forge-space-2) var(--forge-space-3);
+  border-block-end: 1px solid var(--forge-color-border-default);
+  text-align: start;
+  vertical-align: top;
+}
+
+.required {
+  color: var(--forge-color-danger-fg);
+  font-weight: var(--forge-font-weight-regular);
+}
+
+.example {
+  margin-block: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-lg);
+}
+
+.example-preview {
+  padding: var(--forge-space-6);
+}
+
+.example summary {
+  padding: var(--forge-space-2) var(--forge-space-4);
+  border-block-start: 1px solid var(--forge-color-border-default);
+  font-size: var(--forge-font-size-sm);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-3);
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.narrow {
+  max-inline-size: 22rem;
+}
+
+@media (max-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--forge-space-6);
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-links {
+    margin-block-start: var(--forge-space-4);
+  }
+
+  .nav-links[data-open="false"] {
+    display: none;
+  }
+}
+
+.swatch {
+  inline-size: 3rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-sm);
+}

@@ -42,7 +42,7 @@ jobs:
       - name: Bundle size budgets
         run: pnpm size
 
-      - name: Docs in Chrome (axe in every theme)
+      - name: Docs and Token Studio in Chrome (axe in every theme)
         run: pnpm test:e2e
 
       - name: Build Storybook

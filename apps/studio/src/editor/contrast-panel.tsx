@@ -19,45 +19,48 @@ export function ContrastPanel({ results, theme }: { results: ContrastResult[]; t
         {elsewhere.length > 0 &&
           ` Failing in other themes: ${[...new Set(elsewhere.map((r) => r.theme))].join(', ')}.`}
       </p>
-      <table>
-        <caption>Pairs in the {theme} theme.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Pair</th>
-            <th scope="col">Sample</th>
-            <th scope="col">Ratio</th>
-            <th scope="col">Needs</th>
-            <th scope="col">Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.foreground}/${row.background}`}>
-              <th scope="row">
-                {row.foreground} on {row.background}
-              </th>
-              <td>
-                <span
-                  aria-hidden="true"
-                  className="sample"
-                  data-kind={row.kind}
-                  style={{
-                    color: row.foregroundColor ?? undefined,
-                    backgroundColor: row.backgroundColor ?? undefined,
-                  }}
-                >
-                  {row.kind === 'text' ? 'Aa' : ''}
-                </span>
-              </td>
-              <td>{formatRatio(row.ratio)}</td>
-              <td>{row.required}</td>
-              <td className="result" data-pass={row.pass}>
-                {row.pass ? `Pass ${row.level}` : 'Fail'}
-              </td>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions must be focusable (WCAG 2.1.1). */}
+      <section className="table-scroll" aria-label="Contrast pairs" tabIndex={0}>
+        <table>
+          <caption>Pairs in the {theme} theme.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pair</th>
+              <th scope="col">Sample</th>
+              <th scope="col">Ratio</th>
+              <th scope="col">Needs</th>
+              <th scope="col">Result</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={`${row.foreground}/${row.background}`}>
+                <th scope="row">
+                  {row.foreground} on {row.background}
+                </th>
+                <td>
+                  <span
+                    aria-hidden="true"
+                    className="sample"
+                    data-kind={row.kind}
+                    style={{
+                      color: row.foregroundColor ?? undefined,
+                      backgroundColor: row.backgroundColor ?? undefined,
+                    }}
+                  >
+                    {row.kind === 'text' ? 'Aa' : ''}
+                  </span>
+                </td>
+                <td>{formatRatio(row.ratio)}</td>
+                <td>{row.required}</td>
+                <td className="result" data-pass={row.pass}>
+                  {row.pass ? `Pass ${row.level}` : 'Fail'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </section>
   );
 }

@@ -201,15 +201,35 @@ for (const theme of ['light', 'dark', 'high-contrast']) {
   });
 }
 
-test('no page scrolls sideways on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('no page scrolls sideways on a narrow screen', async ({ page }) => {
+  // 320px is the width WCAG 1.4.10 (Reflow) asks for.
+  await page.setViewportSize({ width: 320, height: 800 });
   await createSet(page, 'Phone');
-  const overflow = () =>
-    page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  // Fallback fonts are wider on some systems, so check with a wide one everywhere.
+  const widen = () =>
+    page.evaluate(() =>
+      document.documentElement.style.setProperty(
+        '--forge-font-family-sans',
+        'Verdana, "DejaVu Sans"',
+      ),
     );
-  expect(await overflow()).toBe(0);
+  const overflowing = () =>
+    page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= width) return [];
+      return [...document.querySelectorAll('body *')]
+        .filter((element) => element.getBoundingClientRect().right > width + 1)
+        .map((element) => `${element.tagName}.${element.className}`);
+    });
+  await widen();
+  for (const group of ['Theme colors', 'Palette', 'Typography', 'Shadows']) {
+    await openGroup(page, group);
+    expect(await overflowing()).toEqual([]);
+  }
   await page.getByRole('link', { name: 'History and releases' }).click();
   await expect(page.getByRole('heading', { name: 'Versions' })).toBeVisible();
-  expect(await overflow()).toBe(0);
+  expect(await overflowing()).toEqual([]);
+  await page.getByRole('link', { name: 'Token Studio' }).click();
+  await expect(page.getByRole('heading', { name: 'New token set' })).toBeVisible();
+  expect(await overflowing()).toEqual([]);
 });

@@ -15,6 +15,7 @@ export default defineConfig({
     lib: {
       entry: resolve(import.meta.dirname, 'src/index.ts'),
       formats: ['es'],
+      cssFileName: 'components',
     },
     rollupOptions: {
       external: (id) => externals.some((dep) => id === dep || id.startsWith(`${dep}/`)),

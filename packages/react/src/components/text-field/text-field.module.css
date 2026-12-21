@@ -1,0 +1,61 @@
+@layer forge.components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-1);
+  }
+
+  .label {
+    font-size: var(--forge-font-size-sm);
+    font-weight: var(--forge-font-weight-medium);
+    color: var(--forge-color-fg-default);
+  }
+
+  .required {
+    margin-inline-start: var(--forge-space-1);
+    color: var(--forge-color-danger-fg);
+  }
+
+  .description,
+  .error {
+    margin: 0;
+    font-size: var(--forge-font-size-sm);
+  }
+
+  .description {
+    color: var(--forge-color-fg-muted);
+  }
+
+  .error {
+    color: var(--forge-color-danger-fg);
+  }
+
+  .input {
+    min-block-size: 2.5rem;
+    padding-inline: var(--forge-space-3);
+    border: 1px solid var(--forge-color-border-strong);
+    border-radius: var(--forge-radius-md);
+    background-color: var(--forge-color-bg-canvas);
+    color: var(--forge-color-fg-default);
+    font: inherit;
+    font-size: var(--forge-font-size-md);
+  }
+
+  .input::placeholder {
+    color: var(--forge-color-fg-muted);
+  }
+
+  .input:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--forge-color-danger-fg);
+  }
+
+  .input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}

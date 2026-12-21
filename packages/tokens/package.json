@@ -44,6 +44,7 @@
   },
   "devDependencies": {
     "@gabiliz/forge-config": "workspace:*",
+    "@gabiliz/forge-shared": "workspace:^",
     "@types/node": "^24.19.5",
     "style-dictionary": "^5.8.1",
     "typescript": "~6.0.3",

@@ -1,0 +1,147 @@
+import { Button } from '@gabiliz/forge-react/button';
+import {
+  checkContrast,
+  checkDocument,
+  listTokens,
+  THEME_NAMES,
+  type ThemeName,
+  type Token,
+  type TokenSet,
+} from '@gabiliz/forge-shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { api, queries } from '../api.ts';
+import { ContrastPanel } from '../editor/contrast-panel.tsx';
+import { TokenRow } from '../editor/fields.tsx';
+import { Preview } from '../editor/preview.tsx';
+import { SaveDialog } from '../editor/save-dialog.tsx';
+import { useDraft } from '../editor/use-draft.ts';
+import { Select } from '../select.tsx';
+import { ErrorMessage, Loading } from './messages.tsx';
+import { SetHeader } from './set-header.tsx';
+
+const GROUPS: { name: string; has: (token: Token, theme: ThemeName) => boolean }[] = [
+  { name: 'Theme colors', has: (token, theme) => token.file === `themes/${theme}.json` },
+  { name: 'Palette', has: (token) => token.file === 'core/color.json' },
+  { name: 'Typography', has: (token) => token.path.startsWith('font.') },
+  { name: 'Spacing', has: (token) => token.path.startsWith('space.') },
+  { name: 'Radius', has: (token) => token.path.startsWith('radius.') },
+  { name: 'Shadows', has: (token) => token.path.startsWith('shadow.') },
+];
+
+const THEME_OPTIONS = THEME_NAMES.map((name) => ({ value: name, label: name }));
+
+export function EditorPage() {
+  const { id = '' } = useParams();
+  const set = useQuery(queries.set(id));
+  if (set.isPending) return <Loading />;
+  if (set.isError) return <ErrorMessage error={set.error} />;
+  // The key starts a new draft when the route changes from one set to another.
+  return <Editor key={id} set={set.data} />;
+}
+
+function Editor({ set }: { set: TokenSet }) {
+  const queryClient = useQueryClient();
+  const { document, changes, setValue, reset, clear } = useDraft(set.id, set.version.document);
+  const [theme, setTheme] = useState<ThemeName>('light');
+  const [groupName, setGroupName] = useState('Theme colors');
+  const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
+
+  const tokens = useMemo(() => listTokens(document), [document]);
+  const palette = useMemo(() => tokens.filter((t) => t.file === 'core/color.json'), [tokens]);
+  const errors = useMemo(
+    () => new Map(checkDocument(document).map(({ id, message }) => [id, message])),
+    [document],
+  );
+  const contrast = useMemo(() => checkContrast(document), [document]);
+  const changed = new Set(changes.map((change) => change.id));
+  const group = GROUPS.find(({ name }) => name === groupName);
+  const canSave =
+    changes.length > 0 && errors.size === 0 && contrast.every((result) => result.pass);
+
+  return (
+    <>
+      <title>{`${set.name} · Token Studio`}</title>
+      <SetHeader id={set.id} name={set.name}>
+        {changes.length > 0 && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              clear();
+              setStatus({ text: 'Changes discarded.', saved: false });
+            }}
+          >
+            Discard changes
+          </Button>
+        )}
+        <SaveDialog
+          disabled={!canSave}
+          changeCount={changes.length}
+          save={(message) =>
+            api.saveSet(set.id, { baseVersionId: set.version.id, message, document })
+          }
+          onSaved={(version) => {
+            queryClient.setQueryData(queries.set(set.id).queryKey, { ...set, version });
+            queryClient.invalidateQueries({ queryKey: queries.versions(set.id).queryKey });
+            queryClient.invalidateQueries({ queryKey: queries.sets.queryKey, exact: true });
+            clear();
+            setStatus({ text: `Version ${version.number} saved.`, saved: true });
+          }}
+          onStale={() => {
+            queryClient.invalidateQueries({ queryKey: queries.set(set.id).queryKey });
+            setStatus({
+              text: 'A newer version was saved in the meantime. Your edits now apply on top of it. Review them and save again.',
+              saved: false,
+            });
+          }}
+        />
+      </SetHeader>
+      <p role="status" className="muted">
+        {status?.text ?? `Editing version ${set.version.number}.`}{' '}
+        {changes.length > 0 && `Unsaved changes: ${changes.length}.`}
+        {status?.saved && changes.length === 0 && (
+          <Link to={`/sets/${set.id}/history`}>Release it</Link>
+        )}
+        {errors.size > 0 && ` Invalid values: ${errors.size}.`}
+      </p>
+
+      <div className="editor">
+        <section aria-labelledby="tokens-title" className="editor-tokens">
+          <h2 id="tokens-title">Tokens</h2>
+          <div className="row">
+            <Select
+              label="Group"
+              options={GROUPS.map(({ name }) => ({ value: name, label: name }))}
+              value={groupName}
+              onChange={(event) => setGroupName(event.target.value)}
+            />
+            <Select
+              label="Preview theme"
+              options={THEME_OPTIONS}
+              value={theme}
+              onChange={(event) => setTheme(event.target.value as ThemeName)}
+            />
+          </div>
+          <ul className="token-list">
+            {tokens
+              .filter((token) => group?.has(token, theme))
+              .map((token) => (
+                <TokenRow
+                  key={token.id}
+                  token={token}
+                  changed={changed.has(token.id)}
+                  error={errors.get(token.id)}
+                  palette={palette}
+                  onChange={setValue}
+                  onReset={reset}
+                />
+              ))}
+          </ul>
+        </section>
+        <Preview document={document} theme={theme} />
+        <ContrastPanel results={contrast} theme={theme} />
+      </div>
+    </>
+  );
+}

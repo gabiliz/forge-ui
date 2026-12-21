@@ -1,0 +1,118 @@
+@layer forge.components {
+  .calendar {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--forge-space-2);
+    color: var(--forge-color-fg-default);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--forge-space-2);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--forge-font-size-md);
+    font-weight: var(--forge-font-weight-semibold);
+  }
+
+  /* Point "previous" to the start side and "next" to the end side in RTL. */
+  :dir(rtl) .chevron {
+    transform: scaleX(-1);
+  }
+
+  .grid {
+    border-collapse: separate;
+    border-spacing: 0 var(--forge-space-1);
+  }
+
+  .weekday {
+    padding-block-end: var(--forge-space-1);
+    color: var(--forge-color-fg-muted);
+    font-size: var(--forge-font-size-xs);
+    font-weight: var(--forge-font-weight-medium);
+  }
+
+  .grid td {
+    padding: 0;
+    text-align: center;
+  }
+
+  .day {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--forge-radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--forge-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .day:hover:not([aria-disabled="true"]) {
+    background-color: var(--forge-color-bg-subtle);
+  }
+
+  .day:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 1px;
+  }
+
+  .day[aria-current="date"] {
+    border-color: var(--forge-color-border-strong);
+    font-weight: var(--forge-font-weight-semibold);
+  }
+
+  .day[aria-disabled="true"] {
+    color: var(--forge-color-fg-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  [aria-selected="true"] > .day,
+  [aria-selected="true"] > .day:hover:not([aria-disabled="true"]) {
+    background-color: var(--forge-color-accent-default);
+    color: var(--forge-color-fg-on-accent);
+  }
+
+  /* Range: a continuous band between the edges. */
+  [data-range="middle"] {
+    background-color: var(--forge-color-bg-subtle);
+  }
+
+  [data-range="middle"] > .day,
+  [data-range="middle"] > .day:hover:not([aria-disabled="true"]) {
+    background-color: transparent;
+    color: var(--forge-color-fg-default);
+  }
+
+  /* Half-band behind the edges, toward the inside of the range (mirrored in RTL). */
+  [data-range="start"] {
+    background: linear-gradient(to right, transparent 50%, var(--forge-color-bg-subtle) 50%);
+  }
+
+  [data-range="end"] {
+    background: linear-gradient(to left, transparent 50%, var(--forge-color-bg-subtle) 50%);
+  }
+
+  :dir(rtl) [data-range="start"] {
+    background: linear-gradient(to left, transparent 50%, var(--forge-color-bg-subtle) 50%);
+  }
+
+  :dir(rtl) [data-range="end"] {
+    background: linear-gradient(to right, transparent 50%, var(--forge-color-bg-subtle) 50%);
+  }
+
+  @media (forced-colors: active) {
+    [aria-selected="true"] > .day {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

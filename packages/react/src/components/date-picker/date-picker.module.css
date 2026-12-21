@@ -1,0 +1,33 @@
+@layer forge.components {
+  .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--forge-space-2);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .placeholder {
+    color: var(--forge-color-fg-muted);
+  }
+
+  .icon {
+    flex-shrink: 0;
+    color: var(--forge-color-fg-muted);
+  }
+
+  .popup {
+    z-index: 1100;
+    overflow: auto;
+    padding: var(--forge-space-3);
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-lg);
+    background-color: var(--forge-color-bg-surface);
+    box-shadow: var(--forge-shadow-lg);
+  }
+
+  .popup:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+  }
+}

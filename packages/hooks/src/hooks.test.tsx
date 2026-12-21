@@ -176,3 +176,24 @@ describe('useInertOthers', () => {
     alreadyInert.remove();
   });
 });
+
+function AutoFocusTrap() {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} tabIndex={-1}>
+      <button type="button">first</button>
+      {/* biome-ignore lint/a11y/noAutofocus: testing that the trap respects autofocus. */}
+      <button type="button" autoFocus>
+        autofocused
+      </button>
+    </div>
+  );
+}
+
+describe('useFocusTrap with content that focuses itself', () => {
+  it('keeps focus that is already inside the container', () => {
+    render(<AutoFocusTrap />);
+    expect(screen.getByRole('button', { name: 'autofocused' })).toHaveFocus();
+  });
+});

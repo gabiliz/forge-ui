@@ -1,9 +1,12 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import { getTabbableElements } from './focusable';
 
 export interface UseFocusTrapOptions {
   enabled?: boolean;
-  /** Element to focus on activation. Defaults to the first tabbable element, then the container. */
+  /**
+   * Element to focus on activation. Without it, focus that content already placed inside the
+   * container is kept; otherwise the first tabbable element, then the container, gets focus.
+   */
   initialFocus?: RefObject<HTMLElement | null> | undefined;
   /** Move focus back to whatever had it before activation. Defaults to `true`. */
   returnFocus?: boolean;
@@ -23,17 +26,30 @@ export function useFocusTrap(
   { enabled = true, initialFocus, returnFocus = true }: UseFocusTrapOptions = {},
 ) {
   const lastFocused = useRef<HTMLElement | null>(null);
+  const returnTarget = useRef<HTMLElement | null>(null);
+
+  // Layout effects run before every passive effect, so this still sees the trigger even when
+  // content focuses itself in a child useEffect (autoFocus).
+  useLayoutEffect(() => {
+    if (enabled) returnTarget.current = document.activeElement as HTMLElement | null;
+  }, [enabled]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!enabled || !container) return;
 
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previouslyFocused = returnTarget.current;
     trapStack.push(container);
 
-    const target = initialFocus?.current ?? getTabbableElements(container)[0] ?? container;
-    target.focus();
-    lastFocused.current = target;
+    const active = document.activeElement as HTMLElement | null;
+    if (!initialFocus?.current && active && container.contains(active)) {
+      // Content already placed focus itself (child effects run first, e.g. an autoFocus calendar day).
+      lastFocused.current = active;
+    } else {
+      const target = initialFocus?.current ?? getTabbableElements(container)[0] ?? container;
+      target.focus();
+      lastFocused.current = target;
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || !isTopmost(container)) return;

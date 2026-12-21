@@ -1,0 +1,80 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  importFileExtension    = "ts"
+  generatedFileExtension = "ts"
+  moduleFormat           = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String         @id @default(uuid()) @db.Uuid
+  githubId  Int            @unique
+  login     String
+  name      String
+  createdAt DateTime       @default(now())
+  sessions  Session[]
+  tokenSets TokenSet[]
+  versions  TokenVersion[]
+}
+
+/// A signed-in browser. The cookie holds a random token; only its hash is stored.
+model Session {
+  tokenHash   String   @id
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// GitHub user access token, encrypted with SESSION_SECRET (AES-256-GCM).
+  accessToken String
+  expiresAt   DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model TokenSet {
+  id        String         @id @default(uuid()) @db.Uuid
+  name      String
+  ownerId   String         @db.Uuid
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  versions  TokenVersion[]
+
+  @@index([ownerId])
+}
+
+/// Immutable: saving always adds a version.
+model TokenVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  tokenSetId  String   @db.Uuid
+  tokenSet    TokenSet @relation(fields: [tokenSetId], references: [id], onDelete: Cascade)
+  number      Int
+  /// `json` keeps the key order of the token files. `jsonb` does not.
+  json        Json     @db.Json
+  message     String
+  createdById String   @db.Uuid
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  release     Release?
+
+  /// Two saves from the same base version race for the same number, and one of them loses.
+  @@unique([tokenSetId, number])
+}
+
+enum ReleaseStatus {
+  PENDING
+  OPENED
+  FAILED
+}
+
+model Release {
+  id             String        @id @default(uuid()) @db.Uuid
+  tokenVersionId String        @unique @db.Uuid
+  tokenVersion   TokenVersion  @relation(fields: [tokenVersionId], references: [id], onDelete: Cascade)
+  status         ReleaseStatus @default(PENDING)
+  prUrl          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}

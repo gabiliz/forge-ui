@@ -1,0 +1,20 @@
+# Database for the Token Studio API in development.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: forge
+      POSTGRES_DB: forge
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while it creates the database, Postgres only answers on its Unix socket.
+      test: ["CMD-SHELL", "pg_isready -U forge -h 127.0.0.1"]
+      interval: 1s
+      retries: 30
+
+volumes:
+  postgres:

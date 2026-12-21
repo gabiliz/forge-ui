@@ -1,0 +1,235 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** Fails a test when the page logs an error or breaks the content security policy. */
+const test = base.extend<{ allowedErrors: RegExp }>({
+  // The first request of a signed-out visitor asks who they are, and Chrome logs the 401.
+  allowedErrors: [/status of 401/, { option: true }],
+  page: async ({ page, allowedErrors }, use) => {
+    const errors: string[] = [];
+    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+    page.on('pageerror', (error) => errors.push(error.message));
+    await use(page);
+    expect(errors.filter((text) => !allowedErrors.test(text))).toEqual([]);
+  },
+});
+
+async function expectNoViolations(page: Page) {
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
+}
+
+async function signIn(page: Page) {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByRole('heading', { name: 'Token sets' })).toBeVisible();
+}
+
+async function createSet(page: Page, name: string) {
+  await signIn(page);
+  await page.getByLabel('Name').fill(name);
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+const openGroup = (page: Page, name: string) => page.getByLabel('Group').selectOption(name);
+
+async function save(page: Page, message: string) {
+  await page.getByRole('button', { name: 'Save version' }).click();
+  await page.getByLabel('What changed?').fill(message);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+}
+
+test('edit, preview, save, compare and release', async ({ page }) => {
+  await createSet(page, 'Brand refresh');
+  const saveButton = page.getByRole('button', { name: 'Save version' });
+  await expect(saveButton).toBeDisabled();
+
+  await openGroup(page, 'Palette');
+  await page.getByRole('textbox', { name: 'blue.600', exact: true }).fill('#0b5cad');
+  // The published Button follows the unsaved token. The Studio's own buttons do not.
+  await expect(page.getByTestId('preview').getByRole('button', { name: 'Solid' })).toHaveCSS(
+    'background-color',
+    'rgb(11, 92, 173)',
+  );
+  await expect(saveButton).toHaveCSS('background-color', 'rgb(37, 87, 214)');
+
+  await save(page, 'Calmer accent');
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  await expect(saveButton).toBeDisabled();
+  await page.getByRole('link', { name: 'Release it' }).click();
+
+  const row = page.getByRole('row', { name: /blue\.600/ });
+  await expect(row).toContainText('#2557d6');
+  await expect(row).toContainText('#0b5cad');
+
+  await page.getByRole('button', { name: 'Release version 2' }).click();
+  await page.getByLabel('Version bump').selectOption('minor');
+  await expect(page.getByLabel('Changelog entry')).toHaveValue('Calmer accent');
+  await page.getByRole('button', { name: 'Open pull request' }).click();
+
+  const link = page.getByRole('link', { name: /Pull request for version 2/ });
+  await expect(link).toBeVisible();
+  const pull = await (await fetch((await link.getAttribute('href')) ?? '')).text();
+  expect(pull).toContain('"@gabiliz/forge-tokens": minor');
+  expect(pull).toContain('=== packages/tokens/src/core/color.json');
+});
+
+test('low contrast and invalid values block saving', async ({ page }) => {
+  await createSet(page, 'Contrast');
+  const saveButton = page.getByRole('button', { name: 'Save version' });
+  await openGroup(page, 'Palette');
+  const muted = page.getByRole('textbox', { name: 'gray.600', exact: true });
+
+  await muted.fill('#cccccc');
+  await expect(page.getByText('2 of 42 pairs fail.')).toBeVisible();
+  await expect(page.getByRole('row', { name: /fg\.muted on bg\.canvas/ })).toContainText('Fail');
+  await expect(saveButton).toBeDisabled();
+
+  await muted.fill('grey');
+  await expect(muted).toHaveAccessibleDescription(/Use a hex color/);
+  await expect(saveButton).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Reset gray.600' }).click();
+  await expect(muted).toHaveValue('#525b69');
+  await expect(page.getByText('All 42 pairs pass')).toBeVisible();
+  await expect(saveButton).toBeDisabled();
+});
+
+test('theme colors point to the palette, per theme', async ({ page }) => {
+  await createSet(page, 'Themes');
+  await page.getByLabel('Preview theme').selectOption('dark');
+  const field = page.getByRole('combobox', { name: 'accent.default' });
+  await field.fill('blue.700');
+  await field.press('Enter');
+  await expect(page.getByTestId('preview').getByRole('button', { name: 'Solid' })).toHaveCSS(
+    'background-color',
+    'rgb(28, 68, 171)',
+  );
+  await page.getByLabel('Preview theme').selectOption('light');
+  await expect(page.getByTestId('preview').getByRole('button', { name: 'Solid' })).toHaveCSS(
+    'background-color',
+    'rgb(37, 87, 214)',
+  );
+});
+
+test('fields keep half-typed text', async ({ page }) => {
+  await createSet(page, 'Typing');
+  await openGroup(page, 'Typography');
+  const family = page.getByRole('textbox', { name: 'font.family.sans', exact: true });
+  await family.fill('');
+  await family.pressSequentially('Georgia, serif');
+  await expect(family).toHaveValue('Georgia, serif');
+  await expect(page.getByTestId('preview')).toHaveCSS('font-family', 'Georgia, serif');
+  const lineHeight = page.getByRole('textbox', { name: 'font.line-height.normal', exact: true });
+  await lineHeight.fill('');
+  await lineHeight.pressSequentially('1.65');
+  await expect(lineHeight).toHaveValue('1.65');
+  await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+});
+
+test.describe('edits are not lost', () => {
+  test.use({ allowedErrors: /status of (401|409)/ });
+
+  test('after a reload, or when another tab saves first', async ({ page, context }) => {
+    await createSet(page, 'Drafts');
+    await openGroup(page, 'Palette');
+    await page.getByRole('textbox', { name: 'red.700', exact: true }).fill('#901a1d');
+    await page.reload();
+    await expect(page.getByText('Unsaved changes: 1.')).toBeVisible();
+
+    // Another browser profile, so it does not share the draft.
+    const other = await context.browser()?.newContext({ viewport: { width: 1440, height: 900 } });
+    if (!other) throw new Error('No browser');
+    const second = await other.newPage();
+    await signIn(second);
+    await second.goto(page.url());
+    await openGroup(second, 'Palette');
+    await second.getByRole('textbox', { name: 'green.700', exact: true }).fill('#0f4d26');
+    await save(second, 'Green');
+    await expect(second.getByText('Version 2 saved.')).toBeVisible();
+    await other.close();
+
+    await save(page, 'Red');
+    await expect(page.getByText(/A newer version was saved/)).toBeVisible();
+    await openGroup(page, 'Palette');
+    await expect(page.getByRole('textbox', { name: 'green.700', exact: true })).toHaveValue(
+      '#0f4d26',
+    );
+    await expect(page.getByRole('textbox', { name: 'red.700', exact: true })).toHaveValue(
+      '#901a1d',
+    );
+    await save(page, 'Red');
+    await expect(page.getByText('Version 3 saved.')).toBeVisible();
+  });
+});
+
+for (const theme of ['light', 'dark', 'high-contrast']) {
+  test(`every screen passes axe in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('forge-theme', value), theme);
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Sign in with GitHub' })).toBeVisible();
+    await expectNoViolations(page);
+    await createSet(page, `Axe ${theme}`);
+    for (const group of ['Theme colors', 'Palette', 'Typography', 'Spacing', 'Shadows']) {
+      await openGroup(page, group);
+      await expectNoViolations(page);
+    }
+    await openGroup(page, 'Palette');
+    await page.getByRole('textbox', { name: 'gray.600', exact: true }).fill('nope');
+    await page.getByLabel('Group').focus();
+    await expect(page.getByText(/pairs fail/)).toBeVisible();
+    await expectNoViolations(page);
+    await page.getByRole('button', { name: 'Discard changes' }).click();
+    await page.getByRole('textbox', { name: 'blue.600', exact: true }).fill('#0b5cad');
+    await page.getByRole('button', { name: 'Save version' }).click();
+    await expectNoViolations(page);
+    await page.getByLabel('What changed?').fill('Accent');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('link', { name: 'Release it' }).click();
+    await expect(page.getByRole('row', { name: /blue\.600/ })).toBeVisible();
+    await expectNoViolations(page);
+    await page.getByRole('button', { name: 'Release version 2' }).click();
+    await expectNoViolations(page);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('link', { name: 'Token Studio' }).click();
+    await expect(page.getByRole('link', { name: `Axe ${theme}` })).toBeVisible();
+    await expectNoViolations(page);
+  });
+}
+
+test('no page scrolls sideways on a narrow screen', async ({ page }) => {
+  // 320px is the width WCAG 1.4.10 (Reflow) asks for.
+  await page.setViewportSize({ width: 320, height: 800 });
+  await createSet(page, 'Phone');
+  // Fallback fonts are wider on some systems, so check with a wide one everywhere.
+  const widen = () =>
+    page.evaluate(() =>
+      document.documentElement.style.setProperty(
+        '--forge-font-family-sans',
+        'Verdana, "DejaVu Sans"',
+      ),
+    );
+  const overflowing = () =>
+    page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= width) return [];
+      return [...document.querySelectorAll('body *')]
+        .filter((element) => element.getBoundingClientRect().right > width + 1)
+        .map((element) => `${element.tagName}.${element.className}`);
+    });
+  await widen();
+  for (const group of ['Theme colors', 'Palette', 'Typography', 'Shadows']) {
+    await openGroup(page, group);
+    expect(await overflowing()).toEqual([]);
+  }
+  await page.getByRole('link', { name: 'History and releases' }).click();
+  await expect(page.getByRole('heading', { name: 'Versions' })).toBeVisible();
+  expect(await overflowing()).toEqual([]);
+  await page.getByRole('link', { name: 'Token Studio' }).click();
+  await expect(page.getByRole('heading', { name: 'New token set' })).toBeVisible();
+  expect(await overflowing()).toEqual([]);
+});

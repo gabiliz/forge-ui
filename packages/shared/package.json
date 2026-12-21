@@ -1,0 +1,23 @@
+{
+  "name": "@gabiliz/forge-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Token rules (validation, contrast, CSS, diff) and API schemas shared by the Token Studio, its API and the tokens tests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@gabiliz/forge-config": "workspace:^",
+    "@types/node": "^24",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

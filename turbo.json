@@ -15,7 +15,8 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["build"]
+      "dependsOn": ["build"],
+      "passThroughEnv": ["DOCKER_HOST", "TESTCONTAINERS_*"]
     },
     "build-storybook": {
       "dependsOn": ["^build"],
@@ -29,7 +30,7 @@
     },
     "test:e2e": {
       "dependsOn": ["build"],
-      "passThroughEnv": ["CI"]
+      "passThroughEnv": ["CI", "DOCKER_HOST", "TESTCONTAINERS_*"]
     }
   }
 }

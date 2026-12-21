@@ -13,6 +13,6 @@ coverage/
 .next/
 out/
 next-env.d.ts
-apps/docs/generated/
+apps/*/generated/
 test-results/
 playwright-report/

@@ -1,0 +1,103 @@
+@layer forge.components {
+  .control {
+    position: relative;
+    display: flex;
+  }
+
+  .input {
+    flex: 1;
+    padding-inline-end: var(--forge-space-10);
+  }
+
+  .toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--forge-space-10);
+    border: 0;
+    background: none;
+    color: var(--forge-color-fg-muted);
+    cursor: pointer;
+  }
+
+  .toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .popup {
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-md);
+    background-color: var(--forge-color-bg-surface);
+    box-shadow: var(--forge-shadow-md);
+  }
+
+  .listbox {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* No vertical padding: useVirtualList measures clientHeight and places items from the top edge. */
+  }
+
+  .option {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--forge-space-2);
+    padding-inline: var(--forge-space-3);
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+    cursor: default;
+    user-select: none;
+  }
+
+  .option svg {
+    margin-inline-start: auto;
+    color: var(--forge-color-accent-fg);
+  }
+
+  .optionLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .option[data-active] {
+    background-color: var(--forge-color-bg-subtle);
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .option[aria-disabled="true"] {
+    color: var(--forge-color-fg-muted);
+    cursor: not-allowed;
+  }
+
+  .message {
+    padding: var(--forge-space-3);
+    color: var(--forge-color-fg-muted);
+    font-size: var(--forge-font-size-sm);
+  }
+
+  .srOnly {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .option[data-active] {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -26,6 +26,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "^2.1.10",
     "@forge-ui/hooks": "workspace:*",
     "@forge-ui/tokens": "workspace:*"
   },

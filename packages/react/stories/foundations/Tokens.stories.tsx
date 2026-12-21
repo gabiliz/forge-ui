@@ -11,8 +11,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 type Leaf = Record<string, string>;
-const { gray, blue, red, green, amber, ...semantic } = vars.color;
-const palette = { gray, blue, red, green, amber };
+const { gray, blue, red, green, amber, alpha, ...semantic } = vars.color;
+const palette = { gray, blue, red, green, amber, alpha };
 
 /** `var(--forge-color-bg-canvas)` → `--forge-color-bg-canvas` */
 const varName = (ref: string) => ref.slice(4, -1);

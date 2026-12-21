@@ -10,6 +10,9 @@
       },
       "subtle": {
         "$value": "{color.gray.100}"
+      },
+      "overlay": {
+        "$value": "{color.alpha.black-50}"
       }
     },
     "fg": {

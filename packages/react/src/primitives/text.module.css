@@ -1,0 +1,62 @@
+@layer forge.components {
+  .text {
+    margin: 0;
+  }
+
+  .text[data-size="xs"] {
+    font-size: var(--forge-font-size-xs);
+  }
+  .text[data-size="sm"] {
+    font-size: var(--forge-font-size-sm);
+  }
+  .text[data-size="md"] {
+    font-size: var(--forge-font-size-md);
+  }
+  .text[data-size="lg"] {
+    font-size: var(--forge-font-size-lg);
+  }
+  .text[data-size="xl"] {
+    font-size: var(--forge-font-size-xl);
+    line-height: var(--forge-font-line-height-tight);
+  }
+  .text[data-size="2xl"] {
+    font-size: var(--forge-font-size-2xl);
+    line-height: var(--forge-font-line-height-tight);
+  }
+  .text[data-size="3xl"] {
+    font-size: var(--forge-font-size-3xl);
+    line-height: var(--forge-font-line-height-tight);
+  }
+
+  .text[data-weight="regular"] {
+    font-weight: var(--forge-font-weight-regular);
+  }
+  .text[data-weight="medium"] {
+    font-weight: var(--forge-font-weight-medium);
+  }
+  .text[data-weight="semibold"] {
+    font-weight: var(--forge-font-weight-semibold);
+  }
+  .text[data-weight="bold"] {
+    font-weight: var(--forge-font-weight-bold);
+  }
+
+  .text[data-tone="default"] {
+    color: var(--forge-color-fg-default);
+  }
+  .text[data-tone="muted"] {
+    color: var(--forge-color-fg-muted);
+  }
+  .text[data-tone="accent"] {
+    color: var(--forge-color-accent-fg);
+  }
+  .text[data-tone="danger"] {
+    color: var(--forge-color-danger-fg);
+  }
+  .text[data-tone="success"] {
+    color: var(--forge-color-success-fg);
+  }
+  .text[data-tone="warning"] {
+    color: var(--forge-color-warning-fg);
+  }
+}

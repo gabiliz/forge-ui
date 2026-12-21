@@ -31,12 +31,15 @@ CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test and buil
 packages/
   config/   shared tsconfig presets (base, react-library, node)
   tokens/   DTCG JSON in src/{core,themes}, Style Dictionary build in scripts/build.ts
-  react/    @forge-ui/react: theme runtime now, components from milestone 2. Storybook lives here
+  hooks/    @forge-ui/hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, composeRefs)
+  react/    @forge-ui/react: primitives (Slot, Box, Text, Portal, VisuallyHidden), components, theme runtime. Storybook lives here
 apps/       (milestone 4+) docs (Next.js), studio (Vite), api (Fastify)
 docs/adr/   NNNN-kebab-title.md
 ```
 
-Planned packages that do not exist yet: `hooks/` (M2), `icons/`. Create them when their milestone starts, not before.
+Planned packages that do not exist yet: `icons/`. Create it when it is needed, not before.
+
+Inside `packages/react/src`: `primitives/` for unstyled building blocks, `components/<name>/` for each component (`<name>.tsx`, `<name>.module.css`, `<name>.stories.tsx`), and `test/` for shared test helpers (`expectNoAxeViolations`).
 
 ## Conventions
 
@@ -71,6 +74,10 @@ These differ from the spec, which predates current releases:
 - **TypeScript 6.0**: TS 7 (the native compiler) is out, but tools built on the JS compiler API, like Storybook's `react-docgen-typescript`, still expect 6.x. Revisit once they support 7.
 - **Biome** replaces ESLint + Prettier (see STANDARDS.md).
 
-## Open decisions
+## Styling (ADR 0003)
 
-- Styling solution for components (CSS Modules vs vanilla-extract). Needed before milestone 2's first styled component. Record it as ADR 0003. Both work with the current token output: CSS Modules use the `--forge-*` variables, vanilla-extract uses `vars`.
+- Use CSS Modules co-located with the component, with every rule inside `@layer forge.components`.
+- Only use `--forge-*` variables. Add a token instead of a raw value. `src/test/css-tokens.test.ts` fails on unknown variables.
+- Use logical properties (`padding-inline`, `margin-inline-start`) for RTL.
+- Map variants and state to `data-*` and ARIA attributes, not to extra class names.
+- New public exports go in `packages/react/src/index.ts`.

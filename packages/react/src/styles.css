@@ -2,6 +2,8 @@
  * Opt-in global stylesheet: design tokens for every theme plus a minimal base layer.
  * Import once at the app root: `import '@forge-ui/react/styles.css'`.
  */
+@layer forge.base, forge.components;
+
 @import "@forge-ui/tokens/css";
 
 @layer forge.base {

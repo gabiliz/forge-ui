@@ -1,0 +1,71 @@
+@layer forge.components {
+  .root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: var(--forge-space-4);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--forge-color-bg-overlay);
+  }
+
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-4);
+    inline-size: min(32rem, 100%);
+    max-block-size: calc(100dvh - var(--forge-space-8));
+    overflow: auto;
+    padding: var(--forge-space-6);
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-lg);
+    background-color: var(--forge-color-bg-surface);
+    color: var(--forge-color-fg-default);
+    box-shadow: var(--forge-shadow-lg);
+  }
+
+  .content:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--forge-font-size-xl);
+    font-weight: var(--forge-font-weight-semibold);
+    line-height: var(--forge-font-line-height-tight);
+  }
+
+  .description {
+    margin: 0;
+    color: var(--forge-color-fg-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .overlay {
+      animation: fade-in 150ms ease-out;
+    }
+    .content {
+      animation: pop-in 150ms ease-out;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}

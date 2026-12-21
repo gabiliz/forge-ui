@@ -18,12 +18,12 @@ Components need a styled layer on top of headless logic. The spec allowed CSS Mo
 - Every module wraps its rules in `@layer forge.components`. The global stylesheet declares the layer order `forge.base, forge.components` first. Any unlayered consumer CSS therefore wins over library styles without specificity hacks or `!important`.
 - CSS uses logical properties (`padding-inline`, `inset-inline-start`, ...), so RTL works without separate styles.
 - State styling hooks onto ARIA and data attributes (`[aria-invalid="true"]`, `[data-variant="outline"]`, `:disabled`). This keeps the styled layer aligned with the accessible state, and consumers can target the same attributes.
-- Vite library mode extracts all modules into `dist/components.css`. `dist/styles.css` (the public `@forge-ui/react/styles.css`) imports the tokens and that file.
+- Vite library mode extracts all modules into `dist/components.css`. `dist/styles.css` (the public `@gabiliz/forge-react/styles.css`) imports the tokens and that file.
 - A test scans `src/**/*.css` and fails if any `var(--forge-*)` does not exist in the built tokens. This makes up for CSS Modules having no type checking of variable names.
 
 ## Consequences
 
 - The only build dependency is Vite, which already ships CSS Modules support. Storybook needs no extra plugin.
-- Consumers import one stylesheet. Unused components' CSS is not tree-shaken. Revisit with numbers in milestone 4 (size-limit), for example by emitting per-component CSS entry points.
+- Consumers import one stylesheet. Unused components' CSS is not tree-shaken. Measured in milestone 4: all component styles are 2.42 kB gzipped, so one file stays (ADR 0005).
 - Variant props are not type-linked to CSS classes. Variants are mapped to `data-*` attributes, and component tests cover them.
 - Trade-off vs vanilla-extract: no typed `recipes`, but the CSS stays plain and familiar for anyone customizing it.

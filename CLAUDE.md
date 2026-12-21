@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Forge UI is an accessible, headless-first React design system (`@forge-ui/*` on npm), plus a web Token Studio for editing tokens and releasing versions.
+Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*` on npm), plus a web Token Studio for editing tokens and releasing versions.
 
 - Full scope and milestones: `docs/SPEC.md`
 - Cross-project standards: `docs/STANDARDS.md`
@@ -12,18 +12,23 @@ When the spec and this file disagree on a version, this file wins. Deviations ar
 
 Run from the repo root (pnpm workspaces + Turborepo):
 
-| Command                                | What it does                                                      |
-| -------------------------------------- | ----------------------------------------------------------------- |
-| `pnpm i`                               | Install (Node 24, pnpm 10)                                        |
-| `pnpm build`                           | Build all packages (tokens first, via `^build`)                   |
-| `pnpm test`                            | Vitest in every package (builds first; tokens tests read `dist/`) |
-| `pnpm typecheck`                       | `tsc --noEmit` per package                                        |
-| `pnpm lint` / `pnpm lint:fix`          | `biome check` / `biome check --write` across the repo             |
-| `pnpm storybook`                       | Storybook dev server on :6006 (`packages/react`)                  |
-| `pnpm build-storybook`                 | Static Storybook build                                            |
-| `pnpm --filter @forge-ui/tokens build` | Rebuild tokens only                                               |
+| Command                                     | What it does                                                      |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm i`                                    | Install (Node 24, pnpm 10)                                        |
+| `pnpm build`                                | Build all packages (tokens first, via `^build`)                   |
+| `pnpm test`                                 | Vitest in every package (builds first; tokens tests read `dist/`) |
+| `pnpm typecheck`                            | `tsc --noEmit` per package                                        |
+| `pnpm lint` / `pnpm lint:fix`               | `biome check` / `biome check --write` across the repo             |
+| `pnpm storybook`                            | Storybook dev server on :6006 (`packages/react`)                  |
+| `pnpm build-storybook`                      | Static Storybook build                                            |
+| `pnpm test:e2e`                             | Playwright + axe over the built docs site (needs Chrome)          |
+| `pnpm check:package`                        | publint and attw on the published packages                        |
+| `pnpm size`                                 | Bundle budgets (`packages/react/.size-limit.json`)                |
+| `pnpm changeset`                            | Describe a change to a published package                          |
+| `pnpm --filter @gabiliz/forge-docs dev`     | Docs dev server on :3000                                          |
+| `pnpm --filter @gabiliz/forge-tokens build` | Rebuild tokens only                                               |
 
-CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test and build-storybook. Run the same set before calling a task done.
+CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test, check:package, size, test:e2e and build-storybook. Run the same set before calling a task done.
 
 ## Layout
 
@@ -31,9 +36,11 @@ CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test and buil
 packages/
   config/   shared tsconfig presets (base, react-library, node)
   tokens/   DTCG JSON in src/{core,themes}, Style Dictionary build in scripts/build.ts
-  hooks/    @forge-ui/hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, useVirtualList, useOutsidePointerDown, composeRefs)
-  react/    @forge-ui/react: primitives (Slot, Box, Text, Portal, VisuallyHidden), components, theme runtime. Storybook lives here
-apps/       (milestone 4+) docs (Next.js), studio (Vite), api (Fastify)
+  hooks/    @gabiliz/forge-hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, useVirtualList, useOutsidePointerDown, composeRefs)
+  react/    @gabiliz/forge-react: primitives (Slot, Box, Text, Portal, VisuallyHidden), components, theme runtime. Storybook lives here
+apps/
+  docs/     Next.js static export: MDX pages in app/, live examples in examples/, props tables generated from types
+            (milestone 5) studio (Vite), api (Fastify)
 docs/adr/   NNNN-kebab-title.md
 ```
 
@@ -53,7 +60,7 @@ Inside `packages/react/src`: `primitives/` for unstyled building blocks, `compon
   - Every theme must define the same keys (enforced by a test).
   - CSS variables are `--forge-<path>` (for example `--forge-color-bg-canvas`).
   - Components use semantic color tokens, never palette colors.
-  - In TS, reference tokens through `vars` from `@forge-ui/tokens` instead of hand-writing `var(--…)`.
+  - In TS, reference tokens through `vars` from `@gabiliz/forge-tokens` instead of hand-writing `var(--…)`.
   - If you change a color and `test/contrast.test.ts` fails, fix the token. Don't lower the threshold.
 - **Theming:** `data-theme` on `<html>`. No attribute means system (CSS media query). See ADR 0002 before touching `getThemeScript` (the serialized function must stay free of outer references).
 - **Components (M2+):**
@@ -65,6 +72,17 @@ Inside `packages/react/src`: `primitives/` for unstyled building blocks, `compon
 - **Packaging:** ESM only, `preserveModules` (one file per module, tree-shakeable), `sideEffects` limited to CSS, React as a peer dependency.
 - **Tests:** Vitest + Testing Library (jsdom) next to the source as `*.test.ts(x)`. Test behavior through roles, not implementation.
 - **ADRs:** write one for every non-obvious decision. Format: Status / Date / Context / Decision / Consequences.
+
+## Packaging (ADR 0005)
+
+- Relative imports in `packages/*/src` need explicit extensions (`./slot.js`, `./calendar/index.js`), or consumers on NodeNext lose the types.
+- Modules that use client-only React APIs start with `'use client'`. `index.ts` and `theme-script.ts` must not.
+- Guard dev warnings with `process.env.NODE_ENV !== 'production'`. Vite removes `import.meta.env.DEV` from the published build.
+- A new public component needs an entry in `vite.config.ts`, a matching `exports` subpath in `package.json`, a size budget, a docs page and an example.
+- Never read the date, locale or time zone during server render. Use `use-environment.ts`.
+- Keep the `@layer` order at the top of `dist/components.css` (written by `scripts/bundle-css.ts`). Bundlers can hoist that file.
+- `src/test/package-exports.test.ts` checks `dist/`, which unit tests on source cannot see.
+- Changes to published packages need a changeset. Releasing: `docs/RELEASING.md`.
 
 ## Versions
 

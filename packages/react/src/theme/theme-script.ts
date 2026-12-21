@@ -1,4 +1,4 @@
-import { type Theme, themes } from '@forge-ui/tokens';
+import { type Theme, themes } from '@gabiliz/forge-tokens';
 
 export type ThemePreference = Theme | 'system';
 

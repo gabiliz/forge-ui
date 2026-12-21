@@ -1,4 +1,6 @@
-import type { Theme } from '@forge-ui/tokens';
+'use client';
+
+import type { Theme } from '@gabiliz/forge-tokens';
 import {
   createContext,
   type ReactNode,
@@ -13,7 +15,7 @@ import {
   DEFAULT_STORAGE_KEY,
   isThemePreference,
   type ThemePreference,
-} from './theme-script';
+} from './theme-script.js';
 
 export interface ThemeContextValue {
   /** What the user chose, including `system`. */

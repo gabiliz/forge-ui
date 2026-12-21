@@ -1,10 +1,12 @@
+'use client';
+
 import {
   useComposedRefs,
   useControllableState,
   useFocusTrap,
   useInertOthers,
   useScrollLock,
-} from '@forge-ui/hooks';
+} from '@gabiliz/forge-hooks';
 import {
   createContext,
   type HTMLAttributes,
@@ -19,8 +21,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Portal } from '../../primitives/portal';
-import { Button, type ButtonProps } from '../button/button';
+import { Portal } from '../../primitives/portal.js';
+import { Button, type ButtonProps } from '../button/button.js';
 import styles from './dialog.module.css';
 
 interface DialogContextValue {
@@ -142,7 +144,7 @@ function DialogContentImpl({
   useScrollLock();
 
   useEffect(() => {
-    if (import.meta.env.DEV && !document.getElementById(titleId)) {
+    if (process.env.NODE_ENV !== 'production' && !document.getElementById(titleId)) {
       console.warn(
         '[forge-ui] <DialogContent> needs a <DialogTitle> so the dialog has an accessible name.',
       );

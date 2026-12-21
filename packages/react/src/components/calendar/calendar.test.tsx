@@ -1,10 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { expectNoAxeViolations } from '../../test/axe';
-import { DatePicker, DateRangePicker } from '../date-picker/date-picker';
-import { Calendar, RangeCalendar } from './calendar';
-import type { CalendarDate } from './date-utils';
+import { expectNoAxeViolations } from '../../test/axe.js';
+import { DatePicker, DateRangePicker } from '../date-picker/date-picker.js';
+import { Calendar, RangeCalendar } from './calendar.js';
+import type { CalendarDate } from './date-utils.js';
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 const focusedDay = () => document.activeElement?.getAttribute('data-date');

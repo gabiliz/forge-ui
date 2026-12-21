@@ -1,8 +1,24 @@
 {
-  "name": "@forge-ui/tokens",
+  "name": "@gabiliz/forge-tokens",
   "version": "0.0.0",
-  "description": "Forge UI design tokens: DTCG JSON source compiled by Style Dictionary to CSS variables and TypeScript constants.",
+  "description": "Forge UI design tokens as CSS variables and typed TypeScript constants.",
   "license": "MIT",
+  "keywords": [
+    "design-tokens",
+    "css-variables",
+    "theming",
+    "dtcg"
+  ],
+  "homepage": "https://github.com/gabiliz/forge-ui#readme",
+  "bugs": "https://github.com/gabiliz/forge-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabiliz/forge-ui.git",
+    "directory": "packages/tokens"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -23,10 +39,11 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./css ./css/* ./json/*"
   },
   "devDependencies": {
-    "@forge-ui/config": "workspace:*",
+    "@gabiliz/forge-config": "workspace:*",
     "@types/node": "^24.19.5",
     "style-dictionary": "^5.8.1",
     "typescript": "~6.0.3",

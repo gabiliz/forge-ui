@@ -2,8 +2,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { expectNoAxeViolations } from '../../test/axe';
-import { Combobox, type ComboboxItem } from './combobox';
+import { expectNoAxeViolations } from '../../test/axe.js';
+import { Combobox, type ComboboxItem } from './combobox.js';
 
 const fruits: ComboboxItem[] = [
   { value: 'apple', label: 'Apple' },

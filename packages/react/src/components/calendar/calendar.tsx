@@ -1,6 +1,9 @@
-import { useControllableState } from '@forge-ui/hooks';
+'use client';
+
+import { useControllableState } from '@gabiliz/forge-hooks';
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Button } from '../button/button';
+import { useHydrated, useLocale } from '../../primitives/use-environment.js';
+import { Button } from '../button/button.js';
 import styles from './calendar.module.css';
 import {
   addDays,
@@ -18,7 +21,7 @@ import {
   startOfWeek,
   today,
   toISODate,
-} from './date-utils';
+} from './date-utils.js';
 
 export interface CalendarBaseProps {
   /** BCP 47 locale for month/weekday names and the first day of the week. Defaults to the runtime locale. */
@@ -48,13 +51,19 @@ export interface RangeCalendarProps extends CalendarBaseProps {
 }
 
 interface GridProps extends CalendarBaseProps {
-  /** Day that receives focus when the grid is first shown. */
-  initialFocus: CalendarDate;
+  /** Day that receives focus when the grid is first shown. Defaults to today. */
+  initialFocus: CalendarDate | undefined;
   isSelected: (date: CalendarDate) => boolean;
   rangeEdge?: (date: CalendarDate) => 'start' | 'end' | 'middle' | null;
   onSelect: (date: CalendarDate) => void;
   /** Focus or pointer moved to a day (drives the range preview). */
   onDayHover?: (date: CalendarDate) => void;
+}
+
+interface MonthGridProps extends GridProps {
+  initialFocus: CalendarDate;
+  now: CalendarDate | null;
+  concealed: boolean;
 }
 
 /**
@@ -66,7 +75,7 @@ interface GridProps extends CalendarBaseProps {
  * Arrows move by day/week (mirrored in RTL), Home/End go to the start/end of the week,
  * PageUp/PageDown change the month and Shift+PageUp/PageDown the year.
  */
-function CalendarGrid({
+function MonthGrid({
   locale,
   min,
   max,
@@ -76,17 +85,18 @@ function CalendarGrid({
   labels,
   className,
   initialFocus,
+  now,
+  concealed,
   isSelected,
   rangeEdge,
   onSelect,
   onDayHover,
-}: GridProps) {
+}: MonthGridProps) {
   const titleId = useId();
   const gridRef = useRef<HTMLTableElement>(null);
   const [focused, setFocused] = useState(() => clamp(initialFocus, min, max));
   const [shouldFocus, setShouldFocus] = useState(Boolean(autoFocus));
   const firstDay = firstDayOfWeek ?? localeFirstDay(locale);
-  const now = today();
 
   const weeks = useMemo(() => monthGrid(focused, firstDay), [focused, firstDay]);
   const dayFormatter = useMemo(
@@ -142,7 +152,10 @@ function CalendarGrid({
   const title = formatDate(focused, locale, { month: 'long', year: 'numeric' });
 
   return (
-    <div className={className ? `${styles.calendar} ${className}` : styles.calendar}>
+    <div
+      className={className ? `${styles.calendar} ${className}` : styles.calendar}
+      style={concealed ? { visibility: 'hidden' } : undefined}
+    >
       <div className={styles.header}>
         <Button
           variant="ghost"
@@ -244,6 +257,29 @@ function CalendarGrid({
   );
 }
 
+/** Any fixed month works: it only reserves space until the real date is known. */
+const PLACEHOLDER: CalendarDate = { year: 2000, month: 1, day: 1 };
+
+/**
+ * "Today" and the default locale differ between the server (or a static build) and the browser.
+ * Until hydration finishes, today is not marked, and a calendar with no value is laid out but hidden.
+ */
+function CalendarGrid({ initialFocus, locale, ...props }: GridProps) {
+  const hydrated = useHydrated();
+  const resolvedLocale = useLocale(locale);
+  const now = hydrated ? today() : null;
+  return (
+    <MonthGrid
+      {...props}
+      key={hydrated ? 'client' : 'server'}
+      locale={resolvedLocale}
+      now={now}
+      concealed={!hydrated && !initialFocus}
+      initialFocus={initialFocus ?? now ?? PLACEHOLDER}
+    />
+  );
+}
+
 /** Single-date calendar. */
 export function Calendar({
   value: valueProp,
@@ -260,7 +296,7 @@ export function Calendar({
   return (
     <CalendarGrid
       {...props}
-      initialFocus={value ?? today()}
+      initialFocus={value ?? undefined}
       isSelected={(date) => isSameDay(date, value)}
       onSelect={setValue}
     />
@@ -303,7 +339,7 @@ export function RangeCalendar({
   return (
     <CalendarGrid
       {...props}
-      initialFocus={value?.start ?? today()}
+      initialFocus={value?.start}
       isSelected={(date) => edge(date) !== null}
       rangeEdge={edge}
       onDayHover={(date) => {

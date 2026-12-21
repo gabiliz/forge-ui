@@ -1,32 +1,30 @@
-export type { Theme } from '@forge-ui/tokens';
-export { themes, vars } from '@forge-ui/tokens';
-export { Button, type ButtonProps } from './components/button/button';
+export type { Theme } from '@gabiliz/forge-tokens';
+export { themes, vars } from '@gabiliz/forge-tokens';
+export { Button, type ButtonProps } from './components/button/button.js';
 export {
   Calendar,
   type CalendarBaseProps,
-  type CalendarProps,
-  RangeCalendar,
-  type RangeCalendarProps,
-} from './components/calendar/calendar';
-export {
   type CalendarDate,
+  type CalendarProps,
   type DateRange,
   parseISODate,
+  RangeCalendar,
+  type RangeCalendarProps,
   today,
   toISODate,
-} from './components/calendar/date-utils';
+} from './components/calendar/index.js';
 export {
   Combobox,
   type ComboboxItem,
   type ComboboxProps,
   type LoadItems,
-} from './components/combobox/combobox';
+} from './components/combobox/combobox.js';
 export {
   DatePicker,
   type DatePickerProps,
   DateRangePicker,
   type DateRangePickerProps,
-} from './components/date-picker/date-picker';
+} from './components/date-picker/date-picker.js';
 export {
   Dialog,
   DialogClose,
@@ -40,12 +38,12 @@ export {
   type DialogTitleProps,
   DialogTrigger,
   type DialogTriggerProps,
-} from './components/dialog/dialog';
-export { TextField, type TextFieldProps } from './components/text-field/text-field';
-export { Box, type BoxProps } from './primitives/box';
-export type { PolymorphicProps } from './primitives/polymorphic';
-export { Portal, type PortalProps } from './primitives/portal';
-export { mergeProps, Slot, type SlotProps } from './primitives/slot';
-export { Text, type TextOwnProps, type TextProps } from './primitives/text';
-export { VisuallyHidden, type VisuallyHiddenProps } from './primitives/visually-hidden';
-export * from './theme';
+} from './components/dialog/dialog.js';
+export { TextField, type TextFieldProps } from './components/text-field/text-field.js';
+export { Box, type BoxProps } from './primitives/box.js';
+export type { PolymorphicProps } from './primitives/polymorphic.js';
+export { Portal, type PortalProps } from './primitives/portal.js';
+export { mergeProps, Slot, type SlotProps } from './primitives/slot.js';
+export { Text, type TextOwnProps, type TextProps } from './primitives/text.js';
+export { VisuallyHidden, type VisuallyHiddenProps } from './primitives/visually-hidden.js';
+export * from './theme/index.js';

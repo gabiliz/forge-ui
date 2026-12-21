@@ -13,6 +13,7 @@ export default defineConfig({
       external: (id) => externals.some((dep) => id === dep || id.startsWith(`${dep}/`)),
       output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
     },
+    minify: false,
     sourcemap: true,
     emptyOutDir: true,
   },

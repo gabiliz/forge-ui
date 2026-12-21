@@ -1,9 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button } from '../button/button';
-import { addDays, type CalendarDate, today } from '../calendar/date-utils';
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '../dialog/dialog';
-import { DatePicker, DateRangePicker } from './date-picker';
+import { Button } from '../button/button.js';
+import { addDays, type CalendarDate, today } from '../calendar/date-utils.js';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '../dialog/dialog.js';
+import { DatePicker, DateRangePicker } from './date-picker.js';
 
 const meta = {
   title: 'Components/DatePicker',

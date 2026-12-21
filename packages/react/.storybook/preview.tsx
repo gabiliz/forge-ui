@@ -1,4 +1,4 @@
-import { themes } from '@forge-ui/tokens';
+import { themes } from '@gabiliz/forge-tokens';
 import type { Preview } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import '../src/styles.css';

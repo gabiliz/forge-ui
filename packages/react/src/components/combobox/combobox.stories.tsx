@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Combobox, type ComboboxItem, type LoadItems } from './combobox';
+import { Combobox, type ComboboxItem, type LoadItems } from './combobox.js';
 
 const countries: ComboboxItem[] = [
   'Argentina',

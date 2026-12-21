@@ -1,14 +1,17 @@
-import { useControllableState, useFocusTrap, useOutsidePointerDown } from '@forge-ui/hooks';
+'use client';
+
+import { useControllableState, useFocusTrap, useOutsidePointerDown } from '@gabiliz/forge-hooks';
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
-import { useAnchoredPosition } from '../../primitives/use-anchored-position';
-import { Calendar, type CalendarBaseProps, RangeCalendar } from '../calendar/calendar';
+import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
+import { useLocale } from '../../primitives/use-environment.js';
+import { Calendar, type CalendarBaseProps, RangeCalendar } from '../calendar/calendar.js';
 import {
   type CalendarDate,
   type DateRange,
   formatDate,
   formatRange,
   toISODate,
-} from '../calendar/date-utils';
+} from '../calendar/date-utils.js';
 import fieldStyles from '../text-field/text-field.module.css';
 import styles from './date-picker.module.css';
 
@@ -179,6 +182,7 @@ export function DatePicker({
     onChange,
     name: 'DatePicker',
   });
+  const locale = useLocale(calendarProps.locale);
   return (
     <PickerField
       label={label}
@@ -188,7 +192,7 @@ export function DatePicker({
       disabled={disabled}
       placeholder={placeholder}
       className={className}
-      display={value ? formatDate(value, calendarProps.locale, formatOptions) : null}
+      display={value ? formatDate(value, locale, formatOptions) : null}
       dialogLabel="Choose date"
       hiddenInputs={
         name && <input type="hidden" name={name} value={value ? toISODate(value) : ''} />
@@ -241,6 +245,7 @@ export function DateRangePicker({
     onChange,
     name: 'DateRangePicker',
   });
+  const locale = useLocale(calendarProps.locale);
   return (
     <PickerField
       label={label}
@@ -250,7 +255,7 @@ export function DateRangePicker({
       disabled={disabled}
       placeholder={placeholder}
       className={className}
-      display={value ? formatRange(value, calendarProps.locale, formatOptions) : null}
+      display={value ? formatRange(value, locale, formatOptions) : null}
       dialogLabel="Choose date range"
       hiddenInputs={
         <>

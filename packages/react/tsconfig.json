@@ -1,5 +1,5 @@
 {
-  "extends": "@forge-ui/config/tsconfig/react-library.json",
+  "extends": "@gabiliz/forge-config/tsconfig/react-library.json",
   "compilerOptions": {
     "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"]
   },

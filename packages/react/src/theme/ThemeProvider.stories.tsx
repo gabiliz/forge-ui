@@ -1,6 +1,6 @@
-import { vars } from '@forge-ui/tokens';
+import { vars } from '@gabiliz/forge-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { type ThemePreference, ThemeProvider, useTheme } from './index';
+import { type ThemePreference, ThemeProvider, useTheme } from './index.js';
 
 const OPTIONS: ThemePreference[] = ['system', 'light', 'dark', 'high-contrast'];
 

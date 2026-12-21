@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { Box } from './box';
-import { Portal } from './portal';
-import { Slot } from './slot';
-import { Text } from './text';
-import { VisuallyHidden } from './visually-hidden';
+import { Box } from './box.js';
+import { Portal } from './portal.js';
+import { Slot } from './slot.js';
+import { Text } from './text.js';
+import { VisuallyHidden } from './visually-hidden.js';
 
 describe('Slot', () => {
   it('renders the child with merged props instead of its own element', () => {

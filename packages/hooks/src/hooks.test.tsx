@@ -8,7 +8,7 @@ import {
   useFocusTrap,
   useInertOthers,
   useScrollLock,
-} from './index';
+} from './index.js';
 
 describe('useControllableState', () => {
   it('owns the value when uncontrolled', () => {

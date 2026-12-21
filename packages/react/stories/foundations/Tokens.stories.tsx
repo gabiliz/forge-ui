@@ -1,4 +1,4 @@
-import { vars } from '@forge-ui/tokens';
+import { vars } from '@gabiliz/forge-tokens';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties, ReactNode } from 'react';
 

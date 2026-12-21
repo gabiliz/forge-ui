@@ -1,4 +1,6 @@
-import { useComposedRefs } from '@forge-ui/hooks';
+'use client';
+
+import { useComposedRefs } from '@gabiliz/forge-hooks';
 import {
   Children,
   type CSSProperties,
@@ -51,7 +53,7 @@ export function Slot({ children, ref, ...slotProps }: SlotProps) {
   const composedRef = useComposedRefs(ref, child?.props.ref as Ref<HTMLElement> | undefined);
 
   if (!child) {
-    if (import.meta.env.DEV && Children.count(children) > 0) {
+    if (process.env.NODE_ENV !== 'production' && Children.count(children) > 0) {
       console.error('[forge-ui] `asChild` expects a single React element as its child.');
     }
     return null;

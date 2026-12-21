@@ -1,5 +1,5 @@
 import type { ElementType } from 'react';
-import type { PolymorphicProps } from './polymorphic';
+import type { PolymorphicProps } from './polymorphic.js';
 import styles from './text.module.css';
 
 export interface TextOwnProps {

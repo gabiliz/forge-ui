@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getThemeScript, ThemeProvider, useTheme } from './index';
+import { getThemeScript, ThemeProvider, useTheme } from './index.js';
 
 const root = document.documentElement;
 let prefersDark = false;

@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { expectNoAxeViolations } from '../test/axe';
-import { Button } from './button/button';
+import { expectNoAxeViolations } from '../test/axe.js';
+import { Button } from './button/button.js';
 import {
   Dialog,
   DialogClose,
@@ -11,8 +11,8 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from './dialog/dialog';
-import { TextField } from './text-field/text-field';
+} from './dialog/dialog.js';
+import { TextField } from './text-field/text-field.js';
 
 function ControlledTextField() {
   const [value, setValue] = useState('');

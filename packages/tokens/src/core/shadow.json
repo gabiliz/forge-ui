@@ -1,0 +1,32 @@
+{
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.08)",
+        "offsetX": "0rem",
+        "offsetY": "0.0625rem",
+        "blur": "0.125rem",
+        "spread": "0rem"
+      }
+    },
+    "md": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.12)",
+        "offsetX": "0rem",
+        "offsetY": "0.25rem",
+        "blur": "0.5rem",
+        "spread": "0rem"
+      }
+    },
+    "lg": {
+      "$value": {
+        "color": "rgba(0, 0, 0, 0.16)",
+        "offsetX": "0rem",
+        "offsetY": "0.75rem",
+        "blur": "1.5rem",
+        "spread": "0rem"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@forge-ui/tokens",
+  "version": "0.0.0",
+  "description": "Forge UI design tokens: DTCG JSON source compiled by Style Dictionary to CSS variables and TypeScript constants.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/js/index.d.ts",
+      "default": "./dist/js/index.js"
+    },
+    "./css": "./dist/css/tokens.css",
+    "./css/*": "./dist/css/*",
+    "./json/*": "./src/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@forge-ui/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "style-dictionary": "^5.8.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

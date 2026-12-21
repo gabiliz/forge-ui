@@ -1,0 +1,7 @@
+{
+  "extends": "@forge-ui/config/tsconfig/node.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["scripts", "test"]
+}

@@ -38,4 +38,15 @@ Pull requests opened by the workflow's own token do not start CI. Close and reop
 
 ## Docs site
 
-`pnpm build` writes a static site to `apps/docs/out`, which any static host can serve. For a host that serves from a subpath, such as GitHub Pages, build with `DOCS_BASE_PATH=/forge-ui`.
+Every push to `main` publishes the docs to https://forge.gabiliz.dev (`.github/workflows/docs.yml`). To publish without a push, run the Docs workflow by hand.
+
+One-time setup:
+
+1. In your GitHub account, under Settings → Pages, verify `gabiliz.dev` with the TXT record it gives you.
+2. In the repository, under Settings → Pages, set the source to "GitHub Actions" and the custom domain to `forge.gabiliz.dev`.
+3. In the DNS of `gabiliz.dev`, add a `CNAME` record from `forge` to `gabiliz.github.io`.
+4. Back in the repository settings, turn on "Enforce HTTPS" once GitHub has issued the certificate.
+
+If the custom domain changes, run the workflow again: the base path is set at build time.
+
+The site is static (`apps/docs/out`), so any other host works too. Set `DOCS_BASE_PATH` when the host serves it from a subpath.

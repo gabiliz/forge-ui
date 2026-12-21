@@ -111,3 +111,13 @@ test('a Button rendered as a link looks like a button', async ({ page }) => {
     .evaluate((element) => getComputedStyle(element).color);
   await expect(page.getByRole('link', { name: 'Get started' })).toHaveCSS('color', color);
 });
+
+test('the menu marks the current page', async ({ page }) => {
+  const current = page.locator('nav [aria-current="page"]');
+  await page.goto('/');
+  await expect(current).toHaveText('Overview');
+  await page.getByRole('link', { name: 'Theming' }).click();
+  await expect(current).toHaveText('Theming');
+  await page.reload();
+  await expect(current).toHaveText('Theming');
+});

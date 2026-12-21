@@ -1,0 +1,21 @@
+/*
+ * Opt-in global stylesheet: design tokens for every theme plus a minimal base layer.
+ * Import once at the app root: `import '@forge-ui/react/styles.css'`.
+ */
+@import "@forge-ui/tokens/css";
+
+@layer forge.base {
+  :root {
+    background-color: var(--forge-color-bg-canvas);
+    color: var(--forge-color-fg-default);
+    font-family: var(--forge-font-family-sans);
+    font-size: var(--forge-font-size-md);
+    line-height: var(--forge-font-line-height-normal);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+}

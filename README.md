@@ -2,7 +2,7 @@
 
 An accessible, headless-first React design system, with a web Token Studio for editing design tokens and shipping new versions.
 
-> 🚧 Work in progress. Milestones 1–4 are built; see [roadmap](#roadmap). The packages are not on npm yet and the docs are not deployed yet.
+> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet, and the docs and the Studio are not deployed yet.
 
 ## Packages
 
@@ -12,7 +12,29 @@ An accessible, headless-first React design system, with a web Token Studio for e
 | [`@gabiliz/forge-hooks`](packages/hooks)   | Headless hooks: controllable state, focus trap, inert, scroll lock |
 | [`@gabiliz/forge-react`](packages/react)   | React components and the theme runtime                             |
 
-The docs site (Next.js, MDX, live examples) is in [`apps/docs`](apps/docs).
+| App                          | Description                                               |
+| ---------------------------- | --------------------------------------------------------- |
+| [`apps/docs`](apps/docs)     | Docs site: Next.js, MDX, live examples                    |
+| [`apps/studio`](apps/studio) | Token Studio: edit tokens, preview them, compare versions |
+| [`apps/api`](apps/api)       | API for the Studio: Fastify, Prisma, Postgres             |
+
+## Token Studio
+
+Edit the design tokens in the browser and release them as a pull request.
+
+- The published components update as you type, in the light, dark and high-contrast themes.
+- 42 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
+- Every save is a version, and any two versions can be compared.
+- Releasing opens a pull request from your GitHub account, with the changed token files and a changeset.
+
+Try it with only Docker. No GitHub setup is needed, because development uses a stand-in for GitHub:
+
+```bash
+pnpm i
+pnpm dev:studio   # starts Postgres, then http://localhost:5173
+```
+
+How it fits together: [docs/architecture.md](docs/architecture.md). Running it with the real GitHub: [docs/token-studio.md](docs/token-studio.md).
 
 ## Bundle size
 
@@ -60,16 +82,16 @@ const { theme, resolvedTheme, setTheme } = useTheme(); // 'system' | 'light' | '
 ## Testing
 
 ```bash
-pnpm test        # Vitest (includes the WCAG contrast check for every theme)
+pnpm test        # Vitest (WCAG contrast in every theme; API tests on a real Postgres, needs Docker)
 pnpm typecheck
 pnpm lint        # Biome
-pnpm test:e2e    # Docs site in Chrome
+pnpm test:e2e    # Docs and Token Studio in Chrome (needs Docker)
 pnpm size        # Bundle budgets
 ```
 
 ## Accessibility
 
-- Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open Dialog, Combobox and DatePicker popups. CI fails on any violation.
+- Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open Dialog, Combobox and DatePicker popups. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
 - Storybook runs axe on each story you open and reports violations as errors. This is not part of CI.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 
@@ -80,6 +102,7 @@ pnpm size        # Bundle budgets
 - [0003: Styling with CSS Modules](docs/adr/0003-styling-with-css-modules.md)
 - [0004: In-house virtualization, Floating UI for positioning](docs/adr/0004-virtualization-and-positioning.md)
 - [0005: Packaging and publishing](docs/adr/0005-packaging-and-publishing.md)
+- [0006: Token Studio architecture](docs/adr/0006-token-studio.md)
 
 ## Roadmap
 
@@ -87,7 +110,7 @@ pnpm size        # Bundle budgets
 2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
 3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker
 4. ✅ **Docs + publishing**: Next.js docs, Changesets, package checks, size budgets. The first npm release is a [manual step](docs/RELEASING.md)
-5. Token Studio + API
+5. ✅ **Token Studio + API**: editor with live preview, contrast checks, versions and diff, release to pull request
 
 The full spec is in [docs/SPEC.md](docs/SPEC.md).
 

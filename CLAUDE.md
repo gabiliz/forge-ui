@@ -16,12 +16,13 @@ Run from the repo root (pnpm workspaces + Turborepo):
 | ------------------------------------------- | ----------------------------------------------------------------- |
 | `pnpm i`                                    | Install (Node 24, pnpm 10)                                        |
 | `pnpm build`                                | Build all packages (tokens first, via `^build`)                   |
-| `pnpm test`                                 | Vitest in every package (builds first; tokens tests read `dist/`) |
+| `pnpm test`                                 | Vitest in every package (builds first; API tests need Docker)     |
 | `pnpm typecheck`                            | `tsc --noEmit` per package                                        |
 | `pnpm lint` / `pnpm lint:fix`               | `biome check` / `biome check --write` across the repo             |
 | `pnpm storybook`                            | Storybook dev server on :6006 (`packages/react`)                  |
 | `pnpm build-storybook`                      | Static Storybook build                                            |
-| `pnpm test:e2e`                             | Playwright + axe over the built docs site (needs Chrome)          |
+| `pnpm test:e2e`                             | Playwright + axe over the docs and the Studio (Chrome and Docker) |
+| `pnpm dev:studio`                           | Token Studio on :5173, API on :4000, Postgres, and a fake GitHub  |
 | `pnpm check:package`                        | publint and attw on the published packages                        |
 | `pnpm size`                                 | Bundle budgets (`packages/react/.size-limit.json`)                |
 | `pnpm changeset`                            | Describe a change to a published package                          |
@@ -35,12 +36,14 @@ CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test, check:p
 ```
 packages/
   config/   shared tsconfig presets (base, react-library, node)
+  shared/   private. Token rules (validation, contrast, CSS, diff, JSON format) and Zod API schemas, used by studio, api and the tokens tests
   tokens/   DTCG JSON in src/{core,themes}, Style Dictionary build in scripts/build.ts
   hooks/    @gabiliz/forge-hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, useVirtualList, useOutsidePointerDown, composeRefs)
   react/    @gabiliz/forge-react: primitives (Slot, Box, Text, Portal, VisuallyHidden), components, theme runtime. Storybook lives here
 apps/
   docs/     Next.js static export: MDX pages in app/, live examples in examples/, props tables generated from types
-            (milestone 5) studio (Vite), api (Fastify)
+  studio/   Token Studio (Vite, React Router, TanStack Query)
+  api/      Fastify, Prisma, Postgres. Serves the built Studio in production
 docs/adr/   NNNN-kebab-title.md
 ```
 
@@ -83,6 +86,17 @@ Inside `packages/react/src`: `primitives/` for unstyled building blocks, `compon
 - Keep the `@layer` order at the top of `dist/components.css` (written by `scripts/bundle-css.ts`). Bundlers can hoist that file.
 - `src/test/package-exports.test.ts` checks `dist/`, which unit tests on source cannot see.
 - Changes to published packages need a changeset. Releasing: `docs/RELEASING.md`.
+
+## Token Studio (ADR 0006)
+
+- `packages/shared`, `apps/api` and the token scripts run as TypeScript on Node's type stripping: imports end in `.ts`, and no enums, namespaces or parameter properties.
+- A rule about tokens goes in `packages/shared`, never in only one of Studio, API or tests. `cssVariables` must match the Style Dictionary build (tested in `packages/tokens`).
+- The API checks everything again: the Studio's checks are for people, not for safety. Someone else's resource answers 404.
+- GitHub calls use the signed-in user's token, which never goes to the client or the logs.
+- There is no test-only sign-in. Dev and tests run against `apps/api/scripts/fake-github.ts`; extend it when the API uses a new GitHub endpoint.
+- After changing `schema.prisma`, add a migration (`pnpm --filter @gabiliz/forge-api exec prisma migrate dev`). The tests run the real migrations.
+- Prisma stays on 7.x: the `latest` tag of the CLI is an 8.0 release candidate.
+- Style previews through the DOM (`style={…}`). The content security policy blocks inline `<style>` and `<script>`.
 
 ## Versions
 

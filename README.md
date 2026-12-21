@@ -2,14 +2,15 @@
 
 An accessible, headless-first React design system, with a web Token Studio for editing design tokens and shipping new versions.
 
-> 🚧 Work in progress. Milestone 1 (foundations) is done; see [roadmap](#roadmap).
+> 🚧 Work in progress. Milestones 1–2 are done; see [roadmap](#roadmap).
 
 ## Packages
 
-| Package                               | Description                                                 |
-| ------------------------------------- | ----------------------------------------------------------- |
-| [`@forge-ui/tokens`](packages/tokens) | DTCG design tokens compiled to CSS variables and TypeScript |
-| [`@forge-ui/react`](packages/react)   | React components and the theme runtime                      |
+| Package                               | Description                                                        |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| [`@forge-ui/tokens`](packages/tokens) | DTCG design tokens compiled to CSS variables and TypeScript        |
+| [`@forge-ui/hooks`](packages/hooks)   | Headless hooks: controllable state, focus trap, inert, scroll lock |
+| [`@forge-ui/react`](packages/react)   | React components and the theme runtime                             |
 
 ## Getting started
 
@@ -49,11 +50,12 @@ pnpm lint        # Biome
 
 - [0001: Token format and build pipeline](docs/adr/0001-token-format-and-pipeline.md)
 - [0002: Runtime theming without a flash](docs/adr/0002-runtime-theming.md)
+- [0003: Styling with CSS Modules](docs/adr/0003-styling-with-css-modules.md)
 
 ## Roadmap
 
 1. ✅ **Foundations**: monorepo, tokens with Style Dictionary, CSS-variable theming, Storybook, CI
-2. Primitives & hooks: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
+2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
 3. Complex components: Combobox (virtualized, async), DatePicker
 4. Docs + publishing: Next.js docs, Changesets, npm, size-limit
 5. Token Studio + API

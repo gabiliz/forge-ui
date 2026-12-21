@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Calendar, RangeCalendar } from './calendar';
-import { addDays, today } from './date-utils';
+import { Calendar, RangeCalendar } from './calendar.js';
+import { addDays, today } from './date-utils.js';
 
 const meta = {
   title: 'Components/Calendar',

@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
-import { getTabbableElements } from './focusable';
+import { getTabbableElements } from './focusable.js';
 
 export interface UseFocusTrapOptions {
   enabled?: boolean;

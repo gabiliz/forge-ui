@@ -1,8 +1,27 @@
 {
-  "name": "@forge-ui/react",
+  "name": "@gabiliz/forge-react",
   "version": "0.0.0",
-  "description": "Accessible, headless-first React components for Forge UI.",
+  "description": "Accessible, themeable React components: Combobox, date pickers, Dialog and more.",
   "license": "MIT",
+  "keywords": [
+    "react",
+    "components",
+    "design-system",
+    "accessibility",
+    "aria",
+    "combobox",
+    "date-picker"
+  ],
+  "homepage": "https://github.com/gabiliz/forge-ui#readme",
+  "bugs": "https://github.com/gabiliz/forge-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabiliz/forge-ui.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -15,6 +34,34 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./button": {
+      "types": "./dist/components/button/button.d.ts",
+      "default": "./dist/components/button/button.js"
+    },
+    "./calendar": {
+      "types": "./dist/components/calendar/index.d.ts",
+      "default": "./dist/components/calendar/index.js"
+    },
+    "./combobox": {
+      "types": "./dist/components/combobox/combobox.d.ts",
+      "default": "./dist/components/combobox/combobox.js"
+    },
+    "./date-picker": {
+      "types": "./dist/components/date-picker/date-picker.d.ts",
+      "default": "./dist/components/date-picker/date-picker.js"
+    },
+    "./dialog": {
+      "types": "./dist/components/dialog/dialog.d.ts",
+      "default": "./dist/components/dialog/dialog.js"
+    },
+    "./text-field": {
+      "types": "./dist/components/text-field/text-field.d.ts",
+      "default": "./dist/components/text-field/text-field.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "default": "./dist/theme/index.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
@@ -23,19 +70,22 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
+    "size": "size-limit"
   },
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.10",
-    "@forge-ui/hooks": "workspace:*",
-    "@forge-ui/tokens": "workspace:*"
+    "@gabiliz/forge-hooks": "workspace:^",
+    "@gabiliz/forge-tokens": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@forge-ui/config": "workspace:*",
+    "@gabiliz/forge-config": "workspace:*",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
@@ -50,6 +100,7 @@
     "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "size-limit": "^14.3.0",
     "storybook": "^11.0.7",
     "typescript": "~6.0.3",
     "vite": "^8.4.5",

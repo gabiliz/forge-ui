@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Text } from './text';
+import { Text } from './text.js';
 
 const meta = {
   title: 'Primitives/Text',

@@ -9,7 +9,7 @@ import {
   parseISODate,
   startOfWeek,
   toISODate,
-} from './date-utils';
+} from './date-utils.js';
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 

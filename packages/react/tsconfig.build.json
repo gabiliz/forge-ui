@@ -1,11 +1,12 @@
 {
-  "extends": "@forge-ui/config/tsconfig/react-library.json",
+  "extends": "@gabiliz/forge-config/tsconfig/react-library.json",
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "types": ["vite/client", "node"]
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx", "src/test"]

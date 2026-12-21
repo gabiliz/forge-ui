@@ -3,7 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", "out/**", ".next/**", "!.next/cache/**", "generated/**"],
+      "env": ["DOCS_BASE_PATH"]
     },
     "dev": {
       "dependsOn": ["^build"],
@@ -19,6 +20,16 @@
     "build-storybook": {
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
+    },
+    "check:package": {
+      "dependsOn": ["build"]
+    },
+    "size": {
+      "dependsOn": ["build"]
+    },
+    "test:e2e": {
+      "dependsOn": ["build"],
+      "passThroughEnv": ["CI"]
     }
   }
 }

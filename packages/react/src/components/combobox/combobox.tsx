@@ -1,4 +1,6 @@
-import { useControllableState, useVirtualList } from '@forge-ui/hooks';
+'use client';
+
+import { useControllableState, useVirtualList } from '@gabiliz/forge-hooks';
 import {
   type KeyboardEvent,
   type ReactNode,
@@ -10,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useAnchoredPosition } from '../../primitives/use-anchored-position';
+import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import fieldStyles from '../text-field/text-field.module.css';
 import styles from './combobox.module.css';
 

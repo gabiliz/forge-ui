@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { useOutsidePointerDown, useVirtualList } from './index';
+import { useOutsidePointerDown, useVirtualList } from './index.js';
 
 function List({ count, onReady }: { count: number; onReady?: (api: (i: number) => void) => void }) {
   const { scrollRef, items, totalHeight, scrollToIndex } = useVirtualList({

@@ -6,7 +6,17 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/storybook-static", "!**/coverage", "!**/.turbo"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/storybook-static",
+      "!**/coverage",
+      "!**/.turbo",
+      "!**/.next",
+      "!**/out",
+      "!**/generated",
+      "!**/next-env.d.ts"
+    ]
   },
   "formatter": {
     "enabled": true,

@@ -9,11 +9,23 @@ const externals = [
   'react/jsx-runtime',
 ];
 
+/** Keep in sync with `exports` in package.json (checked by src/test/package-exports.test.ts). */
+const entries = [
+  'index.ts',
+  'components/button/button.tsx',
+  'components/calendar/index.ts',
+  'components/combobox/combobox.tsx',
+  'components/date-picker/date-picker.tsx',
+  'components/dialog/dialog.tsx',
+  'components/text-field/text-field.tsx',
+  'theme/index.ts',
+];
+
 export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
-      entry: resolve(import.meta.dirname, 'src/index.ts'),
+      entry: entries.map((entry) => resolve(import.meta.dirname, 'src', entry)),
       formats: ['es'],
       cssFileName: 'components',
     },
@@ -22,6 +34,8 @@ export default defineConfig({
       // One output file per source module keeps per-component imports tree-shakeable.
       output: { preserveModules: true, preserveModulesRoot: 'src', entryFileNames: '[name].js' },
     },
+    // Consumers minify. Readable names keep React DevTools and stack traces useful.
+    minify: false,
     sourcemap: true,
     emptyOutDir: true,
   },

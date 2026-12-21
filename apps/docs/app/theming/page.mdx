@@ -1,0 +1,64 @@
+# Theming
+
+There are three themes: `light`, `dark` and `high-contrast`. Try them with the selector at the top of this page.
+
+## Follow the operating system
+
+With only the stylesheet installed, the page is light or dark according to the visitor's system setting. This needs no JavaScript.
+
+## Let visitors choose
+
+Wrap your app in `ThemeProvider`. It saves the choice, keeps open tabs in sync and sets `data-theme` on `<html>`.
+
+```tsx
+import { ThemeProvider, useTheme } from '@gabiliz/forge-react/theme';
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+  return <button onClick={() => setTheme(next)}>Use {next} theme</button>;
+}
+```
+
+`theme` is what the visitor chose, including `system`. `resolvedTheme` is what is on screen.
+
+## Avoid the flash on server-rendered pages
+
+The server does not know the saved theme. Put this script in `<head>` so the theme is set before the first paint.
+
+```tsx
+import { getThemeScript, ThemeProvider } from '@gabiliz/forge-react/theme';
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeScript() }} />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+If you change `storageKey` or `defaultTheme`, pass the same values to both.
+
+## Override styles
+
+Component styles live in the `forge.components` cascade layer. Any CSS you write outside a layer wins, without `!important`.
+
+```css
+.my-button {
+  border-radius: 999px;
+}
+```
+
+To change the look everywhere, override a token.
+
+```css
+:root {
+  --forge-radius-md: 0.25rem;
+}
+```

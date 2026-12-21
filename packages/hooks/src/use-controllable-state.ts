@@ -28,7 +28,7 @@ export function useControllableState<T>({
 
   const wasControlled = useRef(isControlled);
   useEffect(() => {
-    if (import.meta.env.DEV && wasControlled.current !== isControlled) {
+    if (process.env.NODE_ENV !== 'production' && wasControlled.current !== isControlled) {
       const [from, to] = wasControlled.current
         ? ['controlled', 'uncontrolled']
         : ['uncontrolled', 'controlled'];

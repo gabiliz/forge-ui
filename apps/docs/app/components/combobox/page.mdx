@@ -1,0 +1,32 @@
+# Combobox
+
+A text input that filters a list of options. Follows the [Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+
+<Example name="combobox-basic" />
+
+## Load options from a server
+
+Pass `loadItems` instead of `items`. Calls are debounced, and the `signal` aborts requests that are no longer needed.
+
+<Example name="combobox-async" />
+
+## Long lists
+
+Options are virtualized, so long lists stay fast. Every option must have the same height, set with `itemHeight`.
+
+<Example name="combobox-large" />
+
+## Keyboard
+
+| Key                  | Action                                                   |
+| -------------------- | -------------------------------------------------------- |
+| `↓` `↑`              | Open the list, or move to the next or previous option    |
+| `Page Down` `Page Up` | Move 10 options                                         |
+| `Enter`              | Select the active option                                 |
+| `Escape`             | Close the list. When it is closed, clear the field       |
+
+Text that does not match an option goes back to the selected value when the field loses focus.
+
+## Props
+
+<PropsTable of="Combobox" />

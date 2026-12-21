@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // CSS Modules have no type checking for variable names (ADR 0003), so check them against the built tokens.
 const srcDir = join(import.meta.dirname, '..');
 const tokensCss = readFileSync(
-  join(srcDir, '../node_modules/@forge-ui/tokens/dist/css/tokens.css'),
+  join(srcDir, '../node_modules/@gabiliz/forge-tokens/dist/css/tokens.css'),
   'utf8',
 );
 const defined = new Set(tokensCss.match(/--forge-[\w-]+(?=:)/g));

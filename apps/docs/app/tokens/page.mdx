@@ -1,0 +1,31 @@
+import { TokenTable } from '../../components/token-table';
+
+# Tokens
+
+Tokens come in two levels. Primitives are raw values, such as `gray.900`. Semantic tokens describe a use, such as `fg.default`, and point to a different primitive in each theme.
+
+Use semantic tokens for color, so your UI follows the theme.
+
+## In CSS
+
+```css
+.card {
+  padding: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  background: var(--forge-color-bg-surface);
+}
+```
+
+## In TypeScript
+
+`vars` has the same variables with autocomplete. A renamed token becomes a type error.
+
+```tsx
+import { vars } from '@gabiliz/forge-tokens';
+
+const card = { padding: vars.space[4], background: vars.color.bg.surface };
+```
+
+## Semantic colors
+
+<TokenTable />

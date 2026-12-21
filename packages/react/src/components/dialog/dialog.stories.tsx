@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button } from '../button/button';
-import { TextField } from '../text-field/text-field';
+import { Button } from '../button/button.js';
+import { TextField } from '../text-field/text-field.js';
 import {
   Dialog,
   DialogClose,
@@ -9,7 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from './dialog';
+} from './dialog.js';
 
 const meta = {
   title: 'Components/Dialog',

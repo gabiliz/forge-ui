@@ -1,5 +1,5 @@
 {
-  "extends": "@forge-ui/config/tsconfig/node.json",
+  "extends": "@gabiliz/forge-config/tsconfig/node.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true
   },

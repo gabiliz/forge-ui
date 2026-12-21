@@ -15,16 +15,26 @@
     "format": "biome format --write .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "storybook": "pnpm --filter @forge-ui/react storybook",
+    "storybook": "pnpm --filter @gabiliz/forge-react storybook",
     "build-storybook": "turbo run build-storybook",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:package": "turbo run check:package",
+    "size": "turbo run size",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only && biome check --write .",
+    "release": "turbo run build check:package --filter='./packages/*' && changeset publish",
+    "test:e2e": "turbo run test:e2e"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@biomejs/biome": "2.6.11",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
+    "publint": "^0.3.25",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3"
   },

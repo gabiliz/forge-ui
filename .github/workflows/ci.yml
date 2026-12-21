@@ -36,5 +36,14 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Check published packages (publint, attw)
+        run: pnpm check:package
+
+      - name: Bundle size budgets
+        run: pnpm size
+
+      - name: Docs in Chrome (axe in every theme)
+        run: pnpm test:e2e
+
       - name: Build Storybook
         run: pnpm build-storybook

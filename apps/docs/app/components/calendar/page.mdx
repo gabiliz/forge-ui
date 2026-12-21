@@ -1,0 +1,31 @@
+# Calendar
+
+A month grid for choosing a day. To put it in a form field, use [DatePicker](/components/date-picker).
+
+<Example name="calendar-basic" />
+
+## Ranges and locales
+
+`RangeCalendar` selects a start and an end, in either order. Month names, numerals and the first day of the week come from `locale`.
+
+<Example name="calendar-range" />
+
+Without `locale`, the visitor's own is used. Server-rendered pages show English first and switch after loading, so pass `locale` when you know it.
+
+## Dates
+
+Dates are plain objects, such as `{ year: 2027, month: 3, day: 8 }`, with months from 1 to 12. They have no time zone, so a day never shifts. `parseISODate` and `toISODate` convert from and to `YYYY-MM-DD`.
+
+## Keyboard
+
+| Key                                 | Action                         |
+| ----------------------------------- | ------------------------------ |
+| Arrow keys                          | Move by day or week            |
+| `Home` `End`                        | Go to the start or end of the week |
+| `Page Up` `Page Down`               | Change the month               |
+| `Shift` + `Page Up` `Page Down`     | Change the year                |
+| `Enter` `Space`                     | Select the day                 |
+
+## Props
+
+<PropsTable of="Calendar" />

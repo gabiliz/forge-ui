@@ -2,7 +2,7 @@
 
 An accessible, headless-first React design system, with a web Token Studio for editing design tokens and shipping new versions.
 
-> 🚧 Work in progress. Milestones 1–2 are done; see [roadmap](#roadmap).
+> 🚧 Work in progress. Milestones 1–3 are done; see [roadmap](#roadmap).
 
 ## Packages
 
@@ -51,12 +51,13 @@ pnpm lint        # Biome
 - [0001: Token format and build pipeline](docs/adr/0001-token-format-and-pipeline.md)
 - [0002: Runtime theming without a flash](docs/adr/0002-runtime-theming.md)
 - [0003: Styling with CSS Modules](docs/adr/0003-styling-with-css-modules.md)
+- [0004: In-house virtualization, Floating UI for positioning](docs/adr/0004-virtualization-and-positioning.md)
 
 ## Roadmap
 
 1. ✅ **Foundations**: monorepo, tokens with Style Dictionary, CSS-variable theming, Storybook, CI
 2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
-3. Complex components: Combobox (virtualized, async), DatePicker
+3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker
 4. Docs + publishing: Next.js docs, Changesets, npm, size-limit
 5. Token Studio + API
 

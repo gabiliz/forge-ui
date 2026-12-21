@@ -31,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs `biome ci`, build, typecheck, test and buil
 packages/
   config/   shared tsconfig presets (base, react-library, node)
   tokens/   DTCG JSON in src/{core,themes}, Style Dictionary build in scripts/build.ts
-  hooks/    @forge-ui/hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, composeRefs)
+  hooks/    @forge-ui/hooks: headless logic (useControllableState, useFocusTrap, useInertOthers, useScrollLock, useVirtualList, useOutsidePointerDown, composeRefs)
   react/    @forge-ui/react: primitives (Slot, Box, Text, Portal, VisuallyHidden), components, theme runtime. Storybook lives here
 apps/       (milestone 4+) docs (Next.js), studio (Vite), api (Fastify)
 docs/adr/   NNNN-kebab-title.md
@@ -81,3 +81,10 @@ These differ from the spec, which predates current releases:
 - Use logical properties (`padding-inline`, `margin-inline-start`) for RTL.
 - Map variants and state to `data-*` and ARIA attributes, not to extra class names.
 - New public exports go in `packages/react/src/index.ts`.
+
+## Popups, lists and dates (ADR 0004)
+
+- Position popups with the internal `useAnchoredPosition` (Floating UI, `strategy: 'fixed'`). Render them inline, not in a Portal, so they keep working inside a Dialog.
+- Virtualize long lists with `useVirtualList` (fixed item height). The scroll container must have no vertical padding. Give options `aria-setsize`/`aria-posinset`.
+- Dates are `CalendarDate` (`{ year, month, day }`, month 1-12). Never use `Date` arithmetic. Use `date-utils.ts`, which does the math in UTC and formats with `timeZone: 'UTC'`.
+- Locale-dependent text (month and weekday names, numerals, first day of the week) comes from `Intl`. Don't hard-code it.

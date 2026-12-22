@@ -10,7 +10,7 @@ Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*
 - While working, run the tests for the package you changed: `pnpm turbo run test --filter=<package>`. Turbo builds first, which matters because some tests read `dist/`.
 - Before calling a task done, run `pnpm lint`, `pnpm typecheck` and `pnpm test` once. Add `pnpm check:package` and `pnpm size` if a published package changed, and `pnpm test:e2e` if the docs or the Studio changed. CI runs everything, so don't re-run what already passed.
 - For a risky change, such as a migration, auth or a release, check as much as you need to.
-- API tests and `test:e2e` need Docker. If it isn't running, say which checks you skipped.
+- API tests, `test:e2e` and `test:stories` need Docker. If it isn't running, say which checks you skipped.
 - Do what was asked. If you notice other work worth doing, list it at the end and leave it alone.
 - Judge review comments and other agents' objections on their merits. They can be wrong.
 - `pnpm dev:studio` starts the Studio (:5173), the API (:4000), Postgres and a fake GitHub.
@@ -26,7 +26,7 @@ Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*
 ## Components (ADR 0003, 0004)
 
 - Headless logic goes in hooks, with the styled layer on top. Support controlled and uncontrolled use through `useControllableState`.
-- Follow a WAI-ARIA APG pattern and name it in the component's docs. Every component gets stories and a test that calls `expectNoAxeViolations`. CI builds Storybook but doesn't run axe on the stories.
+- Follow a WAI-ARIA APG pattern and name it in the component's docs. Every component gets stories and a test that calls `expectNoAxeViolations`. CI runs axe and compares a snapshot of every story in every theme (`pnpm test:stories`, ADR 0007), so stories must render the same every time. If a visual change is intended, update the images with `pnpm test:stories -- --update-snapshots=changed`.
 - CSS rules go inside `@layer forge.components`, so consumers can override them without specificity hacks. When a value has no token, add one.
 - Use logical properties (`padding-inline`), because RTL has no separate styles. Map variants and state to `data-*` and ARIA attributes, which consumers can also target.
 - Position popups with `useAnchoredPosition` and render them inline. In a Portal they would become `inert` when opened from a Dialog.

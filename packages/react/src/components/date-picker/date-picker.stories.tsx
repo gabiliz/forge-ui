@@ -80,3 +80,10 @@ export const InsideDialog: Story = {
   name: 'Inside a Dialog',
   render: () => <InDialogExample />,
 };
+
+export const Open: Story = {
+  args: { defaultValue: today() },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Due date/ }));
+  },
+};

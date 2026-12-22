@@ -103,3 +103,10 @@ export const Nested: Story = {
     </Dialog>
   ),
 };
+
+export const Open: Story = {
+  ...Default,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Edit profile' }));
+  },
+};

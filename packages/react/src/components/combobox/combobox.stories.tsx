@@ -93,3 +93,10 @@ export const Async: Story = {
     description: '600 ms fake latency; stale requests are aborted.',
   },
 };
+
+export const Open: Story = {
+  args: { defaultValue: 'brazil' },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Country' }), '{ArrowDown}');
+  },
+};

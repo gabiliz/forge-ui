@@ -44,15 +44,28 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 
 | Import           |     Size |  Budget |
 | ---------------- | -------: | ------: |
+| `Stack`          |    208 B |   250 B |
 | `TextField`      |    423 B |   500 B |
+| `Switch`         |    540 B |   600 B |
 | `Button`         |    541 B |   650 B |
 | `ThemeProvider`  |    630 B |   700 B |
-| `Dialog`         |  2.51 kB |  2.8 kB |
+| `Checkbox`       |    713 B |   800 B |
+| `Accordion`      |    856 B |   950 B |
+| `Pagination`     |    937 B |  1.1 kB |
+| `Tabs`           |  1.14 kB |  1.3 kB |
+| `RadioGroup`     |  1.14 kB |  1.3 kB |
+| `Toast`          |  1.64 kB |  1.8 kB |
+| `Table`          |  1.88 kB |  2.1 kB |
+| `Dialog`         |  2.54 kB |  2.8 kB |
 | `Calendar`       |  2.66 kB |    3 kB |
-| `Combobox`       | 10.23 kB | 11.2 kB |
-| `DatePicker`     | 11.45 kB | 12.5 kB |
-| Everything       | 16.97 kB | 18.5 kB |
-| Component styles |  2.42 kB |  2.7 kB |
+| `Tooltip`        |  8.34 kB |  9.1 kB |
+| `Popover`        |  9.36 kB | 10.3 kB |
+| `Select`         |  9.67 kB | 10.6 kB |
+| `Combobox`       | 10.26 kB | 11.2 kB |
+| `DropdownMenu`   | 10.38 kB | 11.3 kB |
+| `DatePicker`     | 11.46 kB | 12.5 kB |
+| Everything       | 24.45 kB | 26.7 kB |
+| Component styles |  5.01 kB |  5.5 kB |
 
 ## Development
 
@@ -88,13 +101,16 @@ pnpm test        # Vitest (WCAG contrast in every theme; API tests on a real Pos
 pnpm typecheck
 pnpm lint        # Biome
 pnpm test:e2e    # Docs and Token Studio in Chrome (needs Docker)
+pnpm test:stories # Snapshots and axe on every story (needs Docker)
+pnpm lighthouse  # Lighthouse scores of the docs
 pnpm size        # Bundle budgets
 ```
 
 ## Accessibility
 
-- Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open Dialog, Combobox and DatePicker popups. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
-- Storybook runs axe on each story you open and reports violations as errors. This is not part of CI.
+- Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open popups, such as Dialog, Select and DropdownMenu. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
+- Every story is checked with axe in the three themes, with 0 violations. The same run compares 258 snapshots, one per story and theme.
+- Lighthouse gives the docs 100 in accessibility, best practices, SEO and performance (median of 3 runs on 4 pages, with a simulated phone and slow 4G). CI fails below 100, or below 90 in performance.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 
 ## Architecture decisions
@@ -105,12 +121,13 @@ pnpm size        # Bundle budgets
 - [0004: In-house virtualization, Floating UI for positioning](docs/adr/0004-virtualization-and-positioning.md)
 - [0005: Packaging and publishing](docs/adr/0005-packaging-and-publishing.md)
 - [0006: Token Studio architecture](docs/adr/0006-token-studio.md)
+- [0007: Visual and accessibility tests on the stories](docs/adr/0007-visual-and-accessibility-tests.md)
 
 ## Roadmap
 
 1. ✅ **Foundations**: monorepo, tokens with Style Dictionary, CSS-variable theming, Storybook, CI
 2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
-3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker
+3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker, DropdownMenu (nested), Table, Toast and the rest of the [component list](https://forge.gabiliz.dev)
 4. ✅ **Docs + publishing**: Next.js docs, Changesets, package checks, size budgets. The first npm release is a [manual step](docs/RELEASING.md)
 5. ✅ **Token Studio + API**: editor with live preview, contrast checks, versions and diff, release to pull request
 

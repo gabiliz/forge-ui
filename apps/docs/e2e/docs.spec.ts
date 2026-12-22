@@ -81,7 +81,7 @@ test('the calendar uses the visitor’s date and locale', async ({ page }) => {
 });
 
 test('virtualized options stay visible while paging with the keyboard', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/components/combobox');
   const input = page.getByRole('combobox', { name: 'Part number' });
   await input.press('ArrowDown');
   for (let i = 0; i < 30; i++) await input.press('PageDown');
@@ -125,6 +125,26 @@ test('the menu stays reachable at the end of a page on small screens', async ({ 
   await menu.click();
   await page.getByRole('link', { name: 'DatePicker', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'DatePicker' })).toBeInViewport();
+});
+
+test('the home page showcase changes its own theme and books a review', async ({ page }) => {
+  await page.goto('/');
+  const box = page.getByRole('region', { name: 'Components in use' });
+  const pageTheme = await page.locator('html').getAttribute('data-theme');
+  for (const name of ['Dark', 'High contrast', 'Light']) {
+    await box.getByRole('radio', { name }).check();
+    await expect(box).toHaveAttribute('data-theme', name.toLowerCase().replace(' ', '-'));
+    // Colors fade in; measure contrast once they settle.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+  expect(await page.locator('html').getAttribute('data-theme')).toBe(pageTheme);
+
+  await box.getByRole('button', { name: 'Book review' }).click();
+  await expect(box.getByText('Choose a day first.')).toBeVisible();
+  await box.getByRole('gridcell').getByRole('button', { disabled: false }).first().click();
+  await box.getByRole('button', { name: 'Book review' }).click();
+  await expect(box.getByText(/^Booked with Ada Lovelace on /)).toBeVisible();
 });
 
 test('a Button rendered as a link looks like a button', async ({ page }) => {

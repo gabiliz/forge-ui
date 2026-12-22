@@ -254,6 +254,97 @@ main > ul > li::marker {
   line-height: 1.1;
 }
 
+/* Uses the library's tokens only, so it can have a theme of its own. */
+.showcase {
+  margin-block: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+  margin: 0;
+  padding: var(--forge-space-3) var(--forge-space-6);
+  border: 0;
+  border-block-end: 1px solid var(--forge-color-border-default);
+  font-size: var(--forge-font-size-sm);
+}
+
+.segments legend {
+  float: inline-start;
+  margin-inline-end: auto;
+  padding: var(--forge-space-1) 0;
+  color: var(--forge-color-fg-muted);
+}
+
+.segments label {
+  position: relative;
+  padding: var(--forge-space-1) var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-full);
+  cursor: pointer;
+}
+
+.segments label:has(:checked) {
+  border-color: var(--forge-color-accent-default);
+  background: var(--forge-color-accent-default);
+  color: var(--forge-color-fg-on-accent);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Still a real radio button, with the label drawn as the control. */
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+@media (forced-colors: active) {
+  .segments label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.showcase-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-8);
+  justify-content: space-between;
+  padding: var(--forge-space-6);
+}
+
+.showcase-fields {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-direction: column;
+  gap: var(--forge-space-4);
+  max-inline-size: 22rem;
+}
+
+.showcase-title {
+  margin: 0;
+  font-size: var(--forge-font-size-lg);
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.showcase-status {
+  min-block-size: 3em;
+  margin: 0;
+  font-size: var(--forge-font-size-sm);
+}
+
 /* Two soft lights behind the home page only. */
 body:has(.hero) {
   background:

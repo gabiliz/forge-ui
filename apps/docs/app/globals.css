@@ -383,9 +383,26 @@ table:not([role="grid"]) :is(th, td) {
 }
 
 @media (max-width: 48rem) {
+  /* Keeps focused elements and #links clear of the menu bar. */
+  html {
+    scroll-padding-block-start: 5rem;
+  }
+
+  /* Not a grid here: a sticky grid item cannot leave its own row. */
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--forge-space-6);
+    display: block;
+    padding-block-start: 0;
+  }
+
+  .nav {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--forge-space-6));
+    margin-block-end: var(--forge-space-8);
+    padding: var(--forge-space-3) var(--forge-space-6);
+    border-block-end: 1px solid var(--docs-line);
+    background: var(--docs-bg);
   }
 
   .nav-toggle {
@@ -393,7 +410,19 @@ table:not([role="grid"]) :is(th, td) {
   }
 
   .nav-links {
-    margin-block-start: var(--forge-space-4);
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--forge-space-6) var(--forge-space-6) 0;
+    border-block: 1px solid var(--docs-line);
+    background: var(--docs-bg);
+  }
+
+  .nav a {
+    padding-block: var(--forge-space-2);
   }
 
   .nav-links[data-open="false"] {

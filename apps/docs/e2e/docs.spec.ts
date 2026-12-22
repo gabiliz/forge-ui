@@ -104,6 +104,29 @@ test('the menu is collapsed on small screens and works from the keyboard', async
   await expect(link).toBeHidden();
 });
 
+test('the menu stays reachable at the end of a page on small screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/components/combobox');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+
+  const links = page.locator('#nav-links');
+  await menu.click();
+  await expect(links).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(links).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('contentinfo').click({ position: { x: 2, y: 2 } });
+  await expect(links).toBeHidden();
+
+  await menu.click();
+  await page.getByRole('link', { name: 'DatePicker', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'DatePicker' })).toBeInViewport();
+});
+
 test('a Button rendered as a link looks like a button', async ({ page }) => {
   await page.goto('/components/button');
   const color = await page

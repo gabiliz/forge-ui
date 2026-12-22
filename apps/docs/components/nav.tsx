@@ -3,7 +3,7 @@
 import { Button } from '@gabiliz/forge-react/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const sections = [
   {
@@ -34,8 +34,32 @@ export function Nav() {
   const pathname = usePathname().replace(/(.)\/$/, '$1');
   // Only matters on small screens, where the links start collapsed.
   const [open, setOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // On small screens the open menu covers the page, so it closes on Escape and when a tap or the focus
+  // lands outside.
+  useEffect(() => {
+    if (!open) return;
+    const onLeave = (event: Event) => {
+      if (!navRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      navRef.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', onLeave);
+    document.addEventListener('focusin', onLeave);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onLeave);
+      document.removeEventListener('focusin', onLeave);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <nav aria-label="Documentation" className="nav">
+    <nav ref={navRef} aria-label="Documentation" className="nav">
       <Button
         className="nav-toggle"
         variant="outline"

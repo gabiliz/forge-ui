@@ -4,7 +4,9 @@ An accessible, headless-first React design system, with a web Token Studio for e
 
 **Documentation and live examples: [forge.gabiliz.dev](https://forge.gabiliz.dev)**
 
-> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet, and the Studio is not deployed yet.
+**Token Studio: [studio.gabiliz.dev](https://studio.gabiliz.dev)**
+
+> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet.
 
 ## Packages
 
@@ -17,26 +19,26 @@ An accessible, headless-first React design system, with a web Token Studio for e
 | App                          | Description                                                         |
 | ---------------------------- | ------------------------------------------------------------------- |
 | [`apps/docs`](apps/docs)     | [Docs site](https://forge.gabiliz.dev): Next.js, MDX, live examples |
-| [`apps/studio`](apps/studio) | Token Studio: edit tokens, preview them, compare versions           |
+| [`apps/studio`](apps/studio) | [Token Studio](https://studio.gabiliz.dev): edit, preview, compare  |
 | [`apps/api`](apps/api)       | API for the Studio: Fastify, Prisma, Postgres                       |
 
 ## Token Studio
 
-Edit the design tokens in the browser and release them as a pull request.
+Edit the design tokens in the browser and release them as a pull request. It runs at [studio.gabiliz.dev](https://studio.gabiliz.dev), where you sign in with GitHub.
 
 - The published components update as you type, in the light, dark and high-contrast themes.
 - 42 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
 - Every save is a version, and any two versions can be compared.
 - Releasing opens a pull request from your GitHub account, with the changed token files and a changeset.
 
-Try it with only Docker. No GitHub setup is needed, because development uses a stand-in for GitHub:
+Run it locally with only Docker. No GitHub setup is needed, because development uses a stand-in for GitHub:
 
 ```bash
 pnpm i
 pnpm dev:studio   # starts Postgres, then http://localhost:5173
 ```
 
-How it fits together: [docs/architecture.md](docs/architecture.md). Running it with the real GitHub: [docs/token-studio.md](docs/token-studio.md).
+How it fits together: [docs/architecture.md](docs/architecture.md). Running it with the real GitHub, and hosting it: [docs/token-studio.md](docs/token-studio.md).
 
 ## Bundle size
 

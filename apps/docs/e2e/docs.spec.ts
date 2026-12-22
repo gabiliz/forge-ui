@@ -40,6 +40,19 @@ for (const route of routes) {
   }
 }
 
+test('no page scrolls sideways on a 320px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of routes) {
+    await page.goto(route);
+    // Calendars render after hydration, once the visitor's date is known.
+    if (/^\/$|calendar/.test(route)) await expect(page.getByRole('grid').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, route).toBe(0);
+  }
+});
+
 test('open popups have no axe violations', async ({ page }) => {
   await page.goto('/components/dialog');
   await page.getByRole('button', { name: 'Edit profile' }).click();
@@ -81,7 +94,7 @@ test('the calendar uses the visitor’s date and locale', async ({ page }) => {
 });
 
 test('virtualized options stay visible while paging with the keyboard', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/components/combobox');
   const input = page.getByRole('combobox', { name: 'Part number' });
   await input.press('ArrowDown');
   for (let i = 0; i < 30; i++) await input.press('PageDown');
@@ -102,6 +115,49 @@ test('the menu is collapsed on small screens and works from the keyboard', async
   await link.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'TextField' })).toBeVisible();
   await expect(link).toBeHidden();
+});
+
+test('the menu stays reachable at the end of a page on small screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/components/combobox');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+
+  const links = page.locator('#nav-links');
+  await menu.click();
+  await expect(links).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(links).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('contentinfo').click({ position: { x: 2, y: 2 } });
+  await expect(links).toBeHidden();
+
+  await menu.click();
+  await page.getByRole('link', { name: 'DatePicker', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'DatePicker' })).toBeInViewport();
+});
+
+test('the home page showcase changes its own theme and books a review', async ({ page }) => {
+  await page.goto('/');
+  const box = page.getByRole('region', { name: 'Components in use' });
+  const pageTheme = await page.locator('html').getAttribute('data-theme');
+  for (const name of ['Dark', 'High contrast', 'Light']) {
+    await box.getByRole('radio', { name }).check();
+    await expect(box).toHaveAttribute('data-theme', name.toLowerCase().replace(' ', '-'));
+    // Colors fade in; measure contrast once they settle.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+  expect(await page.locator('html').getAttribute('data-theme')).toBe(pageTheme);
+
+  await box.getByRole('button', { name: 'Book review' }).click();
+  await expect(box.getByText('Choose a day first.')).toBeVisible();
+  await box.getByRole('gridcell').getByRole('button', { disabled: false }).first().click();
+  await box.getByRole('button', { name: 'Book review' }).click();
+  await expect(box.getByText(/^Booked with Ada Lovelace on /)).toBeVisible();
 });
 
 test('a Button rendered as a link looks like a button', async ({ page }) => {

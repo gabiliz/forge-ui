@@ -4,14 +4,65 @@
   box-sizing: border-box;
 }
 
+/*
+ * The site has its own colors and type, in --docs-* variables. The library's tokens stay untouched,
+ * so every example looks the way it does right after installing.
+ * light-dark() follows the color-scheme that the library sets for each theme.
+ */
+:root {
+  --docs-bg: light-dark(#faf8f4, #0a0a0c);
+  --docs-surface: light-dark(#f1eee7, #131316);
+  --docs-fg: light-dark(#17161a, #eeeae2);
+  --docs-fg-muted: light-dark(#5f5b53, #a8a59f);
+  --docs-line: light-dark(#dfdbd1, #29282a);
+  --docs-line-strong: light-dark(#827d73, #77746d);
+  --docs-accent: light-dark(#7a5400, #e5ae00);
+  --docs-solid: #e5ae00;
+  --docs-on-solid: #0a0a0c;
+  --docs-glow-warm: light-dark(rgb(229 174 0 / 0.16), rgb(229 174 0 / 0.14));
+  --docs-glow-cool: light-dark(rgb(58 111 240 / 0.07), rgb(58 111 240 / 0.12));
+}
+
+[data-theme="high-contrast"] {
+  --docs-bg: var(--forge-color-bg-canvas);
+  --docs-surface: var(--forge-color-bg-subtle);
+  --docs-fg: var(--forge-color-fg-default);
+  --docs-fg-muted: var(--forge-color-fg-muted);
+  --docs-line: var(--forge-color-border-default);
+  --docs-line-strong: var(--forge-color-border-strong);
+  --docs-accent: var(--forge-color-accent-fg);
+  --docs-solid: var(--forge-color-accent-default);
+  --docs-on-solid: var(--forge-color-fg-on-accent);
+  --docs-glow-warm: transparent;
+  --docs-glow-cool: transparent;
+}
+
+html {
+  background: var(--docs-bg);
+  color: var(--docs-fg);
+}
+
 body {
   margin: 0;
+}
+
+/* Small uppercase labels. */
+:is(.brand, .theme-select, .nav-title, .pill, .facts dt, .footer) {
+  font-family: var(--font-label), var(--forge-font-family-mono);
+  font-size: var(--forge-font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:is(.header, .nav, .hero, .footer) :focus-visible {
+  outline-color: var(--docs-accent);
 }
 
 /* In the library's base layer, so a Button rendered as a link keeps the button color. */
 @layer forge.base {
   a {
-    color: var(--forge-color-accent-fg);
+    color: var(--docs-accent);
+    text-underline-offset: 0.2em;
   }
 }
 
@@ -21,7 +72,7 @@ body {
   inset-inline-start: var(--forge-space-2);
   z-index: 10;
   padding: var(--forge-space-2) var(--forge-space-4);
-  background: var(--forge-color-bg-canvas);
+  background: var(--docs-bg);
 }
 
 .skip-link:not(:focus) {
@@ -33,12 +84,12 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: var(--forge-space-3) var(--forge-space-6);
-  border-block-end: 1px solid var(--forge-color-border-default);
+  border-block-end: 1px solid var(--docs-line);
 }
 
 .brand {
   color: inherit;
-  font-weight: var(--forge-font-weight-bold);
+  font-weight: var(--forge-font-weight-medium);
   text-decoration: none;
 }
 
@@ -46,16 +97,19 @@ body {
   display: flex;
   align-items: center;
   gap: var(--forge-space-2);
-  font-size: var(--forge-font-size-sm);
+  color: var(--docs-fg-muted);
 }
 
 .theme-select select {
   min-block-size: 2rem;
-  border: 1px solid var(--forge-color-border-strong);
-  border-radius: var(--forge-radius-sm);
-  background: var(--forge-color-bg-canvas);
-  color: inherit;
+  padding-inline: var(--forge-space-2);
+  border: 1px solid var(--docs-line-strong);
+  border-radius: var(--forge-radius-md);
+  background: var(--docs-bg);
+  color: var(--docs-fg);
   font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
 
 .layout {
@@ -76,26 +130,25 @@ body {
 .nav a {
   display: block;
   padding: var(--forge-space-1) var(--forge-space-3);
-  border-inline-start: 2px solid var(--forge-color-border-default);
-  color: var(--forge-color-fg-muted);
+  border-inline-start: 1px solid var(--docs-line);
+  color: var(--docs-fg-muted);
   font-size: var(--forge-font-size-sm);
   text-decoration: none;
 }
 
 .nav a:hover {
-  color: var(--forge-color-fg-default);
+  color: var(--docs-fg);
 }
 
 .nav a[aria-current="page"] {
-  border-color: var(--forge-color-accent-fg);
-  color: var(--forge-color-accent-fg);
+  border-color: var(--docs-accent);
+  color: var(--docs-accent);
   font-weight: var(--forge-font-weight-medium);
 }
 
 .nav-title {
-  margin: 0 0 var(--forge-space-2);
-  font-size: var(--forge-font-size-sm);
-  font-weight: var(--forge-font-weight-semibold);
+  margin: 0 0 var(--forge-space-3);
+  color: var(--docs-fg-muted);
 }
 
 .nav-toggle {
@@ -106,14 +159,215 @@ main:focus {
   outline: none;
 }
 
+main > :is(h1, h2, h3),
+.hero h1 {
+  font-family: var(--font-display), var(--forge-font-family-sans);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
 main > h1 {
   margin-block-start: 0;
-  font-size: var(--forge-font-size-3xl);
-  line-height: var(--forge-font-line-height-tight);
+  font-size: 2.5rem;
 }
 
 main > h2 {
-  margin-block-start: var(--forge-space-10);
+  margin-block-start: var(--forge-space-12);
+}
+
+main > ul > li::marker {
+  color: var(--docs-accent);
+}
+
+.hero {
+  margin-block-end: var(--forge-space-10);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 12vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.dot {
+  color: var(--docs-solid);
+}
+
+.lead {
+  max-inline-size: 30rem;
+  margin-block: var(--forge-space-6);
+  color: var(--docs-fg-muted);
+  font-size: var(--forge-font-size-lg);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--forge-space-6);
+  border: 1px solid var(--docs-line-strong);
+  border-radius: var(--forge-radius-full);
+  color: var(--docs-fg);
+  font-weight: var(--forge-font-weight-medium);
+  text-decoration: none;
+}
+
+.pill:hover {
+  border-color: var(--docs-fg);
+}
+
+.pill[data-solid] {
+  border-color: var(--docs-solid);
+  background: var(--docs-solid);
+  color: var(--docs-on-solid);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1px;
+  margin-block: var(--forge-space-10) 0;
+  border: 1px solid var(--docs-line);
+  background: var(--docs-line);
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--forge-space-1);
+  padding: var(--forge-space-4);
+  background: var(--docs-bg);
+}
+
+.facts dt {
+  color: var(--docs-fg-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-family: var(--font-display), var(--forge-font-family-sans);
+  font-size: var(--forge-font-size-3xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Uses the library's tokens only, so it can have a theme of its own. */
+.showcase {
+  margin-block: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+  margin: 0;
+  padding: var(--forge-space-3) var(--forge-space-6);
+  border: 0;
+  border-block-end: 1px solid var(--forge-color-border-default);
+  font-size: var(--forge-font-size-sm);
+}
+
+.segments legend {
+  float: inline-start;
+  margin-inline-end: auto;
+  padding: var(--forge-space-1) 0;
+  color: var(--forge-color-fg-muted);
+}
+
+.segments label {
+  position: relative;
+  padding: var(--forge-space-1) var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-full);
+  cursor: pointer;
+}
+
+.segments label:has(:checked) {
+  border-color: var(--forge-color-accent-default);
+  background: var(--forge-color-accent-default);
+  color: var(--forge-color-fg-on-accent);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Still a real radio button, with the label drawn as the control. */
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+@media (forced-colors: active) {
+  .segments label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.showcase-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-8);
+  justify-content: space-between;
+  padding: var(--forge-space-6);
+}
+
+.showcase-fields {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-direction: column;
+  gap: var(--forge-space-4);
+  max-inline-size: 22rem;
+}
+
+.showcase-title {
+  margin: 0;
+  font-size: var(--forge-font-size-lg);
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.showcase-status {
+  min-block-size: 3em;
+  margin: 0;
+  font-size: var(--forge-font-size-sm);
+}
+
+/* Two soft lights behind the home page only. */
+body:has(.hero) {
+  background:
+    radial-gradient(40rem 32rem at 100% 0, var(--docs-glow-warm), transparent 70%) no-repeat,
+    radial-gradient(36rem 32rem at 0 24rem, var(--docs-glow-cool), transparent 70%) no-repeat;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--forge-space-4);
+  padding: var(--forge-space-6);
+  border-block-start: 1px solid var(--docs-line);
+}
+
+.footer a {
+  color: var(--docs-fg-muted);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--docs-fg);
 }
 
 code {
@@ -124,7 +378,7 @@ code {
 :not(pre) > code {
   padding: 0.1em 0.3em;
   border-radius: var(--forge-radius-sm);
-  background: var(--forge-color-bg-subtle);
+  background: var(--docs-surface);
 }
 
 pre {
@@ -137,7 +391,7 @@ pre {
 
 main > pre {
   margin-block: var(--forge-space-4);
-  border: 1px solid var(--forge-color-border-default);
+  border: 1px solid var(--docs-line);
 }
 
 /* Shiki writes both palettes as variables; pick one with the same rules the tokens use. */
@@ -172,7 +426,7 @@ table:not([role="grid"]) {
 
 table:not([role="grid"]) :is(th, td) {
   padding: var(--forge-space-2) var(--forge-space-3);
-  border-block-end: 1px solid var(--forge-color-border-default);
+  border-block-end: 1px solid var(--docs-line);
   text-align: start;
   vertical-align: top;
 }
@@ -184,17 +438,22 @@ table:not([role="grid"]) :is(th, td) {
 
 .example {
   margin-block: var(--forge-space-4);
-  border: 1px solid var(--forge-color-border-default);
+  border: 1px solid var(--docs-line);
   border-radius: var(--forge-radius-lg);
 }
 
+/* The library's own page colors, so examples look as they do in a new project. */
 .example-preview {
   padding: var(--forge-space-6);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
 }
 
 .example summary {
   padding: var(--forge-space-2) var(--forge-space-4);
-  border-block-start: 1px solid var(--forge-color-border-default);
+  border-block-start: 1px solid var(--docs-line);
   font-size: var(--forge-font-size-sm);
   cursor: pointer;
 }
@@ -215,9 +474,26 @@ table:not([role="grid"]) :is(th, td) {
 }
 
 @media (max-width: 48rem) {
+  /* Keeps focused elements and #links clear of the menu bar. */
+  html {
+    scroll-padding-block-start: 5rem;
+  }
+
+  /* Not a grid here: a sticky grid item cannot leave its own row. */
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--forge-space-6);
+    display: block;
+    padding-block-start: 0;
+  }
+
+  .nav {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--forge-space-6));
+    margin-block-end: var(--forge-space-8);
+    padding: var(--forge-space-3) var(--forge-space-6);
+    border-block-end: 1px solid var(--docs-line);
+    background: var(--docs-bg);
   }
 
   .nav-toggle {
@@ -225,7 +501,19 @@ table:not([role="grid"]) :is(th, td) {
   }
 
   .nav-links {
-    margin-block-start: var(--forge-space-4);
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    max-block-size: calc(100dvh - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--forge-space-6) var(--forge-space-6) 0;
+    border-block: 1px solid var(--docs-line);
+    background: var(--docs-bg);
+  }
+
+  .nav a {
+    padding-block: var(--forge-space-2);
   }
 
   .nav-links[data-open="false"] {
@@ -238,4 +526,15 @@ table:not([role="grid"]) :is(th, td) {
   block-size: 1.5rem;
   border: 1px solid var(--forge-color-border-strong);
   border-radius: var(--forge-radius-sm);
+}
+
+/* A calendar is 280px wide, so on the narrowest phones its box uses the page margin too. */
+@media (max-width: 23rem) {
+  :is(.showcase, .example) {
+    margin-inline: calc(-1 * var(--forge-space-4));
+  }
+
+  :is(.segments, .showcase-form, .example-preview) {
+    padding-inline: var(--forge-space-2);
+  }
 }

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -92,6 +92,18 @@ describe('Combobox', () => {
     await user.click(screen.getByRole('option', { name: 'Apricot' }));
     expect(input()).toHaveValue('Apricot');
     expect(input()).toHaveFocus();
+  });
+
+  // iOS Safari can send mousedown even when pointerdown was prevented. If it is not prevented too, the
+  // input blurs and the list closes before the click.
+  it.each(['pointerDown', 'mouseDown'] as const)('keeps focus in the input on %s', async (type) => {
+    const user = userEvent.setup();
+    render(<Combobox label="Fruit" items={fruits} />);
+    const toggle = screen.getByRole('button', { name: 'Show suggestions' });
+    await user.click(toggle);
+    // fireEvent returns false when the default action, moving focus, was prevented.
+    expect(fireEvent[type](screen.getByRole('option', { name: 'Apricot' }))).toBe(false);
+    expect(fireEvent[type](toggle)).toBe(false);
   });
 
   it('marks the selected option and reopens on it', async () => {

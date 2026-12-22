@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type Ref,
+  type SyntheticEvent,
   useDeferredValue,
   useEffect,
   useId,
@@ -62,6 +63,11 @@ const normalize = (text: string) =>
 
 const defaultFilter = (item: ComboboxItem, query: string) =>
   normalize(item.label).includes(normalize(query));
+
+// Pressing the popup or the toggle must not blur the input, because blur closes the list before the
+// click arrives. Needed on both events: Safari on iOS 26.6 sends mousedown, which moves focus, even
+// when pointerdown was prevented.
+const keepInputFocus = (event: SyntheticEvent) => event.preventDefault();
 
 type AsyncState = { status: 'idle' | 'loading' | 'error'; items: ComboboxItem[] };
 
@@ -331,8 +337,8 @@ export function Combobox({
           aria-controls={showListbox ? listboxId : undefined}
           disabled={disabled}
           className={styles.toggle}
-          // Keep focus in the input.
-          onPointerDown={(event) => event.preventDefault()}
+          onPointerDown={keepInputFocus}
+          onMouseDown={keepInputFocus}
           onClick={() => {
             if (open) close();
             else openList(1);
@@ -356,8 +362,8 @@ export function Combobox({
               aria-labelledby={inputId}
               className={styles.listbox}
               style={{ maxHeight: itemHeight * 8 }}
-              // Clicking options must not blur the input.
-              onPointerDown={(event) => event.preventDefault()}
+              onPointerDown={keepInputFocus}
+              onMouseDown={keepInputFocus}
             >
               <div style={{ height: list.totalHeight, position: 'relative' }}>
                 {list.items.map(({ index, start }) => {

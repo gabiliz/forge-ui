@@ -1,7 +1,7 @@
 import { Button } from '@gabiliz/forge-react/button';
 import { type ThemePreference, useTheme } from '@gabiliz/forge-react/theme';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, Outlet, useSearchParams } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useSearchParams } from 'react-router';
 import { api, queries } from './api.ts';
 import { ErrorMessage, Loading } from './pages/messages.tsx';
 import { Select } from './select.tsx';
@@ -41,6 +41,7 @@ export function Layout() {
         {me.data === null && <SignIn />}
         {me.data && <Outlet />}
       </main>
+      <ScrollRestoration />
     </>
   );
 }

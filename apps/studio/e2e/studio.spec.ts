@@ -131,6 +131,13 @@ test('fields keep half-typed text', async ({ page }) => {
   await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
 });
 
+test('a new page starts at the top', async ({ page }) => {
+  // Short enough that the form to create a set is below the fold.
+  await page.setViewportSize({ width: 1440, height: 300 });
+  await createSet(page, 'Scroll');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test.describe('edits are not lost', () => {
   test.use({ allowedErrors: /status of (401|409)/ });
 

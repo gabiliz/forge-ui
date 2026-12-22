@@ -1,0 +1,60 @@
+@layer forge.components {
+  .switch {
+    appearance: none;
+    display: flex;
+    flex: none;
+    align-items: center;
+    inline-size: 2.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    padding: 0.125rem;
+    border: 1px solid var(--forge-color-border-strong);
+    border-radius: var(--forge-radius-full);
+    background-color: var(--forge-color-bg-canvas);
+    cursor: pointer;
+  }
+
+  .switch::before {
+    content: "";
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border-radius: var(--forge-radius-full);
+    background-color: var(--forge-color-border-strong);
+  }
+
+  .switch:checked {
+    justify-content: flex-end;
+    border-color: var(--forge-color-accent-fg);
+    background-color: var(--forge-color-accent-default);
+  }
+
+  .switch:checked::before {
+    background-color: var(--forge-color-fg-on-accent);
+  }
+
+  .switch[aria-invalid="true"] {
+    border-color: var(--forge-color-danger-fg);
+  }
+
+  .switch:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Backgrounds are replaced in this mode, so draw the thumb with system colors. */
+  @media (forced-colors: active) {
+    .switch::before {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+
+    .switch:checked::before {
+      background-color: Highlight;
+    }
+  }
+}

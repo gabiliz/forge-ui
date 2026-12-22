@@ -1,0 +1,79 @@
+@layer forge.components {
+  .region {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    /* Above dialogs, below tooltips. */
+    z-index: 1200;
+    box-sizing: border-box;
+    inline-size: min(26rem, 100%);
+    padding: var(--forge-space-4);
+    /* The empty area around the toasts lets clicks through. */
+    pointer-events: none;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-2);
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: var(--forge-space-2);
+    padding: var(--forge-space-3) var(--forge-space-2) var(--forge-space-3) var(--forge-space-4);
+    border: 1px solid var(--forge-color-border-strong);
+    border-inline-start-width: 0.25rem;
+    border-radius: var(--forge-radius-md);
+    background-color: var(--forge-color-bg-surface);
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+    box-shadow: var(--forge-shadow-lg);
+    pointer-events: auto;
+  }
+
+  .toast[data-tone="success"] {
+    border-inline-start-color: var(--forge-color-success-fg);
+  }
+
+  .toast[data-tone="warning"] {
+    border-inline-start-color: var(--forge-color-warning-fg);
+  }
+
+  .toast[data-tone="danger"] {
+    border-inline-start-color: var(--forge-color-danger-fg);
+  }
+
+  .text {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .title,
+  .description {
+    margin: 0;
+  }
+
+  .title {
+    font-weight: var(--forge-font-weight-medium);
+  }
+
+  .description {
+    color: var(--forge-color-fg-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .toast {
+      animation: slide-in 150ms ease-out;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--forge-space-2));
+    }
+  }
+}

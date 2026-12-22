@@ -1,6 +1,6 @@
 # @gabiliz/forge-react
 
-Accessible, themeable React 19 components: Button, TextField, Dialog, Combobox, Calendar and date pickers.
+Accessible, themeable React 19 components, from Button and TextField to Combobox, DatePicker, DropdownMenu, Table and Toast.
 
 ```bash
 npm install @gabiliz/forge-react

@@ -1,0 +1,23 @@
+@layer forge.components {
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--forge-space-2);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    /* Lines the first line of the label up with a 1.25rem control. */
+    line-height: 1.25rem;
+  }
+
+  .label {
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+  }
+
+  .choice:has(:disabled) .label {
+    opacity: 0.5;
+  }
+}

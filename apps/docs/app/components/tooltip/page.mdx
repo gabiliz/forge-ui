@@ -1,0 +1,20 @@
+# Tooltip
+
+A short hint for a button or another control. Follows the [Tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
+
+**On a touch screen, tapping these buttons does not show the tooltip.** It needs a mouse or a keyboard, because a tap already runs the button's action.
+
+<Example name="tooltip-basic" />
+
+- It shows after a delay on hover and right away on keyboard focus. `Escape` hides it.
+- The child must be focusable, and still needs its own name: the tooltip only describes it.
+
+## On touch screens
+
+Keep anything people need to know visible on the page. If it does not fit, put it in a [Popover](/components/popover) next to the control, which opens with a tap, a click or the keyboard.
+
+<Example name="tooltip-touch" />
+
+## Props
+
+<PropsTable of="Tooltip" />

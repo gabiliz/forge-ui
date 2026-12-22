@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { withCustomConfig } from 'react-docgen-typescript';
 
 const root = join(import.meta.dirname, '../../..');
-const source = join(root, 'packages/react/src/components');
+const source = join(root, 'packages/react/src');
 
 const parser = withCustomConfig(join(root, 'packages/react/tsconfig.build.json'), {
   shouldExtractLiteralValuesFromEnum: true,
@@ -15,12 +15,25 @@ const parser = withCustomConfig(join(root, 'packages/react/tsconfig.build.json')
 });
 
 const files = [
-  'button/button',
-  'text-field/text-field',
-  'dialog/dialog',
-  'combobox/combobox',
-  'calendar/calendar',
-  'date-picker/date-picker',
+  'components/accordion/accordion',
+  'components/button/button',
+  'components/calendar/calendar',
+  'components/checkbox/checkbox',
+  'components/combobox/combobox',
+  'components/date-picker/date-picker',
+  'components/dialog/dialog',
+  'components/dropdown-menu/dropdown-menu',
+  'components/pagination/pagination',
+  'components/popover/popover',
+  'components/radio-group/radio-group',
+  'components/select/select',
+  'components/switch/switch',
+  'components/table/table',
+  'components/tabs/tabs',
+  'components/text-field/text-field',
+  'components/toast/toast',
+  'components/tooltip/tooltip',
+  'primitives/stack',
 ];
 const docs = parser.parse(files.map((file) => join(source, `${file}.tsx`)));
 

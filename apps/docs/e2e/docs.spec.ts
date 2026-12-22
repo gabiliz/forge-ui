@@ -72,6 +72,70 @@ test('open popups have no axe violations', async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test('the popups of the other components have no axe violations either', async ({ page }) => {
+  const check = async () => {
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  };
+  await page.goto('/components/select');
+  await page.getByRole('combobox', { name: 'Role' }).click();
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await check();
+
+  await page.goto('/components/popover');
+  await page.getByRole('button', { name: 'Share' }).click();
+  await expect(page.getByLabel('Email')).toBeFocused();
+  await check();
+
+  await page.goto('/components/tooltip');
+  await page.getByRole('button', { name: 'Publish' }).first().hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await check();
+
+  await page.goto('/components/toast');
+  await page.getByRole('button', { name: 'Archive' }).click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await check();
+});
+
+test('nested menus open with the mouse, fit on the screen and run the action', async ({ page }) => {
+  await page.goto('/components/dropdown-menu');
+  await page.getByRole('button', { name: 'Actions' }).click();
+  await page.getByRole('menuitem', { name: 'Export as' }).hover();
+  await page.getByRole('menuitem', { name: 'Image' }).hover();
+  const svg = page.getByRole('menuitem', { name: 'SVG' });
+  await expect(svg).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await svg.click();
+  await expect(page.getByText('Last action: SVG')).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test('menus, selects and popovers work by touch on a phone', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto('/components/dropdown-menu');
+  await page.getByRole('button', { name: 'Actions' }).tap();
+  await page.getByRole('menuitem', { name: 'Export as' }).tap();
+  await page.getByRole('menuitem', { name: 'PDF' }).tap();
+  await expect(page.getByText('Last action: PDF')).toBeVisible();
+
+  await page.goto('/components/select');
+  await page.getByRole('combobox', { name: 'Role' }).tap();
+  await page.getByRole('option', { name: 'Editor' }).tap();
+  await expect(page.getByRole('combobox', { name: 'Role' })).toHaveText('Editor');
+
+  await page.goto('/components/tooltip');
+  await page.getByRole('button', { name: 'About publishing' }).tap();
+  await expect(page.getByRole('dialog', { name: 'About publishing' })).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await context.close();
+});
+
 test('the theme choice survives a reload', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Theme').selectOption('dark');

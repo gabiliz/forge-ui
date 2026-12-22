@@ -1,0 +1,40 @@
+# Table
+
+A native table with sorting and row selection. Sorting follows the [sortable table example](https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/).
+
+<Example name="table-basic" />
+
+- Text is sorted by the rules of the locale, numbers and dates by value. Empty values go last.
+- Each checkbox is named after its row, from the column marked `rowHeader` or the first one.
+- A wide table scrolls inside its box, and the keyboard can scroll it too.
+- Keep `columns` outside the component, or memoize it, so rows are not sorted again on every render.
+
+## Sort on the server
+
+Set `sortBy: true` on the column. The table then keeps the order of `rows`, and `onSortChange` tells you what to load.
+
+```tsx
+<Table
+  caption="Orders"
+  columns={[{ key: 'date', header: 'Date', cell: (order) => order.date, sortBy: true }]}
+  rows={orders}
+  getRowId={(order) => order.id}
+  sort={sort}
+  onSortChange={setSort}
+/>
+```
+
+## Table props
+
+<PropsTable of="Table" />
+
+## Columns
+
+| Field       | Type                          | Description                                                       |
+| ----------- | ----------------------------- | ----------------------------------------------------------------- |
+| `key`       | `string`                      | Identifies the column in `sort`                                   |
+| `header`    | `ReactNode`                   | Header text                                                       |
+| `cell`      | `(row) => ReactNode`          | Content of the cell                                               |
+| `sortBy`    | `((row) => SortValue) \| true` | Makes the column sortable by this value                           |
+| `align`     | `'start' \| 'end'`            | Use `end` for numbers                                             |
+| `rowHeader` | `boolean`                     | Marks the column that names each row. Defaults to the first       |

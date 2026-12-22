@@ -168,7 +168,8 @@ main > :is(h1, h2, h3),
 
 main > h1 {
   margin-block-start: 0;
-  font-size: 2.5rem;
+  /* Smaller on narrow phones, where "DropdownMenu" would not fit. */
+  font-size: clamp(2rem, 11vw, 2.5rem);
 }
 
 main > h2 {
@@ -418,13 +419,14 @@ main > pre {
   margin-block: var(--forge-space-4);
 }
 
-table:not([role="grid"]) {
+/* Not the tables of the library: the calendar and the examples. */
+table:not([role="grid"], .example-preview table) {
   inline-size: 100%;
   border-collapse: collapse;
   font-size: var(--forge-font-size-sm);
 }
 
-table:not([role="grid"]) :is(th, td) {
+table:not([role="grid"], .example-preview table) :is(th, td) {
   padding: var(--forge-space-2) var(--forge-space-3);
   border-block-end: 1px solid var(--docs-line);
   text-align: start;
@@ -510,6 +512,12 @@ table:not([role="grid"]) :is(th, td) {
     padding: var(--forge-space-6) var(--forge-space-6) 0;
     border-block: 1px solid var(--docs-line);
     background: var(--docs-bg);
+  }
+
+  /* Two columns, so most of the links fit without scrolling. */
+  .nav ul {
+    columns: 2;
+    column-gap: var(--forge-space-4);
   }
 
   .nav a {

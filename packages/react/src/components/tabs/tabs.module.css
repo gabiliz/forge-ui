@@ -1,0 +1,83 @@
+@layer forge.components {
+  .tabs[data-orientation="vertical"] {
+    display: flex;
+    gap: var(--forge-space-4);
+  }
+
+  .list {
+    display: flex;
+    overflow-x: auto;
+    border-block-end: 1px solid var(--forge-color-border-default);
+  }
+
+  .list[aria-orientation="vertical"] {
+    flex: none;
+    flex-direction: column;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--forge-color-border-default);
+  }
+
+  .tab {
+    flex: none;
+    min-block-size: 2.5rem;
+    padding-inline: var(--forge-space-4);
+    border: 0 solid transparent;
+    border-block-end-width: 2px;
+    background: none;
+    color: var(--forge-color-fg-muted);
+    font-family: inherit;
+    font-size: var(--forge-font-size-sm);
+    font-weight: var(--forge-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .list[aria-orientation="vertical"] .tab {
+    border-block-end-width: 0;
+    border-inline-end-width: 2px;
+  }
+
+  .tab:not(:disabled):hover {
+    color: var(--forge-color-fg-default);
+  }
+
+  .tab[aria-selected="true"] {
+    border-color: var(--forge-color-accent-fg);
+    color: var(--forge-color-accent-fg);
+  }
+
+  .tab:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .tab:focus-visible {
+    border-radius: var(--forge-radius-sm);
+    outline: 2px solid var(--forge-color-border-focus);
+    /* Inside, because the list clips what overflows. */
+    outline-offset: -2px;
+  }
+
+  .panel {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: var(--forge-space-4);
+    color: var(--forge-color-fg-default);
+  }
+
+  .tabs[data-orientation="vertical"] > .panel {
+    padding-block: var(--forge-space-2);
+  }
+
+  .panel:focus-visible {
+    border-radius: var(--forge-radius-sm);
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .tab[aria-selected="true"] {
+      border-color: Highlight;
+    }
+  }
+}

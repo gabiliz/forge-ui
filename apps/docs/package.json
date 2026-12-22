@@ -8,7 +8,8 @@
     "dev": "pnpm generate && next dev",
     "build": "pnpm generate && next build",
     "typecheck": "pnpm generate && next typegen && tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@gabiliz/forge-react": "workspace:^",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@gabiliz/forge-config": "workspace:*",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@types/mdx": "^2.0.13",
     "@types/node": "^24.19.5",

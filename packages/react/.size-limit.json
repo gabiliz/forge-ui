@@ -4,7 +4,7 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "18.5 kB",
+    "limit": "26.7 kB",
     "gzip": true
   },
   {
@@ -56,6 +56,110 @@
     "gzip": true
   },
   {
+    "name": "Accordion",
+    "path": "dist/index.js",
+    "import": "{ Accordion, AccordionItem }",
+    "ignore": ["react", "react-dom"],
+    "limit": "950 B",
+    "gzip": true
+  },
+  {
+    "name": "Checkbox",
+    "path": "dist/index.js",
+    "import": "{ Checkbox }",
+    "ignore": ["react", "react-dom"],
+    "limit": "800 B",
+    "gzip": true
+  },
+  {
+    "name": "DropdownMenu",
+    "path": "dist/index.js",
+    "import": "{ DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub }",
+    "ignore": ["react", "react-dom"],
+    "limit": "11.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "Pagination",
+    "path": "dist/index.js",
+    "import": "{ Pagination }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.1 kB",
+    "gzip": true
+  },
+  {
+    "name": "Popover",
+    "path": "dist/index.js",
+    "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverClose }",
+    "ignore": ["react", "react-dom"],
+    "limit": "10.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "RadioGroup",
+    "path": "dist/index.js",
+    "import": "{ RadioGroup, Radio }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "Select",
+    "path": "dist/index.js",
+    "import": "{ Select }",
+    "ignore": ["react", "react-dom"],
+    "limit": "10.6 kB",
+    "gzip": true
+  },
+  {
+    "name": "Stack",
+    "path": "dist/index.js",
+    "import": "{ Stack }",
+    "ignore": ["react", "react-dom"],
+    "limit": "250 B",
+    "gzip": true
+  },
+  {
+    "name": "Switch",
+    "path": "dist/index.js",
+    "import": "{ Switch }",
+    "ignore": ["react", "react-dom"],
+    "limit": "600 B",
+    "gzip": true
+  },
+  {
+    "name": "Table",
+    "path": "dist/index.js",
+    "import": "{ Table }",
+    "ignore": ["react", "react-dom"],
+    "limit": "2.1 kB",
+    "gzip": true
+  },
+  {
+    "name": "Tabs",
+    "path": "dist/index.js",
+    "import": "{ Tabs, TabList, Tab, TabPanel }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "Toast",
+    "path": "dist/index.js",
+    "import": "{ ToastProvider, useToast }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.8 kB",
+    "gzip": true
+  },
+  {
+    "name": "Tooltip",
+    "path": "dist/index.js",
+    "import": "{ Tooltip }",
+    "ignore": ["react", "react-dom"],
+    "limit": "9.1 kB",
+    "gzip": true
+  },
+  {
     "name": "ThemeProvider",
     "path": "dist/index.js",
     "import": "{ ThemeProvider, useTheme }",
@@ -66,7 +170,7 @@
   {
     "name": "components.css",
     "path": "dist/components.css",
-    "limit": "2.7 kB",
+    "limit": "5.5 kB",
     "gzip": true,
     "rolldown": false
   }

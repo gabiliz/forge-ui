@@ -1,0 +1,32 @@
+@layer forge.components {
+  .popover {
+    z-index: 1100;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(22rem, calc(100vw - var(--forge-space-4)));
+    overflow: auto;
+    padding: var(--forge-space-4);
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-lg);
+    background-color: var(--forge-color-bg-surface);
+    color: var(--forge-color-fg-default);
+    box-shadow: var(--forge-shadow-lg);
+  }
+
+  .popover:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+  }
+
+  /* Fades only: a transform would make this the containing block of popups inside it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .popover {
+      animation: fade-in 120ms ease-out;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

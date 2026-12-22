@@ -1,0 +1,68 @@
+@layer forge.components {
+  .menu {
+    z-index: 1100;
+    box-sizing: border-box;
+    min-inline-size: 11rem;
+    max-inline-size: calc(100vw - var(--forge-space-4));
+    overflow-y: auto;
+    padding: var(--forge-space-1);
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-md);
+    background-color: var(--forge-color-bg-surface);
+    box-shadow: var(--forge-shadow-md);
+  }
+
+  .menu:focus {
+    outline: none;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--forge-space-3);
+    min-block-size: 2.25rem;
+    padding: var(--forge-space-1) var(--forge-space-3);
+    border-radius: var(--forge-radius-sm);
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .item[data-tone="danger"] {
+    color: var(--forge-color-danger-fg);
+  }
+
+  .item[aria-expanded="true"] {
+    background-color: var(--forge-color-bg-subtle);
+  }
+
+  /* :focus and not :focus-visible, because focus also follows the mouse here. */
+  .item:focus {
+    background-color: var(--forge-color-bg-subtle);
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .item[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .arrow {
+    flex: none;
+    color: var(--forge-color-fg-muted);
+  }
+
+  .arrow:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .separator {
+    margin: var(--forge-space-1) 0;
+    border: 0;
+    border-block-start: 1px solid var(--forge-color-border-default);
+  }
+}

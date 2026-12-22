@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Calendar } from '../components/calendar/calendar.js';
 import { Combobox } from '../components/combobox/combobox.js';
 import { DatePicker } from '../components/date-picker/date-picker.js';
+import { Table } from '../components/table/table.js';
+import { ToastProvider } from '../components/toast/toast.js';
 
 const RealFormat = Intl.DateTimeFormat;
 /** Simulates the environment's default locale; explicit locales are untouched. */
@@ -67,5 +69,24 @@ describe('hydration with a different date and locale than the server', () => {
       <Combobox label="Fruit" items={[{ value: 'a', label: 'Apple' }]} defaultValue="a" />,
     );
     expect(result.errors).toEqual([]);
+  });
+
+  it('Table and ToastProvider hydrate cleanly', async () => {
+    const result = await hydrateElsewhere(
+      <ToastProvider>
+        <Table
+          caption="Fruit"
+          columns={[
+            { key: 'name', header: 'Name', cell: (row: string) => row, sortBy: (row) => row },
+          ]}
+          rows={['pear', 'apple']}
+          getRowId={(row) => row}
+          defaultSort={{ key: 'name', direction: 'ascending' }}
+          selectable
+        />
+      </ToastProvider>,
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.textContent).toContain('applepear');
   });
 });

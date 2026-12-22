@@ -1,0 +1,19 @@
+# Pagination
+
+Moves between the pages of a long list. ARIA has no pattern for it, so it is a [navigation landmark](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/navigation.html) with a list where `aria-current` marks the current page.
+
+<Example name="pagination-basic" />
+
+The number of buttons stays the same on every page, so they do not move under the pointer.
+
+## Links
+
+When each page has its own URL, pass `getHref`. The buttons become links, and `page` comes from the URL.
+
+```tsx
+<Pagination count={20} page={page} getHref={(page) => `/products?page=${page}`} />
+```
+
+## Props
+
+<PropsTable of="Pagination" />

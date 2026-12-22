@@ -12,12 +12,24 @@ const externals = [
 /** Keep in sync with `exports` in package.json (checked by src/test/package-exports.test.ts). */
 const entries = [
   'index.ts',
+  'components/accordion/accordion.tsx',
   'components/button/button.tsx',
   'components/calendar/index.ts',
+  'components/checkbox/checkbox.tsx',
   'components/combobox/combobox.tsx',
   'components/date-picker/date-picker.tsx',
   'components/dialog/dialog.tsx',
+  'components/dropdown-menu/dropdown-menu.tsx',
+  'components/pagination/pagination.tsx',
+  'components/popover/popover.tsx',
+  'components/radio-group/radio-group.tsx',
+  'components/select/select.tsx',
+  'components/switch/switch.tsx',
+  'components/table/table.tsx',
+  'components/tabs/tabs.tsx',
   'components/text-field/text-field.tsx',
+  'components/toast/toast.tsx',
+  'components/tooltip/tooltip.tsx',
   'theme/index.ts',
 ];
 
@@ -43,5 +55,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // e2e/ belongs to Playwright.
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });

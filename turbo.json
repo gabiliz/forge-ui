@@ -31,6 +31,14 @@
     "test:e2e": {
       "dependsOn": ["build"],
       "passThroughEnv": ["CI", "DOCKER_HOST", "TESTCONTAINERS_*"]
+    },
+    "test:stories": {
+      "dependsOn": ["build-storybook"],
+      "passThroughEnv": ["CI", "DOCKER_HOST"]
+    },
+    "lighthouse": {
+      "dependsOn": ["build"],
+      "passThroughEnv": ["CI"]
     }
   }
 }

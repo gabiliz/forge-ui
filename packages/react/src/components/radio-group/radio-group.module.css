@@ -1,0 +1,83 @@
+@layer forge.components {
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .group legend {
+    padding: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-2);
+    margin-block: var(--forge-space-1);
+  }
+
+  .options[data-orientation="horizontal"] {
+    flex-flow: row wrap;
+    gap: var(--forge-space-2) var(--forge-space-5);
+  }
+
+  .radio {
+    appearance: none;
+    display: grid;
+    flex: none;
+    place-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    border: 1px solid var(--forge-color-border-strong);
+    border-radius: var(--forge-radius-full);
+    background-color: var(--forge-color-bg-canvas);
+    cursor: pointer;
+  }
+
+  .radio::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--forge-radius-full);
+    background-color: var(--forge-color-fg-on-accent);
+    visibility: hidden;
+  }
+
+  .radio:checked {
+    border-color: var(--forge-color-accent-fg);
+    background-color: var(--forge-color-accent-default);
+  }
+
+  .radio:checked::before {
+    visibility: visible;
+  }
+
+  .radio[data-invalid] {
+    border-color: var(--forge-color-danger-fg);
+  }
+
+  .radio:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .radio:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (forced-colors: active) {
+    .radio {
+      appearance: auto;
+    }
+
+    .radio::before {
+      content: none;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Toast
+
+A short message about something that just happened. It is announced by screen readers and never takes the focus, following the [Alert pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) advice.
+
+<Example name="toast-basic" />
+
+- Put one `ToastProvider` around your app, and call `toast()` from `useToast`.
+- Three toasts show at once. The others wait in a queue.
+- A toast closes after 5 seconds. The time stops while the pointer or the focus is on it.
+- A toast with an action stays until it is dismissed, so nobody loses the button while reaching for it.
+
+Do not use a toast for something people must read or answer. Use a [Dialog](/components/dialog) or a message in the page.
+
+## Options
+
+| Option        | Type                                              | Description                                                 |
+| ------------- | ------------------------------------------------- | ----------------------------------------------------------- |
+| `title`       | `ReactNode`                                       | Required                                                    |
+| `description` | `ReactNode`                                       | A second line                                               |
+| `tone`        | `'default' \| 'success' \| 'warning' \| 'danger'` | Color of the edge. Say it in the text too                   |
+| `action`      | `{ label, onClick }`                              | A button. The toast closes when it is used                  |
+| `duration`    | `number \| null`                                  | Milliseconds on screen. `null` keeps it until dismissed     |
+
+`toast()` returns an id that `dismiss(id)` takes.
+
+## ToastProvider props
+
+<PropsTable of="ToastProvider" />

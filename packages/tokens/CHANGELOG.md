@@ -4,4 +4,4 @@
 
 ### Minor Changes
 
-- [#3](https://github.com/gabiliz/forge-ui/pull/3) [`87039ec`](https://github.com/gabiliz/forge-ui/commit/87039ec4ba58ac04b3fc38b47a0cad8cdea90edb) Thanks [@gabiliz](https://github.com/gabiliz)! - First public release: design tokens with light, dark and high-contrast themes, headless hooks, and accessible Button, TextField, Dialog, Combobox, Calendar and date picker components.
+- [#3](https://github.com/gabiliz/forge-ui/pull/3) [`87039ec`](https://github.com/gabiliz/forge-ui/commit/87039ec4ba58ac04b3fc38b47a0cad8cdea90edb) Thanks [@gabiliz](https://github.com/gabiliz)! - First public release: design tokens with light, dark and high-contrast themes, headless hooks, and 19 accessible components: Accordion, Button, Calendar, Checkbox, Combobox, DatePicker, Dialog, DropdownMenu, Pagination, Popover, RadioGroup, Select, Stack, Switch, Table, Tabs, TextField, Toast and Tooltip.

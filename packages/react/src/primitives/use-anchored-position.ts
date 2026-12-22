@@ -29,6 +29,9 @@ export function useAnchoredPosition({
     open,
     placement,
     strategy: 'fixed',
+    // A transform would make this popup the containing block of popups nested inside it, and its
+    // overflow would clip them.
+    transform: false,
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(4),

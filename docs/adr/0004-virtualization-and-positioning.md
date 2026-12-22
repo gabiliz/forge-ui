@@ -23,7 +23,7 @@ Every runtime dependency ships to every consumer of `@gabiliz/forge-react`, so e
 ### Positioning: `@floating-ui/react-dom`
 
 - `flip`, `shift`, `offset` and `size` (to match the trigger width) with `autoUpdate`, wrapped in one internal hook (`useAnchoredPosition`). Popover, Tooltip and DropdownMenu will reuse it.
-- Popups render **inline with `strategy: 'fixed'`**, not in a portal. This keeps them inside a Dialog's DOM subtree, so they are not made `inert` by `useInertOthers` and stay inside the focus trap and stacking context. `fixed` still escapes `overflow: hidden` ancestors (but not transformed ones).
+- Popups render **inline with `strategy: 'fixed'`**, not in a portal. This keeps them inside a Dialog's DOM subtree, so they are not made `inert` by `useInertOthers` and stay inside the focus trap and stacking context. `fixed` still escapes `overflow: hidden` ancestors (but not transformed ones). For the same reason popups are positioned with `top`/`left` instead of `transform`, so a popup can open inside another one.
 
 ## Consequences
 

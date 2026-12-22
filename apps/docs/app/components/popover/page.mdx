@@ -1,0 +1,19 @@
+# Popover
+
+Content that floats next to the button that opened it, such as a small form. It is a non-modal [dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): the page behind stays usable.
+
+<Example name="popover-basic" />
+
+- Focus moves into the popover when it opens and returns to the trigger when it closes. `Tab` stays inside.
+- `Escape` or a press outside closes it. Inside a Dialog, `Escape` closes only the popover.
+- Give `PopoverContent` an `aria-label` or `aria-labelledby`.
+
+## Popover props
+
+<PropsTable of="Popover" />
+
+## PopoverContent props
+
+Other props go to the popover's `<div>`.
+
+<PropsTable of="PopoverContent" />

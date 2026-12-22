@@ -1,0 +1,67 @@
+@layer forge.components {
+  .accordion {
+    border-block-start: 1px solid var(--forge-color-border-default);
+    color: var(--forge-color-fg-default);
+  }
+
+  .item {
+    border-block-end: 1px solid var(--forge-color-border-default);
+  }
+
+  .heading {
+    margin: 0;
+    font: inherit;
+  }
+
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--forge-space-3);
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding: var(--forge-space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--forge-font-size-md);
+    font-weight: var(--forge-font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .button:not(:disabled):hover {
+    background-color: var(--forge-color-bg-subtle);
+  }
+
+  .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .button:focus-visible {
+    border-radius: var(--forge-radius-sm);
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .button svg {
+    flex: none;
+    color: var(--forge-color-fg-muted);
+  }
+
+  .button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .panel {
+    padding: var(--forge-space-1) var(--forge-space-2) var(--forge-space-4);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button svg {
+      transition: transform 150ms ease;
+    }
+  }
+}

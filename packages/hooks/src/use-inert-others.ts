@@ -5,6 +5,9 @@ import { type RefObject, useEffect } from 'react';
  * It walks up from the element and marks each ancestor's siblings, so it works for portals and
  * for nested content. Only attributes it added are removed on cleanup, which keeps nested
  * overlays correct when they close in reverse order.
+ *
+ * Portals that hold a `data-forge-live` element (notifications) stay reachable, so a message caused by
+ * a dialog can still be announced and dismissed.
  */
 export function useInertOthers(ref: RefObject<HTMLElement | null>, enabled = true) {
   useEffect(() => {
@@ -18,6 +21,7 @@ export function useInertOthers(ref: RefObject<HTMLElement | null>, enabled = tru
         if (sibling === node || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') {
           continue;
         }
+        if (sibling.querySelector(':scope > [data-forge-live]')) continue;
         sibling.setAttribute('inert', '');
         changed.push(sibling);
       }

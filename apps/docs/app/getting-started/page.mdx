@@ -38,16 +38,29 @@ Interactive components are already marked with `'use client'`, so you can render
 
 Minified and gzipped, with all dependencies except React. CI fails if a component goes over its budget.
 
-| Import                  |     Size |
-| ----------------------- | -------: |
-| `TextField`             |    423 B |
-| `Button`                |    541 B |
-| `ThemeProvider`         |    630 B |
-| `Dialog`                |  2.51 kB |
-| `Calendar`              |  2.66 kB |
-| `Combobox`              | 10.23 kB |
-| `DatePicker`            | 11.45 kB |
-| Everything              | 16.97 kB |
-| Component styles        |  2.42 kB |
+| Import           |     Size |
+| ---------------- | -------: |
+| `Stack`          |    208 B |
+| `TextField`      |    423 B |
+| `Switch`         |    540 B |
+| `Button`         |    541 B |
+| `ThemeProvider`  |    630 B |
+| `Checkbox`       |    713 B |
+| `Accordion`      |    856 B |
+| `Pagination`     |    937 B |
+| `Tabs`           |  1.14 kB |
+| `RadioGroup`     |  1.14 kB |
+| `Toast`          |  1.64 kB |
+| `Table`          |  1.88 kB |
+| `Dialog`         |  2.54 kB |
+| `Calendar`       |  2.66 kB |
+| `Tooltip`        |  8.34 kB |
+| `Popover`        |  9.36 kB |
+| `Select`         |  9.67 kB |
+| `Combobox`       | 10.26 kB |
+| `DropdownMenu`   | 10.38 kB |
+| `DatePicker`     | 11.46 kB |
+| Everything       | 24.45 kB |
+| Component styles |  5.01 kB |
 
-`Combobox` and `DatePicker` include Floating UI (7.4 kB) for popup positioning. An app that uses both pays for it once.
+`Combobox`, `DatePicker`, `DropdownMenu`, `Popover`, `Select` and `Tooltip` include Floating UI (7.4 kB) for popup positioning. An app that uses several of them pays for it once.

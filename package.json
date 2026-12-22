@@ -24,6 +24,8 @@
     "version-packages": "changeset version && pnpm install --lockfile-only && biome check --write .",
     "release": "turbo run build check:package --filter='./packages/*' && changeset publish",
     "test:e2e": "turbo run test:e2e",
+    "test:stories": "turbo run test:stories",
+    "lighthouse": "turbo run lighthouse",
     "dev:studio": "docker compose up -d --wait && turbo run dev --filter=@gabiliz/forge-studio --filter=@gabiliz/forge-api"
   },
   "devDependencies": {

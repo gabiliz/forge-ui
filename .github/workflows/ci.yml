@@ -45,5 +45,29 @@ jobs:
       - name: Docs and Token Studio in Chrome (axe in every theme)
         run: pnpm test:e2e
 
-      - name: Build Storybook
-        run: pnpm build-storybook
+      - name: Lighthouse scores of the docs
+        run: pnpm lighthouse
+
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Snapshots and axe on every story, in every theme
+        run: pnpm test:stories
+
+      # Has the expected image, the new one and the difference.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: stories-report
+          path: packages/react/playwright-report

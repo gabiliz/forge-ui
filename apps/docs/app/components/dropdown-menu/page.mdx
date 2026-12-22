@@ -1,0 +1,33 @@
+# DropdownMenu
+
+A button that opens a list of actions. Follows the [Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). To choose a value in a form, use [Select](/components/select).
+
+<Example name="dropdown-menu-basic" />
+
+- Submenus can be nested as deep as you need. Hovering an item opens its submenu, and so does a tap.
+- Use `asChild` to render an item as a link.
+- Focus returns to the trigger before `onSelect` runs, so an item can open a [Dialog](/components/dialog) that later returns it there.
+- Call `preventDefault()` in `onSelect` to keep the menu open.
+
+## Keyboard
+
+| Key           | Action                                                         |
+| ------------- | -------------------------------------------------------------- |
+| `↓` `↑`       | Open the menu, or move to the next or previous item            |
+| `→` `←`       | Open or close a submenu. Mirrored in right-to-left text        |
+| `Home` `End`  | Move to the first or last item                                 |
+| A letter      | Move to the next item that starts with it                      |
+| `Enter` `Space` | Run the item                                                 |
+| `Escape`      | Close the current level                                        |
+
+## DropdownMenu props
+
+<PropsTable of="DropdownMenu" />
+
+## DropdownMenuItem props
+
+<PropsTable of="DropdownMenuItem" />
+
+## DropdownMenuSub props
+
+<PropsTable of="DropdownMenuSub" />

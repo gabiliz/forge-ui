@@ -34,6 +34,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./accordion": {
+      "types": "./dist/components/accordion/accordion.d.ts",
+      "default": "./dist/components/accordion/accordion.js"
+    },
     "./button": {
       "types": "./dist/components/button/button.d.ts",
       "default": "./dist/components/button/button.js"
@@ -41,6 +45,10 @@
     "./calendar": {
       "types": "./dist/components/calendar/index.d.ts",
       "default": "./dist/components/calendar/index.js"
+    },
+    "./checkbox": {
+      "types": "./dist/components/checkbox/checkbox.d.ts",
+      "default": "./dist/components/checkbox/checkbox.js"
     },
     "./combobox": {
       "types": "./dist/components/combobox/combobox.d.ts",
@@ -54,9 +62,49 @@
       "types": "./dist/components/dialog/dialog.d.ts",
       "default": "./dist/components/dialog/dialog.js"
     },
+    "./dropdown-menu": {
+      "types": "./dist/components/dropdown-menu/dropdown-menu.d.ts",
+      "default": "./dist/components/dropdown-menu/dropdown-menu.js"
+    },
+    "./pagination": {
+      "types": "./dist/components/pagination/pagination.d.ts",
+      "default": "./dist/components/pagination/pagination.js"
+    },
+    "./popover": {
+      "types": "./dist/components/popover/popover.d.ts",
+      "default": "./dist/components/popover/popover.js"
+    },
+    "./radio-group": {
+      "types": "./dist/components/radio-group/radio-group.d.ts",
+      "default": "./dist/components/radio-group/radio-group.js"
+    },
+    "./select": {
+      "types": "./dist/components/select/select.d.ts",
+      "default": "./dist/components/select/select.js"
+    },
+    "./switch": {
+      "types": "./dist/components/switch/switch.d.ts",
+      "default": "./dist/components/switch/switch.js"
+    },
+    "./table": {
+      "types": "./dist/components/table/table.d.ts",
+      "default": "./dist/components/table/table.js"
+    },
+    "./tabs": {
+      "types": "./dist/components/tabs/tabs.d.ts",
+      "default": "./dist/components/tabs/tabs.js"
+    },
     "./text-field": {
       "types": "./dist/components/text-field/text-field.d.ts",
       "default": "./dist/components/text-field/text-field.js"
+    },
+    "./toast": {
+      "types": "./dist/components/toast/toast.d.ts",
+      "default": "./dist/components/toast/toast.js"
+    },
+    "./tooltip": {
+      "types": "./dist/components/tooltip/tooltip.d.ts",
+      "default": "./dist/components/tooltip/tooltip.js"
     },
     "./theme": {
       "types": "./dist/theme/index.d.ts",
@@ -71,6 +119,7 @@
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test:stories": "playwright test",
     "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
     "size": "size-limit"
   },
@@ -84,7 +133,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@gabiliz/forge-config": "workspace:*",
+    "@playwright/test": "^1.66.1",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
@@ -100,6 +151,7 @@
     "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "serve": "^14.2.8",
     "size-limit": "^14.3.0",
     "storybook": "^11.0.7",
     "typescript": "~6.0.3",

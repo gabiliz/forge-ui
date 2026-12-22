@@ -1,6 +1,6 @@
 {
   "name": "@gabiliz/forge-tokens",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Forge UI design tokens as CSS variables and typed TypeScript constants.",
   "license": "MIT",
   "keywords": [

@@ -4,6 +4,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // Fully static: any host works. DOCS_BASE_PATH is for hosts that serve from a subpath (GitHub Pages).
   output: 'export',
+  // Writes theming/index.html instead of theming.html next to a theming/ folder, which some hosts mix up.
+  trailingSlash: true,
   basePath: process.env.DOCS_BASE_PATH ?? '',
   pageExtensions: ['tsx', 'mdx'],
 };

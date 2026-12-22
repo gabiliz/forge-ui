@@ -30,7 +30,8 @@ const sections = [
 ] as const;
 
 export function Nav() {
-  const pathname = usePathname();
+  // The site is built with trailing slashes; the links above have none.
+  const pathname = usePathname().replace(/(.)\/$/, '$1');
   // Only matters on small screens, where the links start collapsed.
   const [open, setOpen] = useState(false);
   return (

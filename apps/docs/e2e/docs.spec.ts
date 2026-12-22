@@ -40,6 +40,19 @@ for (const route of routes) {
   }
 }
 
+test('no page scrolls sideways on a 320px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const route of routes) {
+    await page.goto(route);
+    // Calendars render after hydration, once the visitor's date is known.
+    if (/^\/$|calendar/.test(route)) await expect(page.getByRole('grid').first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, route).toBe(0);
+  }
+});
+
 test('open popups have no axe violations', async ({ page }) => {
   await page.goto('/components/dialog');
   await page.getByRole('button', { name: 'Edit profile' }).click();

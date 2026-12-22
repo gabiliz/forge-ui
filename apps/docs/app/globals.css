@@ -527,3 +527,14 @@ table:not([role="grid"]) :is(th, td) {
   border: 1px solid var(--forge-color-border-strong);
   border-radius: var(--forge-radius-sm);
 }
+
+/* A calendar is 280px wide, so on the narrowest phones its box uses the page margin too. */
+@media (max-width: 23rem) {
+  :is(.showcase, .example) {
+    margin-inline: calc(-1 * var(--forge-space-4));
+  }
+
+  :is(.segments, .showcase-form, .example-preview) {
+    padding-inline: var(--forge-space-2);
+  }
+}

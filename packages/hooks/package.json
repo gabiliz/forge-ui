@@ -1,6 +1,6 @@
 {
   "name": "@gabiliz/forge-hooks",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless React hooks behind Forge UI: controllable state, focus management, virtualization.",
   "license": "MIT",
   "keywords": [

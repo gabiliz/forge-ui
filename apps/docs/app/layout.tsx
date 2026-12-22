@@ -2,10 +2,19 @@ import '@gabiliz/forge-react/styles.css';
 import './globals.css';
 import { getThemeScript, ThemeProvider } from '@gabiliz/forge-react/theme';
 import type { Metadata } from 'next';
+import { Bricolage_Grotesque, DM_Mono } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Nav } from '../components/nav';
 import { ThemeSelect } from '../components/theme-select';
+
+// Downloaded at build time and served from this site.
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['700', '800'],
+  variable: '--font-display',
+});
+const label = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-label' });
 
 export const metadata: Metadata = {
   title: 'Forge UI',
@@ -15,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The inline script sets data-theme before hydration, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${label.variable}`} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static script from our own package. */}
         <script dangerouslySetInnerHTML={{ __html: getThemeScript() }} />
@@ -37,6 +46,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {children}
             </main>
           </div>
+          <footer className="footer">
+            <a href="https://www.gabiliz.dev">Made by gabiliz.dev</a>
+            <a href="https://github.com/gabiliz/forge-ui">GitHub</a>
+          </footer>
         </ThemeProvider>
       </body>
     </html>

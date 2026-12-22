@@ -1,0 +1,39 @@
+name: Studio
+
+# Deploys Token Studio to Fly.io. Needs the FLY_API_TOKEN secret and the STUDIO_DEPLOY variable set to "true".
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - apps/studio/**
+      - packages/**
+      - Dockerfile
+      - fly.toml
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/studio.yml
+  workflow_dispatch:
+
+# One deploy at a time. A running one finishes, so a migration is never cut short.
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.STUDIO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # Pinned to a commit, because the next step has the deploy token.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
+      # Fly creates two machines by default. One is enough and stays within the free usage.
+      # The image is built on this runner, because Fly's remote builder (Depot) rejected our builds.
+      - run: flyctl deploy --local-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

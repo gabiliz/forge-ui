@@ -4,14 +4,69 @@
   box-sizing: border-box;
 }
 
+/*
+ * The Studio's own theme, with the colors of the docs site. It sets the library's variables, so the
+ * components follow it too. The preview sets the same variables again, so it only shows the tokens
+ * being edited. High contrast keeps the library's colors.
+ * light-dark() follows the color-scheme that the library sets for each theme.
+ */
+:root {
+  --studio-font-display: "Bricolage Grotesque Variable", var(--forge-font-family-sans);
+  --studio-font-label: "DM Mono", var(--forge-font-family-mono);
+  --studio-glow-warm: transparent;
+  --studio-glow-cool: transparent;
+}
+
+:root:not([data-theme="high-contrast"]) {
+  --forge-color-bg-canvas: light-dark(#faf8f4, #0a0a0c);
+  --forge-color-bg-surface: light-dark(#f1eee7, #131316);
+  --forge-color-bg-subtle: light-dark(#ebe7de, #1e1d20);
+  --forge-color-fg-default: light-dark(#17161a, #eeeae2);
+  --forge-color-fg-muted: light-dark(#5f5b53, #a8a59f);
+  --forge-color-fg-on-accent: #0a0a0c;
+  --forge-color-border-default: light-dark(#dfdbd1, #29282a);
+  --forge-color-border-strong: light-dark(#827d73, #77746d);
+  --forge-color-border-focus: light-dark(#7a5400, #e5ae00);
+  --forge-color-accent-default: #e5ae00;
+  --forge-color-accent-hover: light-dark(#d19f00, #f5c330);
+  --forge-color-accent-fg: light-dark(#7a5400, #e5ae00);
+  --forge-color-danger-bg: light-dark(var(--forge-color-red-100), #1e1d20);
+  --forge-color-success-bg: light-dark(var(--forge-color-green-100), #1e1d20);
+  --forge-color-warning-bg: light-dark(var(--forge-color-amber-100), #1e1d20);
+  --studio-glow-warm: light-dark(rgb(229 174 0 / 0.16), rgb(229 174 0 / 0.14));
+  --studio-glow-cool: light-dark(rgb(58 111 240 / 0.07), rgb(58 111 240 / 0.12));
+}
+
+html {
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+}
+
 body {
   margin: 0;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
 }
 
 @layer forge.base {
   a {
     color: var(--forge-color-accent-fg);
+    text-underline-offset: 0.2em;
   }
+}
+
+/* Small uppercase labels. */
+:is(.brand, .user, .select label, .header select, .set-header nav, .pill, .footer, thead th):not(
+  .preview *
+) {
+  font-family: var(--studio-font-label);
+  font-size: var(--forge-font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 h1,
@@ -20,13 +75,19 @@ p {
   margin: 0;
 }
 
+:is(h1, h2):not(.preview *) {
+  font-family: var(--studio-font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
 h1 {
-  font-size: var(--forge-font-size-2xl);
-  line-height: var(--forge-font-line-height-tight);
+  font-size: clamp(2rem, 11vw, 2.5rem);
+  overflow-wrap: anywhere;
 }
 
 h2 {
-  font-size: var(--forge-font-size-lg);
+  font-size: var(--forge-font-size-xl);
 }
 
 code {
@@ -59,14 +120,21 @@ code {
 
 .brand {
   color: inherit;
-  font-weight: var(--forge-font-weight-bold);
+  font-weight: var(--forge-font-weight-medium);
   text-decoration: none;
+}
+
+.user {
+  color: var(--forge-color-fg-muted);
 }
 
 .page {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--forge-space-5);
+  inline-size: 100%;
   max-inline-size: 96rem;
   margin-inline: auto;
   padding: var(--forge-space-6);
@@ -76,7 +144,78 @@ code {
   outline: none;
 }
 
-.sign-in,
+.sign-in {
+  display: grid;
+  justify-items: start;
+  gap: var(--forge-space-6);
+  padding-block: clamp(var(--forge-space-8), 12vh, 8rem);
+}
+
+.sign-in h1 {
+  font-size: clamp(3.25rem, 12vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  overflow-wrap: normal;
+}
+
+.dot {
+  color: var(--forge-color-accent-default);
+}
+
+.lead {
+  max-inline-size: 32rem;
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-lg);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--forge-space-6);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-full);
+  color: var(--forge-color-fg-default);
+  font-weight: var(--forge-font-weight-medium);
+  text-decoration: none;
+}
+
+.pill:hover {
+  border-color: var(--forge-color-fg-default);
+}
+
+.pill[data-solid] {
+  border-color: var(--forge-color-accent-default);
+  background: var(--forge-color-accent-default);
+  color: var(--forge-color-fg-on-accent);
+}
+
+/* Two soft lights behind the sign-in page only. */
+body:has(.sign-in) {
+  background:
+    radial-gradient(40rem 32rem at 100% 0, var(--studio-glow-warm), transparent 70%) no-repeat,
+    radial-gradient(36rem 32rem at 0 24rem, var(--studio-glow-cool), transparent 70%) no-repeat;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--forge-space-4);
+  padding: var(--forge-space-6);
+  border-block-start: 1px solid var(--forge-color-border-default);
+}
+
+.footer a {
+  color: var(--forge-color-fg-muted);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--forge-color-fg-default);
+}
+
 .stack {
   display: grid;
   justify-items: start;
@@ -113,13 +252,21 @@ code {
   font-size: var(--forge-font-size-sm);
 }
 
+.select label {
+  color: var(--forge-color-fg-muted);
+}
+
 .select select {
   min-block-size: 2rem;
   max-inline-size: 18rem;
+  padding-inline: var(--forge-space-2);
   border: 1px solid var(--forge-color-border-strong);
-  border-radius: var(--forge-radius-sm);
+  border-radius: var(--forge-radius-md);
   background: var(--forge-color-bg-canvas);
   color: inherit;
+}
+
+.select select:not(.header *) {
   font: inherit;
 }
 
@@ -243,6 +390,12 @@ code {
   gap: var(--forge-space-2);
 }
 
+/* An input has a width of its own, which on phones is wider than the column. */
+.color-field [role="combobox"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 /* Lines up with the input: below the label, whatever comes under it. */
 .color-field > :is(.swatch, input) {
   margin-block-start: calc(var(--forge-font-size-sm) * 1.5 + var(--forge-space-1));
@@ -335,6 +488,11 @@ table:not([role="grid"]) :is(th, td) {
   text-align: start;
 }
 
+table:not([role="grid"]) thead th {
+  color: var(--forge-color-fg-muted);
+  font-weight: var(--forge-font-weight-medium);
+}
+
 table:not([role="grid"]) tbody th {
   font-weight: var(--forge-font-weight-regular);
 }
@@ -388,7 +546,15 @@ table:not([role="grid"]) tbody th {
     grid-row: auto;
   }
 
-  .page {
-    padding: var(--forge-space-4);
+  :is(.header, .page, .footer) {
+    padding-inline: var(--forge-space-4);
+  }
+
+  .header .row {
+    gap: var(--forge-space-2);
+  }
+
+  .header select {
+    max-inline-size: 7rem;
   }
 }

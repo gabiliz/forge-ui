@@ -55,7 +55,7 @@ test('edit, preview, save, compare and release', async ({ page }) => {
     'background-color',
     'rgb(11, 92, 173)',
   );
-  await expect(saveButton).toHaveCSS('background-color', 'rgb(37, 87, 214)');
+  await expect(saveButton).toHaveCSS('background-color', 'rgb(229, 174, 0)');
 
   await save(page, 'Calmer accent');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();

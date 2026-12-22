@@ -2,7 +2,9 @@
 
 An accessible, headless-first React design system, with a web Token Studio for editing design tokens and shipping new versions.
 
-> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet, and the docs and the Studio are not deployed yet.
+**Documentation and live examples: [forge.gabiliz.dev](https://forge.gabiliz.dev)**
+
+> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet, and the Studio is not deployed yet.
 
 ## Packages
 
@@ -12,11 +14,11 @@ An accessible, headless-first React design system, with a web Token Studio for e
 | [`@gabiliz/forge-hooks`](packages/hooks)   | Headless hooks: controllable state, focus trap, inert, scroll lock |
 | [`@gabiliz/forge-react`](packages/react)   | React components and the theme runtime                             |
 
-| App                          | Description                                               |
-| ---------------------------- | --------------------------------------------------------- |
-| [`apps/docs`](apps/docs)     | Docs site: Next.js, MDX, live examples                    |
-| [`apps/studio`](apps/studio) | Token Studio: edit tokens, preview them, compare versions |
-| [`apps/api`](apps/api)       | API for the Studio: Fastify, Prisma, Postgres             |
+| App                          | Description                                                         |
+| ---------------------------- | ------------------------------------------------------------------- |
+| [`apps/docs`](apps/docs)     | [Docs site](https://forge.gabiliz.dev): Next.js, MDX, live examples |
+| [`apps/studio`](apps/studio) | Token Studio: edit tokens, preview them, compare versions           |
+| [`apps/api`](apps/api)       | API for the Studio: Fastify, Prisma, Postgres                       |
 
 ## Token Studio
 

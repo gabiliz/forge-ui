@@ -1,7 +1,7 @@
 import { Button } from '@gabiliz/forge-react/button';
 import { type ThemePreference, useTheme } from '@gabiliz/forge-react/theme';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, Outlet, useSearchParams } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useSearchParams } from 'react-router';
 import { api, queries } from './api.ts';
 import { ErrorMessage, Loading } from './pages/messages.tsx';
 import { Select } from './select.tsx';
@@ -41,6 +41,12 @@ export function Layout() {
         {me.data === null && <SignIn />}
         {me.data && <Outlet />}
       </main>
+      <footer className="footer">
+        <a href="https://www.gabiliz.dev">Made by gabiliz.dev</a>
+        <a href="https://forge.gabiliz.dev">Forge UI docs</a>
+        <a href="https://github.com/gabiliz/forge-ui">GitHub</a>
+      </footer>
+      <ScrollRestoration />
     </>
   );
 }
@@ -56,7 +62,7 @@ function SignOut({ name }: { name: string }) {
   });
   return (
     <>
-      <span>{name}</span>
+      <span className="user">{name}</span>
       <Button variant="outline" size="sm" onClick={() => logout.mutate()}>
         Sign out
       </Button>
@@ -68,14 +74,26 @@ function SignIn() {
   const [params] = useSearchParams();
   return (
     <div className="sign-in">
-      <h1>Token Studio</h1>
-      <p>Edit the Forge UI design tokens, check their contrast and open a release pull request.</p>
+      <h1>
+        Token Studio
+        <span aria-hidden="true" className="dot">
+          .
+        </span>
+      </h1>
+      <p className="lead">
+        Edit the Forge UI design tokens, check their contrast and open a release pull request.
+      </p>
       {params.get('error') === 'login' && (
         <ErrorMessage error={new Error('Sign-in did not finish. Try again.')} />
       )}
-      <Button asChild>
-        <a href="/api/auth/github">Sign in with GitHub</a>
-      </Button>
+      <div className="row">
+        <a href="/api/auth/github" className="pill" data-solid>
+          Sign in with GitHub
+        </a>
+        <a href="https://forge.gabiliz.dev" className="pill">
+          Forge UI docs
+        </a>
+      </div>
     </div>
   );
 }

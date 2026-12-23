@@ -1,3 +1,6 @@
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
 import '@gabiliz/forge-react/styles.css';
 import './studio.css';
 import { ThemeProvider } from '@gabiliz/forge-react/theme';

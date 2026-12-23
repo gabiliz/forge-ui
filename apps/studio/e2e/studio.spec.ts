@@ -55,7 +55,7 @@ test('edit, preview, save, compare and release', async ({ page }) => {
     'background-color',
     'rgb(11, 92, 173)',
   );
-  await expect(saveButton).toHaveCSS('background-color', 'rgb(37, 87, 214)');
+  await expect(saveButton).toHaveCSS('background-color', 'rgb(229, 174, 0)');
 
   await save(page, 'Calmer accent');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
@@ -129,6 +129,13 @@ test('fields keep half-typed text', async ({ page }) => {
   await lineHeight.pressSequentially('1.65');
   await expect(lineHeight).toHaveValue('1.65');
   await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+});
+
+test('a new page starts at the top', async ({ page }) => {
+  // Short enough that the form to create a set is below the fold.
+  await page.setViewportSize({ width: 1440, height: 300 });
+  await createSet(page, 'Scroll');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test.describe('edits are not lost', () => {

@@ -324,13 +324,12 @@ test('no page scrolls sideways on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await createSet(page, 'Phone');
   // Fallback fonts are wider on some systems, so check with a wide one everywhere.
+  // The preview sets its own font, from the tokens being edited.
   const widen = () =>
-    page.evaluate(() =>
-      document.documentElement.style.setProperty(
-        '--forge-font-family-sans',
-        'Verdana, "DejaVu Sans"',
-      ),
-    );
+    page.evaluate(() => {
+      for (const element of document.querySelectorAll<HTMLElement>(':root, .preview'))
+        element.style.setProperty('--forge-font-family-sans', '"Courier New", "DejaVu Sans Mono"');
+    });
   const overflowing = () =>
     page.evaluate(() => {
       const width = document.documentElement.clientWidth;

@@ -12,7 +12,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, queries } from '../api.ts';
+import { BrandPanel } from '../editor/brand-panel.tsx';
 import { ContrastPanel } from '../editor/contrast-panel.tsx';
+import { ExportDialog } from '../editor/export-dialog.tsx';
 import { TokenRow } from '../editor/fields.tsx';
 import { Preview } from '../editor/preview.tsx';
 import { SaveDialog } from '../editor/save-dialog.tsx';
@@ -43,7 +45,10 @@ export function EditorPage() {
 
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
-  const { document, changes, setValue, reset, clear } = useDraft(set.id, set.version.document);
+  const { document, changes, setValue, setValues, reset, clear } = useDraft(
+    set.id,
+    set.version.document,
+  );
   const [theme, setTheme] = useState<ThemeName>('light');
   const [groupName, setGroupName] = useState('Theme colors');
   const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
@@ -57,8 +62,7 @@ function Editor({ set }: { set: TokenSet }) {
   const contrast = useMemo(() => checkContrast(document), [document]);
   const changed = new Set(changes.map((change) => change.id));
   const group = GROUPS.find(({ name }) => name === groupName);
-  const canSave =
-    changes.length > 0 && errors.size === 0 && contrast.every((result) => result.pass);
+  const valid = errors.size === 0 && contrast.every((result) => result.pass);
 
   return (
     <>
@@ -75,8 +79,9 @@ function Editor({ set }: { set: TokenSet }) {
             Discard changes
           </Button>
         )}
+        <ExportDialog document={document} disabled={!valid} />
         <SaveDialog
-          disabled={!canSave}
+          disabled={!valid || changes.length === 0}
           changeCount={changes.length}
           save={(message) =>
             api.saveSet(set.id, { baseVersionId: set.version.id, message, document })
@@ -107,38 +112,46 @@ function Editor({ set }: { set: TokenSet }) {
       </p>
 
       <div className="editor">
-        <section aria-labelledby="tokens-title" className="editor-tokens">
-          <h2 id="tokens-title">Tokens</h2>
-          <div className="row">
-            <Select
-              label="Group"
-              options={GROUPS.map(({ name }) => ({ value: name, label: name }))}
-              value={groupName}
-              onChange={(event) => setGroupName(event.target.value)}
-            />
-            <Select
-              label="Preview theme"
-              options={THEME_OPTIONS}
-              value={theme}
-              onChange={(event) => setTheme(event.target.value as ThemeName)}
-            />
-          </div>
-          <ul className="token-list">
-            {tokens
-              .filter((token) => group?.has(token, theme))
-              .map((token) => (
-                <TokenRow
-                  key={token.id}
-                  token={token}
-                  changed={changed.has(token.id)}
-                  error={errors.get(token.id)}
-                  palette={palette}
-                  onChange={setValue}
-                  onReset={reset}
-                />
-              ))}
-          </ul>
-        </section>
+        <div className="editor-tokens">
+          <BrandPanel
+            document={document}
+            changes={changes}
+            onChange={setValues}
+            onReset={(ids) => reset(...ids)}
+          />
+          <section aria-labelledby="tokens-title">
+            <h2 id="tokens-title">Tokens</h2>
+            <div className="row">
+              <Select
+                label="Group"
+                options={GROUPS.map(({ name }) => ({ value: name, label: name }))}
+                value={groupName}
+                onChange={(event) => setGroupName(event.target.value)}
+              />
+              <Select
+                label="Preview theme"
+                options={THEME_OPTIONS}
+                value={theme}
+                onChange={(event) => setTheme(event.target.value as ThemeName)}
+              />
+            </div>
+            <ul className="token-list">
+              {tokens
+                .filter((token) => group?.has(token, theme))
+                .map((token) => (
+                  <TokenRow
+                    key={token.id}
+                    token={token}
+                    changed={changed.has(token.id)}
+                    error={errors.get(token.id)}
+                    palette={palette}
+                    onChange={setValue}
+                    onReset={reset}
+                  />
+                ))}
+            </ul>
+          </section>
+        </div>
         <Preview document={document} theme={theme} />
         <ContrastPanel results={contrast} theme={theme} />
       </div>

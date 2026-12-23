@@ -60,7 +60,17 @@ export function useDraft(setId: string, saved: TokenDocument) {
       (id: string, value: unknown) => update((current) => ({ ...current, [id]: value })),
       [update],
     ),
-    reset: useCallback((id: string) => update(({ [id]: _, ...rest }) => rest), [update]),
+    setValues: useCallback(
+      (values: Edits) => update((current) => ({ ...current, ...values })),
+      [update],
+    ),
+    reset: useCallback(
+      (...ids: string[]) =>
+        update((current) =>
+          Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
+        ),
+      [update],
+    ),
     clear: useCallback(() => update(() => ({})), [update]),
   };
 }

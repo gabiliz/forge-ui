@@ -1,6 +1,6 @@
 import { vars } from '@gabiliz/forge-tokens';
 
-const { gray, blue, red, green, amber, alpha, ...semantic } = vars.color;
+const { brand, gray, blue, red, green, amber, alpha, ...semantic } = vars.color;
 
 /** Every semantic color token, read from the package. Swatches follow the active theme. */
 export function TokenTable() {

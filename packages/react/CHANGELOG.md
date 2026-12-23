@@ -1,5 +1,12 @@
 # @gabiliz/forge-react
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`a3319cb`](https://github.com/gabiliz/forge-ui/commit/a3319cbdefd308b5253dd149684c2adad0c0b61f)]:
+  - @gabiliz/forge-tokens@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

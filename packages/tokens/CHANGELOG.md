@@ -1,5 +1,11 @@
 # @gabiliz/forge-tokens
 
+## 0.2.0
+
+### Minor Changes
+
+- [#17](https://github.com/gabiliz/forge-ui/pull/17) [`a3319cb`](https://github.com/gabiliz/forge-ui/commit/a3319cbdefd308b5253dd149684c2adad0c0b61f) Thanks [@gabiliz](https://github.com/gabiliz)! - Add a `brand` palette. The accent and focus colors now point to it instead of `blue`, with the same values.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -39,13 +39,13 @@
     },
     "accent": {
       "default": {
-        "$value": "{color.blue.200}"
+        "$value": "{color.brand.200}"
       },
       "hover": {
-        "$value": "{color.blue.100}"
+        "$value": "{color.brand.100}"
       },
       "fg": {
-        "$value": "{color.blue.200}"
+        "$value": "{color.brand.200}"
       }
     },
     "danger": {

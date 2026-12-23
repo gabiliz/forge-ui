@@ -9,7 +9,7 @@ import { createDb, type Db } from '../src/db.ts';
 import { createGitHub } from '../src/github.ts';
 
 const ORIGIN = 'http://studio.test';
-const ACCENT = 'core/color.json#color.blue.600';
+const ACCENT = 'core/color.json#color.brand.600';
 const MISSING = '00000000-0000-4000-8000-000000000000';
 
 let stack: Awaited<ReturnType<typeof startTestStack>>;
@@ -260,7 +260,7 @@ describe('releases', () => {
     expect(response.statusCode).toBe(201);
     const [pull] = stack.github.state.pulls;
     expect(response.json()).toMatchObject({ status: 'OPENED', prUrl: pull?.html_url });
-    expect(pull?.body).toContain('| `color.blue.600` | color.json | `#2557d6` | `#0b5cad` |');
+    expect(pull?.body).toContain('| `color.brand.600` | color.json | `#2557d6` | `#0b5cad` |');
 
     const changeset = `.changeset/studio-${versionId.slice(0, 8)}.md`;
     expect(pull?.files).toEqual({

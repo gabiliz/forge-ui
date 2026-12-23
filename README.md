@@ -37,6 +37,8 @@ It needs React 19. The packages are at 0.x, so a minor version can still change 
 
 Edit the design tokens in the browser and release them as a pull request. It runs at [studio.gabiliz.dev](https://studio.gabiliz.dev), where you sign in with GitHub.
 
+To use Forge UI with another main color, pick it under "Brand color". The Studio generates the palette and picks shades that pass the contrast checks in every theme. "Use in a project" then gives you a stylesheet for that one app, without a release.
+
 - The published components update as you type, in the light, dark and high-contrast themes.
 - 42 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
 - Every save is a version, and any two versions can be compared.
@@ -135,6 +137,7 @@ pnpm size        # Bundle budgets
 - [0005: Packaging and publishing](docs/adr/0005-packaging-and-publishing.md)
 - [0006: Token Studio architecture](docs/adr/0006-token-studio.md)
 - [0007: Visual and accessibility tests on the stories](docs/adr/0007-visual-and-accessibility-tests.md)
+- [0008: Brand color and themes per project](docs/adr/0008-brand-color.md)
 
 ## Roadmap
 

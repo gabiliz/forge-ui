@@ -34,18 +34,18 @@
         "$value": "{color.gray.500}"
       },
       "focus": {
-        "$value": "{color.blue.400}"
+        "$value": "{color.brand.400}"
       }
     },
     "accent": {
       "default": {
-        "$value": "{color.blue.600}"
+        "$value": "{color.brand.600}"
       },
       "hover": {
-        "$value": "{color.blue.700}"
+        "$value": "{color.brand.700}"
       },
       "fg": {
-        "$value": "{color.blue.300}"
+        "$value": "{color.brand.300}"
       }
     },
     "danger": {

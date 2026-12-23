@@ -8,10 +8,10 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { THEMES, type ThemeConfig } from '@gabiliz/forge-shared';
 import StyleDictionary from 'style-dictionary';
 import type { Format, TransformedToken } from 'style-dictionary/types';
 import { fileHeader, formattedVariables } from 'style-dictionary/utils';
-import { THEMES, type ThemeConfig } from './themes.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (glob: string) => join(root, 'src', glob);

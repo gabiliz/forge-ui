@@ -1,9 +1,11 @@
 import { Button } from '@gabiliz/forge-react/button';
 import { Combobox, type ComboboxItem } from '@gabiliz/forge-react/combobox';
+import { Popover, PopoverContent, PopoverTrigger } from '@gabiliz/forge-react/popover';
 import { TextField } from '@gabiliz/forge-react/text-field';
-import { parseColor, type Token } from '@gabiliz/forge-shared';
+import type { Token } from '@gabiliz/forge-shared';
 import { useState } from 'react';
 import { tokenLabel } from '../format.ts';
+import { ColorInput, SwatchButton } from './color-picker.tsx';
 
 interface FieldProps {
   token: Token;
@@ -51,29 +53,14 @@ function ParsedField({
 const asText = (value: unknown) => String(value ?? '');
 
 function ColorField({ token, label, error, onChange }: FieldProps) {
-  const color = parseColor(asText(token.value));
   return (
-    <div className="color-field">
-      <TextField
-        label={label}
-        error={error}
-        value={asText(token.value)}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(event) => onChange(event.target.value.trim())}
-      />
-      {color && color.a === 1 ? (
-        <input
-          type="color"
-          aria-label={`Pick ${label}`}
-          value={asText(token.value)}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      ) : (
-        // The browser's color picker has no opacity, so translucent colors are typed.
-        <Swatch color={color ? asText(token.value) : undefined} />
-      )}
-    </div>
+    <ColorInput
+      label={label}
+      error={error}
+      value={asText(token.value)}
+      onChange={onChange}
+      alpha={token.path.startsWith('color.alpha.')}
+    />
   );
 }
 
@@ -86,7 +73,6 @@ const SHADOW_PARTS = [
   ['offsetY', 'offset y'],
   ['blur', 'blur'],
   ['spread', 'spread'],
-  ['color', 'color'],
 ] as const;
 
 function ShadowField({ token, label, error, onChange }: FieldProps) {
@@ -106,6 +92,13 @@ function ShadowField({ token, label, error, onChange }: FieldProps) {
             onChange={(event) => onChange({ ...value, [key]: event.target.value.trim() })}
           />
         ))}
+        <ColorInput
+          label="color"
+          value={value.color ?? ''}
+          invalid={Boolean(error)}
+          onChange={(color) => onChange({ ...value, color })}
+          alpha
+        />
       </div>
       {error && <p className="field-error">{error}</p>}
     </fieldset>
@@ -199,17 +192,48 @@ function PaletteField({
     value: `{${path}}`,
     label: `${tokenLabel(path)} ${value}`,
   }));
+  const [open, setOpen] = useState(false);
   const target = palette.find(({ path }) => `{${path}}` === token.value);
+  const rampOf = (path: string) => path.split('.')[1] ?? '';
+  const ramps = [...new Set(palette.map(({ path }) => rampOf(path)))];
   return (
     <div className="color-field">
-      <Combobox
-        label={label}
-        error={error}
-        items={items}
-        value={typeof token.value === 'string' ? token.value : null}
-        onValueChange={onChange}
-      />
-      <Swatch color={target ? asText(target.value) : undefined} />
+      <Popover open={open} onOpenChange={setOpen}>
+        <Combobox
+          label={label}
+          error={error}
+          items={items}
+          value={typeof token.value === 'string' ? token.value : null}
+          onValueChange={onChange}
+        />
+        <PopoverTrigger
+          variant="outline"
+          className="color-trigger"
+          aria-label={`Pick ${label} from the palette`}
+          style={{ backgroundColor: target ? asText(target.value) : undefined }}
+        />
+        <PopoverContent aria-label={`Palette for ${label}`} className="palette">
+          {ramps.map((name) => (
+            <fieldset key={name} className="swatches">
+              <legend>{name}</legend>
+              {palette
+                .filter(({ path }) => rampOf(path) === name)
+                .map(({ id, path, value }) => (
+                  <SwatchButton
+                    key={id}
+                    label={`${tokenLabel(path)} ${value}`}
+                    color={asText(value)}
+                    pressed={path === target?.path}
+                    onClick={() => {
+                      onChange(`{${path}}`);
+                      setOpen(false);
+                    }}
+                  />
+                ))}
+            </fieldset>
+          ))}
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

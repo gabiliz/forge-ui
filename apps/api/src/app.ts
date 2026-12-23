@@ -73,7 +73,12 @@ export async function buildApp(deps: Deps) {
     },
     strictTransportSecurity: https,
   });
-  await app.register(fastifyRateLimit, { max: 300, timeWindow: '1 minute' });
+  await app.register(fastifyRateLimit, {
+    max: 300,
+    timeWindow: '1 minute',
+    // One page load needs many of the Studio's files. They are static and cached for a year.
+    allowList: (request) => request.url.startsWith('/assets/'),
+  });
   await app.register(fastifyCookie, { secret: config.SESSION_SECRET });
   await app.register(fastifySwagger, {
     openapi: {

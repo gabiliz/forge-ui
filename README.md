@@ -6,7 +6,18 @@ An accessible, headless-first React design system, with a web Token Studio for e
 
 **Token Studio: [studio.gabiliz.dev](https://studio.gabiliz.dev)**
 
-> 🚧 Work in progress. All five milestones are built; see [roadmap](#roadmap). The packages are not on npm yet.
+```bash
+npm install @gabiliz/forge-react
+```
+
+```tsx
+import '@gabiliz/forge-react/styles.css';
+import { Button } from '@gabiliz/forge-react';
+
+export const Save = () => <Button>Save</Button>;
+```
+
+It needs React 19. The packages are at 0.x, so a minor version can still change the API.
 
 ## Packages
 
@@ -130,7 +141,7 @@ pnpm size        # Bundle budgets
 1. ✅ **Foundations**: monorepo, tokens with Style Dictionary, CSS-variable theming, Storybook, CI
 2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
 3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker, DropdownMenu (nested), Table, Toast and the rest of the [component list](https://forge.gabiliz.dev)
-4. ✅ **Docs + publishing**: Next.js docs, Changesets, package checks, size budgets. The first npm release is a [manual step](docs/RELEASING.md)
+4. ✅ **Docs + publishing**: Next.js docs, Changesets, package checks, size budgets. [How a release works](docs/RELEASING.md)
 5. ✅ **Token Studio + API**: editor with live preview, contrast checks, versions and diff, release to pull request
 
 The full spec is in [docs/SPEC.md](docs/SPEC.md).

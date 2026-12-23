@@ -134,8 +134,48 @@ test('one brand color themes the preview, and a project that loads the exported 
   expect(await color('--forge-color-bg-canvas')).toBe('#0f1115');
   await app.close();
 
-  await page.getByRole('button', { name: 'Reset brand color' }).click();
+  await page.getByRole('button', { name: 'Reset style' }).click();
   await expect(main).toHaveValue('#2557d6');
+  await expect(page.getByText('Unsaved changes')).toBeHidden();
+});
+
+test('corners, font, spacing and text size are one choice each', async ({ page }) => {
+  await createSet(page, 'Style');
+  const preview = page.getByTestId('preview');
+  const solid = preview.getByRole('button', { name: 'Solid' });
+  const padding = () => solid.evaluate((e) => Number.parseFloat(getComputedStyle(e).paddingLeft));
+  const before = await padding();
+
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await expect(solid).toHaveCSS('border-radius', '0px');
+  await page.getByRole('radio', { name: 'Compact' }).check();
+  await expect.poll(padding).toBe(before * 0.75);
+  await page.getByRole('radio', { name: 'Large', exact: true }).check();
+  await expect(preview).toHaveCSS('font-size', '18px');
+  await page.getByRole('radio', { name: 'Nunito' }).check();
+  await expect(preview).toHaveCSS('font-family', /^Nunito/);
+  // Loaded for real, and not only named.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.fonts].some((f) => f.family.includes('Nunito') && f.status === 'loaded'),
+      ),
+    )
+    .toBe(true);
+
+  await page.getByRole('button', { name: 'Use in a project' }).click();
+  await expect(page.getByText('npm install @fontsource/nunito')).toBeVisible();
+  await expect(page.getByText('--forge-radius-md: 0rem')).toBeVisible();
+  await expectNoViolations(page);
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  // Editing one token by hand leaves the group without a choice.
+  await openGroup(page, 'Radius');
+  await page.getByRole('textbox', { name: 'radius.md', exact: true }).fill('1rem');
+  await expect(page.getByRole('group', { name: 'Corners (custom)' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Square' })).not.toBeChecked();
+
+  await page.getByRole('button', { name: 'Reset style' }).click();
   await expect(page.getByText('Unsaved changes')).toBeHidden();
 });
 
@@ -284,13 +324,12 @@ test('no page scrolls sideways on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await createSet(page, 'Phone');
   // Fallback fonts are wider on some systems, so check with a wide one everywhere.
+  // The preview sets its own font, from the tokens being edited.
   const widen = () =>
-    page.evaluate(() =>
-      document.documentElement.style.setProperty(
-        '--forge-font-family-sans',
-        'Verdana, "DejaVu Sans"',
-      ),
-    );
+    page.evaluate(() => {
+      for (const element of document.querySelectorAll<HTMLElement>(':root, .preview'))
+        element.style.setProperty('--forge-font-family-sans', '"Courier New", "DejaVu Sans Mono"');
+    });
   const overflowing = () =>
     page.evaluate(() => {
       const width = document.documentElement.clientWidth;

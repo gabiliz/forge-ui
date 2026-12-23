@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  activeOption,
   brandScale,
   brandValues,
   checkContrast,
@@ -13,6 +14,7 @@ import {
   resolveTheme,
   serializeJson,
   setTokenValue,
+  styleOptions,
   type ThemeName,
   TOKEN_FILES,
   type TokenDocument,
@@ -129,11 +131,12 @@ describe('contrast', () => {
   });
 });
 
-const withBrand = (hex: string) =>
-  Object.entries(brandValues(document, hex)).reduce(
+const withValues = (values: Record<string, unknown>) =>
+  Object.entries(values).reduce(
     (result, [id, value]) => setTokenValue(result, id, value),
     document,
   );
+const withBrand = (hex: string) => withValues(brandValues(document, hex));
 
 describe('brand color', () => {
   const solid = (hex: string, theme: ThemeName) => {
@@ -176,6 +179,38 @@ describe('brand color', () => {
     const old = structuredClone(document);
     delete (old['core/color.json'].color as Record<string, unknown>).brand;
     expect(currentBrand(old)).toBeNull();
+  });
+});
+
+describe('project style', () => {
+  const groups = Object.entries(styleOptions(document));
+
+  it.each(groups)('%s: every option is valid, and is recognized once applied', (_, options) => {
+    for (const option of options) {
+      const styled = withValues(option.values);
+      expect(checkDocument(styled), option.name).toEqual([]);
+      expect(activeOption(styled, options)).toBe(option);
+    }
+  });
+
+  it.each(groups)('%s: starts on the default', (_, options) => {
+    expect(['Default', 'Inter']).toContain(activeOption(document, options)?.name);
+  });
+
+  it('keeps pills round, and scales the rest together', () => {
+    const { corners, spacing } = styleOptions(document);
+    expect(corners[0]?.values).not.toHaveProperty(['core/dimension.json#radius.full']);
+    expect(spacing[0]?.values).toMatchObject({
+      'core/dimension.json#space.1': '0.1875rem',
+      'core/dimension.json#space.4': '0.75rem',
+    });
+  });
+
+  it('knows a group that was edited by hand', () => {
+    const { corners } = styleOptions(document);
+    expect(activeOption(withValues({ 'core/dimension.json#radius.md': '1rem' }), corners)).toBe(
+      undefined,
+    );
   });
 });
 

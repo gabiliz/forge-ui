@@ -7,29 +7,30 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@gabiliz/forge-react/dialog';
-import { type TokenDocument, themeCss } from '@gabiliz/forge-shared';
-import color from '@gabiliz/forge-tokens/json/core/color.json';
-import dimension from '@gabiliz/forge-tokens/json/core/dimension.json';
-import shadow from '@gabiliz/forge-tokens/json/core/shadow.json';
-import typography from '@gabiliz/forge-tokens/json/core/typography.json';
-import dark from '@gabiliz/forge-tokens/json/themes/dark.json';
-import highContrast from '@gabiliz/forge-tokens/json/themes/high-contrast.json';
-import light from '@gabiliz/forge-tokens/json/themes/light.json';
+import { activeOption, listTokens, type TokenDocument, themeCss } from '@gabiliz/forge-shared';
 import { useMemo, useState } from 'react';
-
-/** What an app gets from Forge UI without a theme of its own. */
-const DEFAULTS: TokenDocument = {
-  'core/color.json': color,
-  'core/dimension.json': dimension,
-  'core/typography.json': typography,
-  'core/shadow.json': shadow,
-  'themes/light.json': light,
-  'themes/dark.json': dark,
-  'themes/high-contrast.json': highContrast,
-};
+import { DEFAULTS, STYLE } from './defaults.ts';
 
 const FILE_NAME = 'forge-theme.css';
 const USAGE = `import '@gabiliz/forge-react/styles.css';\nimport './${FILE_NAME}';`;
+
+/** How to load the chosen font. The stylesheet only names it. Null when there is nothing to load. */
+function fontSetup(tokens: TokenDocument): string | null {
+  const name = activeOption(tokens, STYLE.font)?.name;
+  if (!name || name === 'System') return null;
+  const font = `@fontsource/${name.toLowerCase().replaceAll(' ', '-')}`;
+  const weights = [
+    ...new Set(
+      listTokens(tokens)
+        .filter(({ type }) => type === 'fontWeight')
+        .map(({ value }) => value),
+    ),
+  ];
+  return [
+    `// npm install ${font}`,
+    ...weights.map((weight) => `import '${font}/${weight}.css';`),
+  ].join('\n');
+}
 
 /** The tokens as a stylesheet for one app. Forge UI itself does not change. */
 export function ExportDialog({
@@ -41,6 +42,8 @@ export function ExportDialog({
 }) {
   const [status, setStatus] = useState('');
   const css = useMemo(() => (disabled ? null : themeCss(tokens, DEFAULTS)), [tokens, disabled]);
+
+  const font = useMemo(() => fontSetup(tokens), [tokens]);
 
   const copy = async () => {
     try {
@@ -74,6 +77,7 @@ export function ExportDialog({
         ) : (
           <>
             <Code label="Load it after Forge UI's styles" text={USAGE} />
+            {font && <Code label="Load the font" text={font} />}
             <Code label={FILE_NAME} text={css} />
           </>
         )}

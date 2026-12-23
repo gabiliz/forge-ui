@@ -7,6 +7,7 @@ import {
   type Token,
   type TokenDocument,
 } from './document.ts';
+import { THEMES } from './themes.ts';
 
 const variableName = (path: string) => `--forge-${path.replaceAll('.', '-')}`;
 
@@ -44,4 +45,43 @@ export function cssVariables(document: TokenDocument, theme: ThemeName): Record<
     if (value) variables[variableName(path)] = colorValue(value);
   }
   return variables;
+}
+
+/**
+ * A stylesheet with what `document` changes from `base`, for an app that loads it after Forge UI's
+ * styles. Null when they look the same.
+ */
+export function themeCss(document: TokenDocument, base: TokenDocument): string | null {
+  const themeNames = new Set(
+    listFileTokens('themes/light.json', document['themes/light.json']).map(({ path }) =>
+      variableName(path),
+    ),
+  );
+  const isTheme = (name: string) => themeNames.has(name);
+  const changed = new Set(
+    THEMES.flatMap(({ source }) => {
+      const before = cssVariables(base, source);
+      return Object.entries(cssVariables(document, source))
+        .filter(([name, value]) => before[name] !== value)
+        .map(([name]) => name);
+    }),
+  );
+  if (changed.size === 0) return null;
+
+  const block = (selector: string, source: ThemeName, include: (name: string) => boolean) => {
+    const lines = Object.entries(cssVariables(document, source))
+      .filter(([name]) => changed.has(name) && include(name))
+      .map(([name, value]) => `  ${name}: ${value};`);
+    return lines.length > 0 ? `${selector} {\n${lines.join('\n')}\n}` : '';
+  };
+  const blocks = [
+    block(':root', 'light', (name) => !isTheme(name)),
+    // Every theme sets every changed color, even one it did not change. Otherwise the light value on
+    // `:root` would win over the dark value in Forge UI's own stylesheet, which loads first.
+    ...THEMES.map(({ selector, source, media }) => {
+      const css = block(selector, source, isTheme);
+      return media && css ? `${media} {\n${css.replace(/^/gm, '  ')}\n}` : css;
+    }),
+  ];
+  return `/* Forge UI theme, from Token Studio. Load it after Forge UI's styles. */\n${blocks.filter(Boolean).join('\n\n')}\n`;
 }

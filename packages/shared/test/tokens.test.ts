@@ -2,15 +2,21 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  brandScale,
+  brandValues,
   checkContrast,
   checkDocument,
   contrastRatio,
+  currentBrand,
   diffDocuments,
   hasSameShape,
+  resolveTheme,
   serializeJson,
   setTokenValue,
+  type ThemeName,
   TOKEN_FILES,
   type TokenDocument,
+  themeCss,
   tokenDocumentSchema,
 } from '../src/index.ts';
 
@@ -120,5 +126,78 @@ describe('contrast', () => {
     const translucent = setTokenValue(document, canvas, '{color.alpha.black-50}');
     const result = checkContrast(translucent).find((r) => r.background === 'bg.canvas');
     expect(result).toMatchObject({ ratio: null, pass: false, level: null });
+  });
+});
+
+const withBrand = (hex: string) =>
+  Object.entries(brandValues(document, hex)).reduce(
+    (result, [id, value]) => setTokenValue(result, id, value),
+    document,
+  );
+
+describe('brand color', () => {
+  const solid = (hex: string, theme: ThemeName) => {
+    const colors = resolveTheme(withBrand(hex), theme);
+    return [colors.get('accent.default'), colors.get('fg.on-accent')];
+  };
+
+  it('gives a valid document that passes every contrast check, for any color', () => {
+    const channel = [0, 51, 102, 153, 204, 255];
+    const hex = (value: number) => value.toString(16).padStart(2, '0');
+    for (const r of channel)
+      for (const g of channel)
+        for (const b of channel) {
+          const color = `#${hex(r)}${hex(g)}${hex(b)}`;
+          const branded = withBrand(color);
+          expect(checkDocument(branded), color).toEqual([]);
+          expect(checkContrast(branded).filter((result) => !result.pass)).toEqual([]);
+          expect(currentBrand(branded), color).toBe(color);
+        }
+  });
+
+  it('puts the exact color on buttons, with text that is readable on it', () => {
+    expect(solid('#15803d', 'light')).toEqual(['#15803d', '#ffffff']);
+    expect(solid('#e5ae00', 'light')).toEqual(['#e5ae00', '#0f1115']);
+    expect(solid('#e5ae00', 'dark')).toEqual(['#e5ae00', '#0f1115']);
+  });
+
+  it('uses a nearby shade where the color would disappear into the page', () => {
+    expect(solid('#ffffff', 'light')[0]).not.toBe('#ffffff');
+    expect(solid('#ffffff', 'dark')[0]).toBe('#ffffff');
+  });
+
+  it('keeps the shades of the default blue', () => {
+    expect(brandScale('#2557d6').exact).toBe(6);
+    expect(resolveTheme(withBrand('#2557d6'), 'dark').get('border.focus')).toBe('#5b8bf7');
+  });
+
+  it('reads the default, and knows sets without a brand palette', () => {
+    expect(currentBrand(document)).toBe('#2557d6');
+    const old = structuredClone(document);
+    delete (old['core/color.json'].color as Record<string, unknown>).brand;
+    expect(currentBrand(old)).toBeNull();
+  });
+});
+
+describe('themeCss', () => {
+  it('is null when nothing changed', () => {
+    expect(themeCss(document, document)).toBeNull();
+  });
+
+  it('has only what changed', () => {
+    const css = themeCss(
+      setTokenValue(document, 'core/dimension.json#radius.md', '1rem'),
+      document,
+    );
+    expect(css).toContain(':root {\n  --forge-radius-md: 1rem;\n}');
+    expect(css?.match(/--forge/g)).toHaveLength(1);
+  });
+
+  it('repeats a color in every theme, so the light one does not leak into the dark theme', () => {
+    const css = themeCss(setTokenValue(document, canvas, '{color.gray.50}'), document) ?? '';
+    expect(css).toMatch(/:root, \[data-theme="light"\] \{\s+--forge-color-bg-canvas: #f7f8fa;/);
+    expect(css).toMatch(/:root:not\(\[data-theme\]\) \{\s+--forge-color-bg-canvas: #0f1115;/);
+    expect(css).toMatch(/\n\[data-theme="dark"\] \{\s+--forge-color-bg-canvas: #0f1115;/);
+    expect(css).toMatch(/\[data-theme="high-contrast"\] \{\s+--forge-color-bg-canvas: #000000;/);
   });
 });

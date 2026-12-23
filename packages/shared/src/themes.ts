@@ -1,8 +1,10 @@
+import type { ThemeName } from './document.ts';
+
 export interface ThemeConfig {
   /** Output file name under dist/css/themes. */
   name: string;
   /** Source file under src/themes (without .json). */
-  source: 'light' | 'dark' | 'high-contrast';
+  source: ThemeName;
   selector: string;
   colorScheme: 'light' | 'dark';
   /** Wraps the block in a media query (used for the OS-preference fallback). */

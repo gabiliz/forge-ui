@@ -12,12 +12,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, queries } from '../api.ts';
-import { BrandPanel } from '../editor/brand-panel.tsx';
 import { ContrastPanel } from '../editor/contrast-panel.tsx';
 import { ExportDialog } from '../editor/export-dialog.tsx';
 import { TokenRow } from '../editor/fields.tsx';
 import { Preview } from '../editor/preview.tsx';
 import { SaveDialog } from '../editor/save-dialog.tsx';
+import { StylePanel } from '../editor/style-panel.tsx';
 import { useDraft } from '../editor/use-draft.ts';
 import { Select } from '../select.tsx';
 import { ErrorMessage, Loading } from './messages.tsx';
@@ -113,7 +113,7 @@ function Editor({ set }: { set: TokenSet }) {
 
       <div className="editor">
         <div className="editor-tokens">
-          <BrandPanel
+          <StylePanel
             document={document}
             changes={changes}
             onChange={setValues}

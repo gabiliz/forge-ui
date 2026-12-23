@@ -368,19 +368,20 @@ body:has(.sign-in) {
   min-inline-size: 0;
 }
 
-.brand-panel {
+.style-panel {
   justify-items: start;
   padding: var(--forge-space-4);
   border: 1px solid var(--forge-color-border-default);
   border-radius: var(--forge-radius-lg);
 }
 
-.brand-panel > .color-field,
-.brand-scale {
+.brand-field {
+  display: grid;
+  gap: var(--forge-space-3);
   inline-size: 100%;
 }
 
-.brand-panel > .muted {
+.brand-field > .muted {
   font-size: var(--forge-font-size-sm);
 }
 
@@ -393,6 +394,68 @@ body:has(.sign-in) {
 .brand-scale > span {
   flex: 1;
   block-size: 1.75rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  padding: 0;
+  padding-block-end: var(--forge-space-2);
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.options legend .muted {
+  font-weight: var(--forge-font-weight-regular);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forge-space-2);
+  min-block-size: 2.25rem;
+  padding-inline: var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-md);
+  font-size: var(--forge-font-size-sm);
+  cursor: pointer;
+}
+
+/* The radio covers the label invisibly, so it keeps its keyboard and screen reader behavior. */
+.option input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  border-color: var(--forge-color-accent-fg);
+  box-shadow: inset 0 0 0 1px var(--forge-color-accent-fg);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+.corner-sample {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: solid currentcolor;
+  border-width: 2px 0 0 2px;
 }
 
 @media (min-width: 80.01rem) {

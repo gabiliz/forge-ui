@@ -45,6 +45,15 @@ export default function RootLayout({ children }) {
 
 If you change `storageKey` or `defaultTheme`, pass the same values to both.
 
+## Use your own brand color
+
+Pick a main color in [Token Studio](https://studio.gabiliz.dev). It generates the shades and checks their contrast in every theme. Then choose "Use in a project", save the stylesheet, and load it after Forge UI's.
+
+```tsx
+import '@gabiliz/forge-react/styles.css';
+import './forge-theme.css';
+```
+
 ## Override styles
 
 Component styles live in the `forge.components` cascade layer. Any CSS you write outside a layer wins, without `!important`.

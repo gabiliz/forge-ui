@@ -8,6 +8,7 @@
   "files": {
     "includes": [
       "**",
+      "!.changeset/*.md",
       "!**/dist",
       "!**/storybook-static",
       "!**/coverage",

@@ -1,5 +1,11 @@
 # @gabiliz/forge-react
 
+## 0.1.2
+
+### Patch Changes
+
+- [#20](https://github.com/gabiliz/forge-ui/pull/20) [`01e5d9e`](https://github.com/gabiliz/forge-ui/commit/01e5d9efe7449fd7c5d04ba0f54d2b38e1728e39) Thanks [@gabiliz](https://github.com/gabiliz)! - Fix Dialog losing keyboard focus on close. Focus now returns to the element that opened it.
+
 ## 0.1.1
 
 ### Patch Changes

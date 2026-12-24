@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow starts it on the "version packages" pull request.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

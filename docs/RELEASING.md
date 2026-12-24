@@ -34,7 +34,7 @@ npm only lets you configure trusted publishing on a package that already exists,
    gh variable set RELEASE_ENABLED --body true
    ```
 
-Pull requests opened by the workflow's own token do not start CI. Close and reopen the "version packages" pull request to run it.
+GitHub holds back CI on pull requests opened with the workflow's own token, so the release workflow starts CI on the "version packages" branch itself. The pull request may also list a held-back run waiting for approval, which you can ignore.
 
 ## Docs site
 

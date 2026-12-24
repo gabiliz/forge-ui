@@ -139,8 +139,10 @@ function DialogContentImpl({
   const contentRef = useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(contentRef, ref);
 
-  useFocusTrap(contentRef, { initialFocus });
+  // Before the focus trap: effects clean up in this order, and the trigger can only take focus back
+  // once it is no longer inert.
   useInertOthers(rootRef);
+  useFocusTrap(contentRef, { initialFocus });
   useScrollLock();
 
   useEffect(() => {

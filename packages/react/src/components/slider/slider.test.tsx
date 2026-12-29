@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
-import { Slider } from './slider.js';
+import { Slider, type SliderProps } from './slider.js';
 
 const slider = () => screen.getByRole<HTMLInputElement>('slider');
 const move = (value: number) => fireEvent.change(slider(), { target: { value: String(value) } });
@@ -70,11 +70,20 @@ describe('Slider', () => {
     { props: { defaultValue: 500 }, shown: '100' },
     { props: { defaultValue: 13, step: 5 }, shown: '15' },
     { props: { defaultValue: 10, min: 0, max: 10, step: 3 }, shown: '9' },
-    { props: { defaultValue: 0.3, max: 1, step: 0.1 }, shown: '0.3' },
+    { props: { defaultValue: 0.3, max: 0.3, step: 0.1 }, shown: '0.3' },
+    { props: { defaultValue: 0.6, max: 0.6, step: 0.1 }, shown: '0.6' },
+    { props: { defaultValue: 0.7, max: 0.7, step: 0.1 }, shown: '0.7' },
+    { props: { defaultValue: 0.35, max: 1, step: 0.1 }, shown: '0.4' },
+    { props: { defaultValue: 3e-11, max: 1e-10, step: 1e-11 }, shown: '3e-11' },
+    { props: { defaultValue: 8, min: -10, max: 10, step: 3 }, shown: '8' },
+    { props: { defaultValue: 100, min: -10, max: 10, step: 3 }, shown: '8' },
+    { props: { defaultValue: -0.2, min: -0.3, max: 0, step: 0.1 }, shown: '-0.2' },
+    { props: { defaultValue: 2.4, step: 0 }, shown: '2' },
     { props: { defaultValue: 0.25, max: 1, step: 'any' }, shown: '0.25' },
   ] as const)('shows a value inside the range and on a step: $props', ({ props, shown }) => {
     render(<Slider label="Level" {...props} />);
-    // jsdom does not snap to the step, so e2e checks that a browser agrees.
+    // The input holds, and so a form sends, the same number as the text.
+    expect(slider()).toHaveValue(shown);
     expect(screen.getByText(shown)).toBeInTheDocument();
   });
 
@@ -89,6 +98,63 @@ describe('Slider', () => {
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() => expect(screen.getByText('20')).toBeInTheDocument());
     expect(slider()).toHaveValue('20');
+  });
+
+  const percent = (value: number) => `${value}%`;
+  const agrees = (value: string) => {
+    expect(slider()).toHaveValue(value);
+    expect(slider()).toHaveAttribute('aria-valuetext', `${value}%`);
+    expect(screen.getByText(`${value}%`)).toBeInTheDocument();
+    const form = slider().form as HTMLFormElement;
+    expect(new FormData(form).get('level')).toBe(value);
+  };
+  const inForm = (props: Partial<SliderProps>) => (
+    <form>
+      <Slider label="Level" name="level" formatValue={percent} {...props} />
+    </form>
+  );
+
+  it.each([
+    { mode: 'uncontrolled', props: { defaultValue: 80 } },
+    { mode: 'controlled', props: { value: 80 } },
+  ])('keeps text and form value together when the range changes, $mode', ({ props }) => {
+    const { rerender } = render(inForm(props));
+    agrees('80');
+    rerender(inForm({ ...props, max: 20 }));
+    agrees('20');
+    rerender(inForm({ ...props, max: 100 }));
+    agrees('80');
+    rerender(inForm({ ...props, min: 90 }));
+    agrees('90');
+    rerender(inForm({ ...props, step: 30 }));
+    agrees('90');
+    rerender(inForm({ ...props, step: 'any' }));
+    agrees('80');
+  });
+
+  it('keeps the middle it started at when the range changes', () => {
+    const { rerender } = render(inForm({}));
+    rerender(inForm({ max: 200 }));
+    agrees('50');
+    rerender(inForm({ max: 20 }));
+    agrees('20');
+  });
+
+  it('keeps a controlled value through a form reset', async () => {
+    const onValueChange = vi.fn();
+    render(inForm({ value: 70, onValueChange }));
+    (slider().form as HTMLFormElement).reset();
+    await new Promise((resolve) => setTimeout(resolve));
+    agrees('70');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('agrees after a form reset when the range changed', async () => {
+    const { rerender } = render(inForm({ defaultValue: 80 }));
+    move(10);
+    rerender(inForm({ defaultValue: 80, max: 20 }));
+    act(() => (slider().form as HTMLFormElement).reset());
+    await waitFor(() => agrees('20'));
   });
 
   it('can be disabled', async () => {

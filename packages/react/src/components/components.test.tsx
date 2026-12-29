@@ -136,6 +136,13 @@ describe('Button loading', () => {
 });
 
 describe('TextField', () => {
+  it('keeps aria-invalid from the caller, and lets error win', () => {
+    const { rerender } = render(<TextField label="Name" aria-invalid="true" />);
+    expect(screen.getByRole('textbox')).toBeInvalid();
+    rerender(<TextField label="Name" aria-invalid={false} error="Required." />);
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('links label, description and error to the input', async () => {
     render(
       <TextField

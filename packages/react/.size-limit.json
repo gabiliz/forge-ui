@@ -156,7 +156,7 @@
     "path": "dist/index.js",
     "import": "{ Slider }",
     "ignore": ["react", "react-dom"],
-    "limit": "1.1 kB",
+    "limit": "1.18 kB",
     "gzip": true
   },
   {

@@ -41,4 +41,22 @@ describe('Textarea', () => {
     expect(textarea).toHaveAttribute('data-auto-grow');
     expect(textarea).not.toBeInvalid();
   });
+
+  it('keeps aria-invalid from the caller, and lets error win', () => {
+    const { rerender } = render(<Textarea label="Notes" aria-invalid="true" />);
+    expect(screen.getByRole('textbox')).toBeInvalid();
+    rerender(<Textarea label="Notes" aria-invalid={false} error="Too short." />);
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('gives rows to the minimum height with autoGrow, and keeps the style of the caller', () => {
+    const { rerender } = render(
+      <Textarea label="Notes" autoGrow rows={10} style={{ color: 'red' }} />,
+    );
+    const textarea = screen.getByRole('textbox');
+    expect(textarea.style.getPropertyValue('--textarea-rows')).toBe('10');
+    expect(textarea.style.color).toBe('red');
+    rerender(<Textarea label="Notes" rows={10} />);
+    expect(textarea.getAttribute('style')).toBeFalsy();
+  });
 });

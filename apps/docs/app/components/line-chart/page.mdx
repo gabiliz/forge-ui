@@ -14,6 +14,8 @@ All series share one list of rows, as in [Table](/components/table). `x` places 
 
 - `x` picks the scale by what it returns: `Date` for time, a number for a linear scale, a string for categories.
 - Dates use UTC unless you set `timeZone`, so `new Date('2027-01-31')` is January 31 everywhere.
+- `yLabel` is a good place for the unit. Screen readers say it with the plot and the table, and not on every point.
+- Names that are too long for the axis are cut. The tooltip and the table have them whole.
 - `null` leaves a gap in the line. The table and screen readers say "No data".
 - The y axis does not have to start at zero. Set `yMin={0}` if it should.
 - Keep `data`, `x` and `series` outside the component, or memoize them, so the chart is not calculated again on every render.

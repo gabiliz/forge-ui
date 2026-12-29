@@ -30,10 +30,11 @@ There is no WAI-ARIA APG pattern for charts. We looked at how others do it: High
 - **The focus really moves.** Each step focuses an element with `role="img"` and a text such as "Feb 1, 2026, Online, $45,800, 2 of 12". Moving the focus is what screen readers announce most reliably. `aria-activedescendant` has long had problems in Safari with VoiceOver, and a live region can be cut off or repeated. The ARIA roles for graphics (`graphics-symbol` and others) have uneven support.
 - **Two elements take turns with the focus**, whatever the number of points, so 1,000 points do not add 1,000 elements.
 - **One tab stop.** Left and right move along the x axis, in the direction of the arrow. Up and down change the series, in the order of the legend. Home and End go to the ends, and Page Up and Page Down move by a tenth. Missing values are part of the grid and are announced, because a gap is information.
-- **Escape hides the tooltip and keeps the focus**, with its ring around the point. It does not reach a Dialog around the chart.
+- **Escape hides the tooltip and keeps the focus**, with its ring around the point. It does not reach a Dialog around the chart, unless the app keeps the tooltip open: then the key is not for the chart.
 - **The tooltip touches the edge of the plot, above or below, at the x of the point.** It never covers the data, and a pointer that moves straight to it stays on the same x, which WCAG 1.4.13 needs. A tooltip next to the pointer would run away from it, or block the points under it. On touch screens it stays after the finger lifts, until a tap elsewhere.
 - **The tooltip is hidden from screen readers.** The focused point and the table have the same values, and hearing them twice would be slow.
 - **The data table is behind a button that everyone sees.** Swiping on a phone with a screen reader does not use arrow keys, so there the table is the way to read every value.
+- **The title of the y axis describes the plot and the table**, because it often has the unit. It is not in the text of each point, where it would repeat on every step.
 - **The announced text, the tooltip and the table of a stack include the total.** The height of the stack shows it to everyone who sees the chart. It is the sum of the values, so negative ones count against it.
 - **In a stack, up means up.** The first series is at the bottom, so the up arrow goes to the next one, and the tooltip lists the series from top to bottom.
 - **Zero is not the same as missing.** A zero says "0" and draws a thin line on the axis, and a missing value says "No data" and draws nothing. In a stack a zero has no place of its own, so only the text says it.
@@ -58,6 +59,8 @@ There is no WAI-ARIA APG pattern for charts. We looked at how others do it: High
 - **Two pixels separate the bars of a category and the segments of a stack.** The gap is on the side of zero, so the other end is exactly at the value.
 - **After six series, the pattern is inverted and the bar has an outline**, like the hollow markers.
 - **Bars are at most 40 pixels wide, and get thinner when there is no room.** The labels of the axis thin out first. The gap shrinks with the bar, down to a quarter of its place. In bars of less than about 8 pixels the pattern is hard to see. The order in the category, the tooltip, the keyboard and the table still tell the series apart. There is no horizontal scroll.
+- **The band behind the active category is `bg.surface` with a border.** All series colors have 3:1 against that background, and four of them do not against `bg.subtle`. The border is there because the surface is close to the canvas, and the same in high contrast.
+- **When not even two names fit on the axis, each one is cut to its part of it**, also in a line chart. The tooltip and the table have the whole name.
 
 ## Alternatives considered
 

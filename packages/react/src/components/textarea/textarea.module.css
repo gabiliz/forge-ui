@@ -5,9 +5,10 @@
     resize: vertical;
   }
 
-  /* With `field-sizing`, `rows` no longer sets a height, so keep a minimum. */
+  /* With `field-sizing`, `rows` no longer sets a height, so it is the minimum: lines, padding, border. */
   .textarea[data-auto-grow] {
+    box-sizing: border-box;
     field-sizing: content;
-    min-block-size: 5rem;
+    min-block-size: calc(var(--textarea-rows) * 1lh + 2 * var(--forge-space-2) + 2px);
   }
 }

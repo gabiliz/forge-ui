@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const facts = [
-  ['19', 'Components'],
+  ['26', 'Components'],
   ['3', 'Themes'],
   ['63', 'Contrast pairs checked'],
   ['621 B', 'Button, gzipped'],

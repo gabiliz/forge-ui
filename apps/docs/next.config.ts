@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
@@ -13,7 +14,11 @@ const nextConfig: NextConfig = {
 // Plugins are referenced by name because Turbopack needs serializable options.
 const withMDX = createMDX({
   options: {
-    remarkPlugins: ['remark-gfm'],
+    // An absolute path, because the loader resolves names from the folder of each page.
+    remarkPlugins: [
+      'remark-gfm',
+      fileURLToPath(new URL('./scripts/remark-page-info.mjs', import.meta.url)),
+    ],
     rehypePlugins: [
       [
         '@shikijs/rehype',

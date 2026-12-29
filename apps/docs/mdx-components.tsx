@@ -15,9 +15,13 @@ const components: MDXComponents = {
   a: ({ href = '', children }: ComponentProps<'a'>) =>
     href.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>,
   // Wide tables scroll on their own; tabIndex makes that possible from the keyboard.
-  table: (props: ComponentProps<'table'>) => (
+  // The name comes from the heading above the table (scripts/remark-page-info.mjs).
+  table: ({
+    'data-label': label,
+    ...props
+  }: ComponentProps<'table'> & { 'data-label'?: string }) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions must be focusable (WCAG 2.1.1).
-    <section className="table-scroll" aria-label="Table" tabIndex={0}>
+    <section className="table-scroll" aria-label={label} tabIndex={0}>
       <table {...props} />
     </section>
   ),

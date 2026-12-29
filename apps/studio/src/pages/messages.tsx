@@ -1,3 +1,4 @@
+import { Alert } from '@gabiliz/forge-react/alert';
 import { Button } from '@gabiliz/forge-react/button';
 import { Link } from 'react-router';
 import { RequestError } from '../api.ts';
@@ -8,7 +9,7 @@ export function Loading() {
 
 export function ErrorMessage({ error }: { error: Error }) {
   return (
-    <div role="alert" className="notice" data-tone="danger">
+    <Alert tone="danger" announce="assertive">
       <p>{error.message}</p>
       {error instanceof RequestError && error.status === 401 && (
         <p>
@@ -23,7 +24,7 @@ export function ErrorMessage({ error }: { error: Error }) {
           ))}
         </ul>
       )}
-    </div>
+    </Alert>
   );
 }
 

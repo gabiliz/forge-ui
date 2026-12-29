@@ -1,4 +1,6 @@
+import { Stack } from '@gabiliz/forge-react';
 import { Button } from '@gabiliz/forge-react/button';
+import { Card } from '@gabiliz/forge-react/card';
 import { TextField } from '@gabiliz/forge-react/text-field';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
@@ -35,12 +37,14 @@ export function SetsPage() {
       {sets.data && sets.data.length > 0 && (
         <ul className="cards">
           {sets.data.map((set) => (
-            <li key={set.id} className="card">
-              <Link to={`/sets/${set.id}`}>{set.name}</Link>
-              <span className="muted">
-                Version {set.versionNumber}, {formatDate(set.updatedAt)}
-              </span>
-            </li>
+            <Card as="li" key={set.id}>
+              <Stack direction="row" gap={3} align="center" justify="between" wrap>
+                <Link to={`/sets/${set.id}`}>{set.name}</Link>
+                <span className="muted">
+                  Version {set.versionNumber}, {formatDate(set.updatedAt)}
+                </span>
+              </Stack>
+            </Card>
           ))}
         </ul>
       )}

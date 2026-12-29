@@ -285,51 +285,6 @@ body:has(.sign-in) {
   list-style: none;
 }
 
-.card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--forge-space-3);
-  padding: var(--forge-space-4);
-  border: 1px solid var(--forge-color-border-default);
-  border-radius: var(--forge-radius-lg);
-}
-
-.notice {
-  padding: var(--forge-space-2) var(--forge-space-3);
-  border-radius: var(--forge-radius-md);
-  font-size: var(--forge-font-size-sm);
-}
-
-.notice ul {
-  margin: 0;
-  padding-inline-start: var(--forge-space-5);
-}
-
-.notice[data-tone="danger"],
-.badge[data-tone="danger"] {
-  background: var(--forge-color-danger-bg);
-  color: var(--forge-color-danger-fg);
-}
-
-.notice[data-tone="success"],
-.badge[data-tone="success"] {
-  background: var(--forge-color-success-bg);
-  color: var(--forge-color-success-fg);
-}
-
-.badge[data-tone="warning"] {
-  background: var(--forge-color-warning-bg);
-  color: var(--forge-color-warning-fg);
-}
-
-.badge {
-  padding: var(--forge-space-1) var(--forge-space-3);
-  border-radius: var(--forge-radius-full);
-  font-size: var(--forge-font-size-sm);
-}
-
 .set-header {
   display: flex;
   flex-wrap: wrap;
@@ -706,16 +661,6 @@ body:has(.sign-in) {
   font-family: var(--forge-font-family-sans);
   font-size: var(--forge-font-size-md);
   line-height: var(--forge-font-line-height-normal);
-}
-
-.preview-card {
-  display: grid;
-  justify-items: start;
-  gap: var(--forge-space-2);
-  padding: var(--forge-space-4);
-  border-radius: var(--forge-radius-lg);
-  background: var(--forge-color-bg-surface);
-  box-shadow: var(--forge-shadow-lg);
 }
 
 .table-scroll {

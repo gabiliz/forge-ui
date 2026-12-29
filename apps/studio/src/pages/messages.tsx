@@ -10,6 +10,12 @@ export function ErrorMessage({ error }: { error: Error }) {
   return (
     <div role="alert" className="notice" data-tone="danger">
       <p>{error.message}</p>
+      {error instanceof RequestError && error.status === 401 && (
+        <p>
+          <a href="/api/auth/github">Sign in with GitHub</a>. Unsaved edits are kept in this
+          browser.
+        </p>
+      )}
       {error instanceof RequestError && error.details.length > 0 && (
         <ul>
           {error.details.map((detail) => (

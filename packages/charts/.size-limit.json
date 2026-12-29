@@ -24,6 +24,14 @@
     "gzip": true
   },
   {
+    "name": "Sparkline",
+    "path": "dist/index.js",
+    "import": "{ Sparkline }",
+    "ignore": ["react", "react-dom"],
+    "limit": "2.75 kB",
+    "gzip": true
+  },
+  {
     "name": "styles.css",
     "path": "dist/styles.css",
     "limit": "2.3 kB",

@@ -14,6 +14,7 @@ const entries = [
   'index.ts',
   'components/bar-chart/bar-chart.tsx',
   'components/line-chart/line-chart.tsx',
+  'components/sparkline/sparkline.tsx',
 ];
 
 export default defineConfig({

@@ -9,6 +9,7 @@
     "charts",
     "line-chart",
     "bar-chart",
+    "sparkline",
     "data-visualization",
     "design-system",
     "accessibility",
@@ -43,6 +44,10 @@
     "./line-chart": {
       "types": "./dist/components/line-chart/line-chart.d.ts",
       "default": "./dist/components/line-chart/line-chart.js"
+    },
+    "./sparkline": {
+      "types": "./dist/components/sparkline/sparkline.d.ts",
+      "default": "./dist/components/sparkline/sparkline.js"
     },
     "./styles.css": "./dist/styles.css"
   },

@@ -1,0 +1,16 @@
+@layer forge.components {
+  .root {
+    display: inline-block;
+    overflow: visible;
+    inline-size: 5em;
+    block-size: 1.25em;
+    /* Half a marker, so that it does not touch the text. */
+    margin-inline: 0.25em;
+    vertical-align: middle;
+  }
+
+  /* The newest value is where the line of text ends. */
+  .root:dir(rtl) {
+    transform: scaleX(-1);
+  }
+}

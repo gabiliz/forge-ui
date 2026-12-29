@@ -7,14 +7,24 @@ const animation = (page: Page, selector: string) =>
     .first()
     .evaluate((element) => getComputedStyle(element).animationName);
 
-/** Changes the args of the open story. The URL only takes those the story starts with. */
+/**
+ * Changes the args of the open story, and waits for it to render with them: Storybook reloads the page,
+ * and loses the args, when a story mounts again during a render. The URL only takes the args the story
+ * starts with.
+ */
 const setArgs = (page: Page, storyId: string, updatedArgs: Record<string, unknown>) =>
   page.evaluate(
     (data) => {
       const { __STORYBOOK_ADDONS_CHANNEL__: channel } = globalThis as unknown as {
-        __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: object) => void };
+        __STORYBOOK_ADDONS_CHANNEL__: {
+          emit: (event: string, data: object) => void;
+          once: (event: string, listener: () => void) => void;
+        };
       };
-      channel.emit('updateStoryArgs', data);
+      return new Promise<void>((resolve) => {
+        channel.once('storyArgsUpdated', resolve);
+        channel.emit('updateStoryArgs', data);
+      });
     },
     { storyId, updatedArgs },
   );

@@ -1,4 +1,4 @@
-import { FONT_NAME, listTokens, type TokenDocument } from './document.ts';
+import { FONT_NAME, listTokens, MAX_FONT_NAME, type TokenDocument } from './document.ts';
 import { failed, type Parsed, parsed } from './parsed.ts';
 
 export const SANS_FONT = 'core/typography.json#font.family.sans';
@@ -35,6 +35,12 @@ export const BUILT_IN_FONTS: readonly BuiltInFont[] = [
   { name: 'Space Grotesk', families: ['Space Grotesk', ...SANS_FALLBACK], weights: [300, 700] },
   { name: 'Source Serif 4', families: ['Source Serif 4', ...SERIF_FALLBACK], weights: [200, 900] },
 ];
+
+/** CSS ignores the case of a family name, so `inter` and `Inter` are one font. */
+export const isSameFont = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+export const builtInFont = (family: string): BuiltInFont | undefined =>
+  BUILT_IN_FONTS.find(({ name }) => isSameFont(name, family));
 
 /** The font files we accept, and what CSS calls them in `format()`. */
 export const FONT_FORMATS = {
@@ -74,7 +80,7 @@ export function fontOrigin(family: string, sources: FontSources = {}): FontOrigi
   if (isFormat(source)) return { kind: 'file', format: source };
   const { format, variable } = (source ?? {}) as { format?: unknown; variable?: unknown };
   if (isFormat(format) && typeof variable === 'boolean') return { kind: 'file', format, variable };
-  const builtIn = BUILT_IN_FONTS.find(({ name }) => name === family);
+  const builtIn = builtInFont(family);
   if (builtIn?.weights)
     return {
       kind: 'fontsource',
@@ -87,12 +93,11 @@ export function fontOrigin(family: string, sources: FontSources = {}): FontOrigi
 /** Names that mean something else in CSS, so a font cannot use them. */
 const RESERVED =
   /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|math|emoji|fangsong|inherit|initial|unset|revert|revert-layer|default|none)$/i;
-const MAX_NAME = 60;
 
 /** What is wrong with a font name, or null when it is fine for a token. */
 export function checkFontName(name: string): string | null {
   if (!name) return 'Type a name for the font.';
-  if (name.length > MAX_NAME) return `Use a name with ${MAX_NAME} characters or fewer.`;
+  if (name.length > MAX_FONT_NAME) return `Use a name with ${MAX_FONT_NAME} characters or fewer.`;
   if (!FONT_NAME.test(name))
     return 'Font names use letters without accents, digits, spaces and hyphens.';
   if (!/[a-z]/i.test(name)) return 'Font names need at least one letter.';
@@ -107,7 +112,7 @@ export const cleanFontName = (text: string): string =>
     .normalize('NFKD')
     .replace(/\p{Mark}/gu, '')
     .replace(/[^a-z0-9-]+/gi, ' ')
-    .slice(0, MAX_NAME)
+    .slice(0, MAX_FONT_NAME)
     .replace(/^[ -]+|[ -]+$/g, '');
 
 /** A name from a font file: `Brand_Sans-Regular.woff2` -> `Brand Sans`. */
@@ -217,7 +222,8 @@ export function parseGoogleFonts(text: string): Parsed<string[]> {
 
 /**
  * The Google Fonts stylesheet for a family. Google leaves out the weights a family does not have, but
- * answers 400 when it has none of them. Then load it again without `weights`.
+ * answers 400 when it has none of them. Without `weights` it assumes 400, so that only helps a font
+ * that has a regular weight.
  */
 export function googleFontUrl(family: string, weights: readonly number[] = []): string {
   const error = checkFontName(family);

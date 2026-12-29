@@ -3,6 +3,7 @@ import { Button } from '@gabiliz/forge-react/button';
 import { TextField } from '@gabiliz/forge-react/text-field';
 import {
   BUILT_IN_FONTS,
+  builtInFont,
   checkFontName,
   FONT_FORMATS,
   type FontFormat,
@@ -11,6 +12,7 @@ import {
   fontValues,
   fontWeights,
   guessFontStyle,
+  isSameFont,
   parseGoogleFonts,
   readFontFile,
   SANS_FONT,
@@ -29,10 +31,10 @@ import {
 } from 'react';
 import { Select } from '../select.tsx';
 import { isInstalled } from './font-detect.ts';
+import { isReservedForStudio, PREVIEW_FONT } from './font-storage.ts';
 import {
   addFile,
   addGoogle,
-  builtInFont,
   createFace,
   type Fonts,
   loadGoogle,
@@ -68,6 +70,8 @@ interface Failure {
 
 export interface FontPanelProps {
   document: TokenDocument;
+  /** If the panel is on screen. It stays mounted while hidden, so a font can finish loading. */
+  active: boolean;
   /** If the font differs from the saved version. */
   changed: boolean;
   onChange: (values: Record<string, unknown>) => void;
@@ -75,7 +79,7 @@ export interface FontPanelProps {
 }
 
 /** The main font of a project: a ready one, one from Google Fonts, or a file of your own. */
-export function FontPanel({ document, changed, onChange, onReset }: FontPanelProps) {
+export function FontPanel({ document, active, changed, onChange, onReset }: FontPanelProps) {
   const fonts = useFonts(document);
   const { family, fallback } = mainFont(document);
   const [status, setStatus] = useState('');
@@ -122,9 +126,11 @@ export function FontPanel({ document, changed, onChange, onReset }: FontPanelPro
     .map(([name]) => name)
     .join('\n');
   useEffect(() => {
+    // Not before the person comes to see them.
+    if (!active) return;
     for (const name of unloaded.split('\n').filter(Boolean))
       void loadGoogle(name, fontWeights(document));
-  }, [unloaded, document]);
+  }, [active, unloaded, document]);
 
   const styleOf = (name: string) => fonts.memos.get(name)?.style ?? guessFontStyle(name);
 
@@ -155,14 +161,20 @@ export function FontPanel({ document, changed, onChange, onReset }: FontPanelPro
 
   const chooseGoogle = async (name: string, where: Failure['where']) => {
     setError(null);
-    if (builtInFont(name)) {
-      apply(name, undefined, `${name} is one of the ready fonts, so Google was not contacted.`);
+    const builtIn = builtInFont(name);
+    if (builtIn) {
+      apply(
+        name,
+        undefined,
+        `${builtIn.name} is one of the ready fonts, so Google was not contacted.`,
+      );
       return;
     }
-    if (fonts.files.has(name)) {
+    const file = [...fonts.files.keys()].find((own) => isSameFont(own, name));
+    if (file) {
       request.current++;
       fail(
-        `You already have your own file called ${name}. Remove it to use the one from Google.`,
+        `You already have your own file called ${file}. Remove it to use the one from Google.`,
         where,
       );
       return;
@@ -178,7 +190,7 @@ export function FontPanel({ document, changed, onChange, onReset }: FontPanelPro
     if (!loaded) {
       fail(
         navigator.onLine
-          ? `Could not load "${name}" from Google Fonts. Check the spelling and capital letters on fonts.google.com. If they are right, your network or a blocker may be stopping Google.`
+          ? `Could not load "${name}" from Google Fonts. Check the spelling and capital letters on fonts.google.com, and that the font has one of the weights this set uses (${fontWeights(document).join(', ')}). If that is right, your network or a blocker may be stopping Google.`
           : `You are offline, so "${name}" could not be loaded from Google Fonts.`,
         where,
       );
@@ -257,7 +269,7 @@ export function FontPanel({ document, changed, onChange, onReset }: FontPanelPro
         : memo?.style === 'display'
           ? 'display'
           : 'sans';
-  const ready = BUILT_IN_FONTS.find(({ families }) => families[0] === family);
+  const ready = BUILT_IN_FONTS.find(({ families }) => isSameFont(families[0] ?? '', family));
   const custom = !ready && (memo !== undefined || origin !== 'system');
 
   return (
@@ -341,7 +353,7 @@ export function FontPanel({ document, changed, onChange, onReset }: FontPanelPro
               group={group}
               name={font.name}
               family={familyList(font.families)}
-              checked={font.families[0] === family}
+              checked={font === ready}
               onChoose={() => apply(font.name)}
             />
           ))}
@@ -524,8 +536,6 @@ const MAX_MEGABYTES = 5;
 const ACCEPT = Object.keys(FONT_FORMATS)
   .map((extension) => `.${extension}`)
   .join(',');
-/** The name of the file being looked at, before the person says what to call it. */
-const PREVIEW = 'Forge font preview';
 
 interface AddFontFileHandle {
   /** Opens the file chooser, to give the font this name. */
@@ -631,7 +641,7 @@ function AddFontFile({
       return;
     }
     try {
-      const face = await createFace(PREVIEW, bytes);
+      const face = await createFace(PREVIEW_FONT, bytes);
       if (turn !== latest.current) return;
       setName(asked || result.value.name);
       setPending({ fileName: file.name, format: result.value.format, bytes, face });
@@ -643,9 +653,15 @@ function AddFontFile({
   const checkName = (family: string) => {
     const problem = checkFontName(family);
     if (problem) return problem;
-    if (builtInFont(family)) return `${family} is one of the ready fonts. Use another name.`;
-    if (fonts.memos.get(family)?.source === 'google')
-      return `${family} is already added from Google Fonts. Remove it first, or use another name.`;
+    const builtIn = builtInFont(family);
+    if (builtIn) return `${builtIn.name} is one of the ready fonts. Use another name.`;
+    if (isReservedForStudio(family))
+      return `Token Studio uses ${family} for its own text. Use another name.`;
+    const own = [...fonts.memos.keys()].find((name) => isSameFont(name, family));
+    if (own && fonts.memos.get(own)?.source === 'google')
+      return `${own} is already added from Google Fonts. Remove it first, or use another name.`;
+    if (own && own !== family)
+      return `You already have ${own}. Write it the same way to replace its file, or use another name.`;
   };
 
   const submit = async (event: FormEvent) => {
@@ -746,7 +762,7 @@ function AddFontFile({
               <p
                 className="font-specimen"
                 aria-hidden="true"
-                style={{ fontFamily: `"${PREVIEW}", sans-serif` }}
+                style={{ fontFamily: `"${PREVIEW_FONT}", sans-serif` }}
               >
                 {SAMPLE_TEXT}
               </p>

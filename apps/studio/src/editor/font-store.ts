@@ -3,7 +3,6 @@
  * while the panel that added them is closed, and every part of the editor sees the same ones.
  */
 import {
-  BUILT_IN_FONTS,
   type FontFormat,
   type FontSources,
   type FontStyle,
@@ -67,9 +66,9 @@ const withEntry = <T>(map: ReadonlyMap<string, T>, key: string, value: T | null)
 };
 
 function remember(family: string, memo: FontMemo | null) {
-  const memos = withEntry(state.memos, family, memo);
-  writeMemos(memos);
-  update({ memos });
+  // Only this entry changes in storage, because another tab may have added fonts since.
+  writeMemos(withEntry(readMemos(), family, memo));
+  update({ memos: withEntry(state.memos, family, memo) });
 }
 
 /** Keeps what the person said a font looks like. */
@@ -141,19 +140,16 @@ function loadStylesheet(href: string): Promise<HTMLLinkElement | null> {
 }
 
 async function fetchGoogle(family: string, weights: number[]): Promise<HTMLLinkElement | null> {
-  // Google answers 400 when a family has none of the weights, so the second try asks for no weight.
-  for (const attempt of [weights, []]) {
-    const link = await loadStylesheet(googleFontUrl(family, attempt));
-    if (!link) continue;
-    try {
-      // The stylesheet only names the files. This downloads one, to know that the font works.
-      const loaded = await document.fonts.load(`16px "${family}"`, SAMPLE_TEXT);
-      if (loaded.length > 0) return link;
-    } catch {
-      // The font file did not arrive.
-    }
-    link.remove();
+  const link = await loadStylesheet(googleFontUrl(family, weights));
+  if (!link) return null;
+  try {
+    // The stylesheet only names the files. This downloads one, to know that the font works.
+    const loaded = await document.fonts.load(`16px "${family}"`, SAMPLE_TEXT);
+    if (loaded.length > 0) return link;
+  } catch {
+    // The font file did not arrive.
   }
+  link.remove();
   return null;
 }
 
@@ -237,8 +233,6 @@ export function mainFont(tokens: TokenDocument): { family: string; fallback: str
   const [family = '', ...fallback] = Array.isArray(value) ? value.map(String) : [];
   return { family, fallback };
 }
-
-export const builtInFont = (family: string) => BUILT_IN_FONTS.find(({ name }) => name === family);
 
 export function useFonts(tokens: TokenDocument): Fonts & { sources: FontSources } {
   const fonts = useSyncExternalStore(subscribe, () => state);

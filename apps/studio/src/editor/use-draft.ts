@@ -54,6 +54,8 @@ interface State extends Snapshot {
   savedPalette: Palette | null;
   past: Step[];
   future: Step[];
+  /** The values from before a save that `removeSaved` put back. Nobody typed them. */
+  undone: Edits;
   /** Changes with the same key in a row, such as typing in one field, are one step. */
   key: string | undefined;
   changedAt: number;
@@ -82,13 +84,14 @@ export function useDraft(setId: string, saved: TokenDocument) {
       savedPalette: palettes.saved,
       past: [],
       future: [],
+      undone: {},
       key: undefined,
       changedAt: 0,
     };
   });
   const { edits, palette, savedPalette, past, future } = state;
   // For callbacks that outlive the render that made them, such as the Undo of a toast.
-  const latest = useRef<Snapshot>(state);
+  const latest = useRef(state);
   latest.current = state;
 
   const document = useMemo(() => {
@@ -122,7 +125,9 @@ export function useDraft(setId: string, saved: TokenDocument) {
       update((current) => {
         const next = change(current.edits);
         const nextPalette = choosePalette(current);
-        if (isSame(next, current.edits)) return { ...current, palette: nextPalette };
+        // Nothing to undo. The new object still lets the editor announce what the person did.
+        if (isSame(next, current.edits) && isSame(nextPalette, current.palette))
+          return { ...current, edits: next };
         const continues =
           key !== undefined && key === current.key && now - current.changedAt < SAME_STEP_MS;
         const step = { edits: current.edits, palette: current.palette, label };
@@ -132,6 +137,7 @@ export function useDraft(setId: string, saved: TokenDocument) {
           palette: nextPalette,
           past: continues ? current.past : [...current.past, step].slice(-MAX_STEPS),
           future: [],
+          undone: Object.fromEntries(Object.entries(current.undone).filter(([id]) => id in next)),
           key,
           changedAt: now,
         };
@@ -223,39 +229,55 @@ export function useDraft(setId: string, saved: TokenDocument) {
      */
     restore: useCallback(
       (discarded: Snapshot) => {
-        const newer = latest.current.edits;
+        const newerThan = ({ edits, undone }: State) =>
+          Object.fromEntries(
+            Object.entries(edits).filter(
+              ([id, value]) =>
+                !(id in discarded.edits && id in undone && isSame(value, undone[id])),
+            ),
+          );
+        const newer = newerThan(latest.current);
         const kept = Object.keys(discarded.edits).filter(
           (id) => id in newer && !isSame(newer[id], discarded.edits[id]),
         );
         commit(
-          (current) => ({ ...discarded.edits, ...current }),
+          () => ({ ...discarded.edits, ...newer }),
           { label: 'restoring changes' },
           // The palette goes with the main color, whichever edit that comes from.
-          (current) =>
-            Object.keys(current.edits).some(isBrand) ? current.palette : discarded.palette,
+          (current) => (Object.keys(newer).some(isBrand) ? current.palette : discarded.palette),
         );
         return kept;
       },
       [commit],
     ),
     /**
-     * Drops the edits that a save sent. The ones made or restored while it ran stay. The steps go too,
-     * because they started from the version before.
+     * Drops the edits that a save sent, and keeps what was done while it ran. An edit that is gone was
+     * taken back by Undo, Reset or Discard, so its value from `before`, the version the save started
+     * from, becomes an edit of the new one. The steps go, because they started from `before` too.
      */
     removeSaved: useCallback(
-      (sent: Edits, sentPalette: Palette | null) =>
-        update((current) => ({
-          ...current,
-          savedPalette: sentPalette,
-          edits: Object.fromEntries(
-            Object.entries(current.edits).filter(
-              ([id, value]) => !(id in sent && isSame(value, sent[id])),
-            ),
-          ),
-          past: [],
-          future: [],
-          key: undefined,
-        })),
+      (sent: Edits, sentPalette: Palette | null, before: TokenDocument) =>
+        update((current) => {
+          const undone = Object.fromEntries(
+            listTokens(before)
+              .filter(
+                ({ id, value }) => id in sent && !(id in current.edits) && !isSame(value, sent[id]),
+              )
+              .map(({ id, value }) => [id, value]),
+          );
+          const newer = Object.entries(current.edits).filter(
+            ([id, value]) => !(id in sent && isSame(value, sent[id])),
+          );
+          return {
+            ...current,
+            savedPalette: sentPalette,
+            edits: { ...undone, ...Object.fromEntries(newer) },
+            undone,
+            past: [],
+            future: [],
+            key: undefined,
+          };
+        }),
       [update],
     ),
   };

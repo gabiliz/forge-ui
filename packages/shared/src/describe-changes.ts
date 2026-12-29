@@ -69,9 +69,10 @@ export function describeChanges({
 
   const old = currentColors(before, defaults, palettes?.before ?? null);
   const now = currentColors(after, defaults, palettes?.after ?? null);
-  if (old && now) {
+  if (old?.main && now?.main) {
+    const { main: oldMain } = old;
     const { main, tint } = now;
-    const newMain = normalizeColor(old.main) !== normalizeColor(main);
+    const newMain = normalizeColor(oldMain) !== normalizeColor(main);
     // Only the hue of a tint counts, and grays edited by hand are not a tint.
     const newTint =
       tint !== undefined && currentTint(before, defaults) !== currentTint(after, defaults);
@@ -97,9 +98,9 @@ export function describeChanges({
     if (newMain) {
       const line = {
         name: 'Main color',
-        before: old.main,
+        before: oldMain,
         after: main,
-        colors: { before: old.main, after: main },
+        colors: { before: oldMain, after: main },
       };
       if (palette) changes.push(line);
       else add(line, `main color ${main}`);

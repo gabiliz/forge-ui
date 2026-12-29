@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeOption,
+  builtInFont,
   checkDocument,
   checkFontName,
   cleanFontName,
@@ -174,11 +175,20 @@ describe('font files', () => {
   });
 });
 
+describe('builtInFont', () => {
+  it('ignores the case, as CSS does', () => {
+    expect(builtInFont('dm SANS')?.name).toBe('DM Sans');
+    expect(builtInFont('DM Sans Two')).toBeUndefined();
+  });
+});
+
 describe('fontOrigin', () => {
   const sources: FontSources = { Lora: 'google', 'Brand Sans': 'woff2', Manrope: 'otf' };
 
   it.each([
     ['Inter', { kind: 'fontsource', package: '@fontsource/inter', weights: [100, 900] }],
+    // CSS ignores the case, so the page shows Inter for this name too.
+    ['inter', { kind: 'fontsource', package: '@fontsource/inter', weights: [100, 900] }],
     ['Lora', { kind: 'google' }],
     ['Brand Sans', { kind: 'file', format: 'woff2' }],
     ['Manrope', { kind: 'file', format: 'otf' }],
@@ -204,5 +214,17 @@ describe('fontOrigin', () => {
     expect(fontOrigin('Lora', { Lora: 'exe' } as unknown as FontSources)).toEqual({
       kind: 'unknown',
     });
+  });
+});
+
+describe('the length of a font name', () => {
+  const issues = (name: string) =>
+    checkDocument(setTokenValues(defaults, { [SANS_FONT]: [name, 'sans-serif'] }));
+
+  it('has the same limit in a token as in the Font tab', () => {
+    expect(issues('x'.repeat(60))).toEqual([]);
+    expect(issues('x'.repeat(61))).toEqual([
+      { id: SANS_FONT, message: 'Use font names with 60 characters or fewer.' },
+    ]);
   });
 });

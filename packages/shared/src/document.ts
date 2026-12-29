@@ -96,6 +96,8 @@ const COLOR = /^(#[0-9a-f]{6}([0-9a-f]{2})?|rgba\(\d{1,3}, ?\d{1,3}, ?\d{1,3}, ?
 const DIMENSION = /^-?\d+(\.\d+)?(rem|px)$/;
 /** What a font name can have. It keeps quotes and semicolons out of the exported CSS. */
 export const FONT_NAME = /^[\w -]+$/;
+/** Longer text is not a name, and names end up in the instructions for coding agents. */
+export const MAX_FONT_NAME = 60;
 const REFERENCE = /^\{(color\.[a-z0-9.-]+)\}$/i;
 
 export const referencePath = (value: unknown): string | undefined =>
@@ -109,7 +111,12 @@ const VALUE_SCHEMAS: Record<string, z.ZodType> = {
   color,
   dimension: length,
   fontFamily: z
-    .array(z.string().regex(FONT_NAME, 'Font names use letters, digits, spaces and hyphens.'))
+    .array(
+      z
+        .string()
+        .regex(FONT_NAME, 'Font names use letters, digits, spaces and hyphens.')
+        .max(MAX_FONT_NAME, `Use font names with ${MAX_FONT_NAME} characters or fewer.`),
+    )
     .min(1, 'Add at least one font.'),
   fontWeight: z
     .number('Use a number from 1 to 1000.')

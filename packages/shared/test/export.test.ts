@@ -87,6 +87,9 @@ describe('font setup', () => {
     expect(result.code('font')[0]).toContain(
       'href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap"',
     );
+    // Without the weights Google assumes 400, so it answers the same.
+    expect(result.agentInstructions).toContain('ask which font or weights to use');
+    expect(result.agentInstructions).not.toContain('remove `:wght');
   });
 
   it('declares an own font file, and imports the stylesheet that does it', () => {

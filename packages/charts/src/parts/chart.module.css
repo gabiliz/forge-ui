@@ -10,6 +10,8 @@
     color: var(--forge-color-fg-default);
     font-size: var(--forge-font-size-sm);
     line-height: var(--forge-font-line-height-normal);
+    /* A long name without spaces must not make the page wider. */
+    overflow-wrap: anywhere;
   }
 
   .caption {
@@ -116,6 +118,8 @@
   .xAxis > span {
     position: absolute;
     inset-block-end: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     translate: -50%;
   }
 
@@ -320,6 +324,8 @@
   .table {
     inline-size: 100%;
     border-collapse: collapse;
+    /* It scrolls instead of breaking words. */
+    overflow-wrap: normal;
     background-color: var(--forge-color-bg-canvas);
   }
 

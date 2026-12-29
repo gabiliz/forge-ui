@@ -237,4 +237,145 @@ describe('formats', () => {
     expect(ticks(400).length).toBeLessThan(6);
     expect(ticks(20)).toHaveLength(1);
   });
+
+  describe('options of `Intl`', () => {
+    const digits = [undefined, 0, 1, 2, 3, 20];
+    const styles: Intl.NumberFormatOptions[] = [
+      {},
+      { style: 'percent' },
+      { style: 'currency', currency: 'USD' },
+      { style: 'currency', currency: 'JPY' },
+      { style: 'unit', unit: 'celsius' },
+      { notation: 'compact' },
+      { notation: 'scientific' },
+      { maximumSignificantDigits: 3 },
+      { minimumSignificantDigits: 2 },
+      { minimumSignificantDigits: 2, maximumSignificantDigits: 4 },
+      { maximumSignificantDigits: 2, roundingPriority: 'morePrecision' },
+      { maximumSignificantDigits: 2, roundingPriority: 'lessPrecision' },
+      { roundingIncrement: 5 },
+      { trailingZeroDisplay: 'stripIfInteger' },
+    ];
+    const isValid = (options: Intl.NumberFormatOptions) => {
+      try {
+        new Intl.NumberFormat('en-US', options);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    /** With each minimum and maximum, also given as `undefined`, and without them. */
+    const valid = styles
+      .flatMap((style) => [
+        style,
+        ...digits.flatMap((minimumFractionDigits) => [
+          { ...style, minimumFractionDigits },
+          { ...style, maximumFractionDigits: minimumFractionDigits },
+          ...digits.map((maximumFractionDigits) => ({
+            ...style,
+            minimumFractionDigits,
+            maximumFractionDigits,
+          })),
+        ]),
+      ])
+      .filter(isValid) as Intl.NumberFormatOptions[];
+    const ranges = [
+      [10, 90],
+      [0, 0.0004],
+      [0, 1],
+      [0, 40_000],
+      [1_000_000, 1_000_004],
+      [-5_000_000, 3],
+      [7, 7],
+    ];
+
+    it('never throw on the y axis when they are valid', () => {
+      expect(valid.length).toBeGreaterThan(300);
+      for (const options of valid) {
+        for (const range of ranges) {
+          expect(() => axis(range, options), JSON.stringify({ options, range })).not.toThrow();
+        }
+      }
+    });
+
+    it('never throw on a number x axis when they are valid', () => {
+      for (const options of valid) {
+        for (const range of ranges) {
+          const rows = range.map((x) => ({ x, a: 1 }));
+          const format = () => {
+            const { ticks, value } = xFormatting(model(rows), options, 'en-US', 'UTC');
+            return [ticks(300), value(0)];
+          };
+          expect(format, JSON.stringify({ options, range })).not.toThrow();
+        }
+      }
+    });
+
+    it('never throw on a time axis when they are valid', () => {
+      const rows = ['2026-01-01', '2026-01-03T10:30Z'].map((x) => ({ x: new Date(x), a: 1 }));
+      const options: Intl.DateTimeFormatOptions[] = [
+        { dateStyle: 'full' },
+        { timeStyle: 'long' },
+        { dateStyle: 'short', timeStyle: 'short' },
+        { month: 'long' },
+        { hour: 'numeric', fractionalSecondDigits: 2, second: 'numeric' },
+        { weekday: 'short', timeZone: 'Asia/Tokyo' },
+        { dayPeriod: 'long', hour: 'numeric', hour12: true },
+        { timeZoneName: 'short' },
+      ];
+      for (const option of options) {
+        const { ticks, value } = xFormatting(model(rows), option, 'en-US', 'UTC');
+        expect(ticks(300)[0]?.label, JSON.stringify(option)).toBeTruthy();
+        expect(value(0)).toBeTruthy();
+      }
+    });
+
+    it('keep the digits that were asked for', () => {
+      const twoDigits = { minimumFractionDigits: 2 };
+      expect(axis([10, 30], twoDigits)[0]).toBe('10.00');
+      expect(axis([0, 40_000], twoDigits)[1]).toBe('10.00K');
+      expect(axis([0, 40_000], { minimumFractionDigits: 3 })[1]).toBe('10.000K');
+      expect(axis([10, 30], { maximumFractionDigits: 1 })[0]).toBe('10');
+      expect(axis([0, 0.4], { style: 'percent', minimumFractionDigits: 1 })[1]).toBe('10.0%');
+    });
+  });
+
+  it('gives each long name a part of the axis when no two fit', () => {
+    const names = ['A long name with many words '.repeat(3), 'Without'.repeat(12)];
+    const { ticks } = xFormatting(
+      model(names.map((x) => ({ x, a: 1 }))),
+      undefined,
+      'en-US',
+      'UTC',
+    );
+    expect(ticks(260).map(({ align, maxSize }) => ({ align, maxSize }))).toEqual([
+      { align: 'center', maxSize: 'min(50% - 12px, 50% + 32px)' },
+      { align: 'center', maxSize: 'min(50% - 12px, 50% + 32px)' },
+    ]);
+    expect(ticks(100)).toHaveLength(1);
+  });
+
+  it('does not let one long name cover the next one', () => {
+    const names = ['A long name with many words '.repeat(3), 'B', 'C', 'D', 'E'];
+    const { ticks } = xFormatting(
+      model(names.map((x) => ({ x, a: 1 }))),
+      undefined,
+      'en-US',
+      'UTC',
+    );
+    for (let width = 200; width <= 1000; width += 20) {
+      const shown = ticks(width);
+      const [first, second] = shown;
+      expect(shown.length).toBeGreaterThan(1);
+      // Cut to its part of the axis, or with all of its room before the next one.
+      if (first?.maxSize.startsWith('min(')) continue;
+      const start = (first?.position ?? 0) * width - (first?.align === 'center' ? 7 * 42 : 0);
+      expect(start + 7 * 84, `${width}px`).toBeLessThanOrEqual((second?.position ?? 0) * width);
+    }
+  });
+
+  it('shows fewer labels when the text is larger', () => {
+    const { ticks } = dates('2026-01-01', '2026-12-01');
+    expect(ticks(500, 24).length).toBeLessThan(ticks(500, 12).length);
+  });
 });

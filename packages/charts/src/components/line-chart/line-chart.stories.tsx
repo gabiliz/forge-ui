@@ -305,6 +305,52 @@ export const Narrow: Story = {
   ),
 };
 
+const surveys = [
+  { question: 'How satisfied are you with the time it takes to load a page?', score: 3.8 },
+  { question: 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamten', score: 4.4 },
+];
+
+/** Not even two names fit. The second one, and the one of the series, have no spaces. */
+export const LongNames: Story = {
+  render: () => (
+    <LineChart
+      caption="Average score"
+      data={surveys}
+      x={(row) => row.question}
+      series={[
+        {
+          id: 'score',
+          label: 'Rindfleischetikettierungsüberwachung'.repeat(2),
+          y: (row) => row.score,
+        },
+        { id: 'goal', label: 'Goal', y: () => 4 },
+      ]}
+    />
+  ),
+};
+
+/** The size is measured when the data arrives. */
+export const Loading: Story = {
+  render: function Loading() {
+    const [loaded, setLoaded] = useState(false);
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+        <button type="button" onClick={() => setLoaded(!loaded)}>
+          {loaded ? 'Clear' : 'Load'}
+        </button>
+        <LineChart
+          caption="Online revenue by month"
+          data={loaded ? months : []}
+          x={monthOf}
+          yFormat={dollars}
+          series={channels.slice(0, 1)}
+          labels={{ empty: 'Loading' }}
+        />
+      </div>
+    );
+  },
+};
+
 /** The app owns the active point, here to show it next to the chart. */
 export const Controlled: Story = {
   render: function Controlled() {

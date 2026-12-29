@@ -10,9 +10,9 @@ import {
 } from '../headless/format.js';
 import type { ChartSeries } from '../headless/model.js';
 import type { XValue } from '../headless/scales.js';
+import { useAxisSize } from '../headless/use-axis-size.js';
 import { type ActivePoint, useChartPoint } from '../headless/use-chart-point.js';
 import { useLocale } from '../headless/use-environment.js';
-import { useWidth } from '../headless/use-width.js';
 import styles from './chart.module.css';
 import { DataTable } from './data-table.js';
 import { percent } from './marker.js';
@@ -115,7 +115,6 @@ export function CartesianChart<Row, X extends XValue>({
   const axisRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const locale = useLocale(localeProp);
-  const width = useWidth(plotRef);
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const [isTableOpen, setTableOpen] = useControllableState({
     value: tableOpen,
@@ -139,7 +138,8 @@ export function CartesianChart<Row, X extends XValue>({
     () => xFormatting(model, xFormat, locale, timeZone),
     [model, xFormat, locale, timeZone],
   );
-  const xTicks = useMemo(() => xText.ticks(width), [xText, width]);
+  const { width, fontSize } = useAxisSize(axisRef, !model.empty);
+  const xTicks = useMemo(() => xText.ticks(width, fontSize), [xText, width, fontSize]);
 
   const { active, cursor, slot, slotRefs, pointerProps, tooltipProps, keyboardProps } =
     useChartPoint({
@@ -270,11 +270,11 @@ export function CartesianChart<Row, X extends XValue>({
               ))}
             </div>
             <div ref={axisRef} className={styles.xAxis} aria-hidden="true" {...pointerProps}>
-              {xTicks.map(({ position, label, align }) => (
+              {xTicks.map(({ position, label, align, maxSize }) => (
                 <span
                   key={position}
                   data-align={align}
-                  style={{ insetInlineStart: percent(position) }}
+                  style={{ insetInlineStart: percent(position), maxInlineSize: maxSize }}
                 >
                   {label}
                 </span>

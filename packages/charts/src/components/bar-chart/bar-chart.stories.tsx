@@ -206,6 +206,30 @@ export const Narrow: Story = {
   ),
 };
 
+const surveys = [
+  { question: 'How satisfied are you with the time it takes to load a page?', score: 3.8 },
+  { question: 'Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamten', score: 4.4 },
+];
+
+/** Not even two names fit. The second one, and the one of the series, have no spaces. */
+export const LongNames: Story = {
+  render: () => (
+    <BarChart
+      caption="Average score"
+      data={surveys}
+      x={(row) => row.question}
+      series={[
+        {
+          id: 'score',
+          label: 'Rindfleischetikettierungsüberwachung'.repeat(2),
+          y: (row) => row.score,
+        },
+        { id: 'goal', label: 'Goal', y: () => 4 },
+      ]}
+    />
+  ),
+};
+
 export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl" lang="ar">

@@ -128,8 +128,119 @@ test('the pointer can reach the tooltip', async ({ page }) => {
   await expect(tooltip(page)).toHaveCount(0);
 });
 
+/** Labels of the x axis that touch the next one, and labels that leave the window. */
+const axisProblems = (page: Page) =>
+  page.evaluate(() => {
+    const labels = [...document.querySelectorAll('[role="application"] + div > span')];
+    const boxes = labels
+      .map((label) => label.getBoundingClientRect())
+      .sort((a, b) => a.left - b.left);
+    const problems = boxes.filter(
+      (box, index) =>
+        box.right > (boxes[index + 1]?.left ?? innerWidth) || box.left < 0 || box.width === 0,
+    );
+    return { labels: labels.length, problems: problems.length };
+  });
+
+test('a click keeps the focus and the tooltip', async ({ page }) => {
+  await open(page, 'multiple-series');
+  await page.keyboard.press('Tab');
+  const area = await boxOf(page, plot(page));
+  await page.mouse.click(area.x + area.width - 3, area.y + 20);
+  await page.waitForTimeout(300);
+  await expect(point(page, /^Dec 1, 2026/)).toBeFocused();
+  await expect(tooltip(page)).toContainText('Dec 1, 2026');
+  // The axis is part of the chart too.
+  await page.mouse.click(area.x + 3, area.y + area.height + 10);
+  await expect(point(page, /^Jan 1, 2026/)).toBeFocused();
+  await expect(tooltip(page)).toContainText('Jan 1, 2026');
+});
+
+test('the labels fit after the data arrives, and after it goes and comes back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, 'loading');
+  const toggle = page.getByRole('button', { name: /Load|Clear/ });
+  for (const width of [320, 600, 300]) {
+    await toggle.click();
+    await expect(plot(page)).toBeVisible();
+    await expect.poll(() => axisProblems(page)).toMatchObject({ problems: 0 });
+    await page.setViewportSize({ width, height: 640 });
+    await expect.poll(() => axisProblems(page)).toMatchObject({ problems: 0 });
+    await toggle.click();
+    await expect(plot(page)).toHaveCount(0);
+  }
+});
+
+test('the labels fit in a tab that was hidden at the start', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  // Before the chart is in the page.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.querySelector<HTMLElement>('#storybook-root');
+      if (root) root.style.display = 'none';
+    });
+  });
+  await page.goto('/iframe?id=charts-linechart--default&viewMode=story');
+  await expect(page.locator('figure')).toHaveCount(1);
+  await expect(plot(page)).toBeHidden();
+  await page.locator('#storybook-root').evaluate((root) => {
+    root.style.display = '';
+  });
+  await expect(plot(page)).toBeVisible();
+  await expect.poll(() => axisProblems(page)).toMatchObject({ problems: 0 });
+});
+
+test('the labels do not overlap when the browser has a larger font', async ({ page }) => {
+  await open(page, 'default');
+  for (const fontSize of ['100%', '200%']) {
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size;
+    }, fontSize);
+    for (let width = 300; width <= 900; width += 40) {
+      await page.setViewportSize({ width, height: 640 });
+      await expect
+        .poll(() => axisProblems(page), { message: `${fontSize}, ${width}px` })
+        .toMatchObject({ problems: 0 });
+    }
+  }
+});
+
+test.describe('long names', () => {
+  for (const chart of ['linechart', 'barchart']) {
+    test(`do not make the page wider (${chart})`, async ({ page }) => {
+      for (const width of [320, 640]) {
+        await page.setViewportSize({ width, height: 640 });
+        await page.goto(`/iframe?id=charts-${chart}--long-names&viewMode=story`);
+        await expect(plot(page)).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        expect(await axisProblems(page)).toEqual({ labels: 2, problems: 0 });
+        // The whole name is in the tooltip, inside the window.
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('ArrowRight');
+        await expect(tooltip(page)).toContainText('hauptbetriebswerkbauunterbeamten');
+        const box = await boxOf(page, tooltip(page));
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(await tooltip(page).evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+        await page.getByRole('button', { name: 'Data table' }).click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    });
+  }
+});
+
 test.describe('touch', () => {
   test.use({ hasTouch: true });
+
+  test('a tap on the x axis shows the tooltip', async ({ page }) => {
+    await open(page, 'multiple-series');
+    const area = await boxOf(page, plot(page));
+    await page.touchscreen.tap(area.x + area.width - 5, area.y + area.height + 10);
+    await page.waitForTimeout(300);
+    await expect(tooltip(page)).toContainText('Dec 1, 2026');
+  });
 
   test('a tap shows the tooltip until another tap outside', async ({ page }) => {
     await open(page, 'multiple-series');

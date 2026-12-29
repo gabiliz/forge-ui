@@ -1,0 +1,38 @@
+@layer forge.components {
+  /* The border keeps the shape visible where the fill is close to the page, or is removed. */
+  .line,
+  .skeleton[data-shape="block"] {
+    box-sizing: border-box;
+    border: 1px solid var(--forge-color-border-default);
+    background-color: var(--forge-color-bg-subtle);
+  }
+
+  .skeleton[data-shape="block"] {
+    block-size: 6rem;
+    border-radius: var(--forge-radius-md);
+  }
+
+  /* Each line takes the height of a line of text, so nothing jumps when the text arrives. */
+  .line {
+    display: block;
+    block-size: 0.75em;
+    margin-block: calc((1lh - 0.75em) / 2);
+    border-radius: var(--forge-radius-sm);
+  }
+
+  .line:last-child:not(:first-child) {
+    inline-size: 60%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      animation: pulse 1.5s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes pulse {
+    to {
+      opacity: 0.5;
+    }
+  }
+}

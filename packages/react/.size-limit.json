@@ -4,7 +4,7 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "28 kB",
+    "limit": "28.7 kB",
     "gzip": true
   },
   {
@@ -120,6 +120,14 @@
     "gzip": true
   },
   {
+    "name": "Progress",
+    "path": "dist/index.js",
+    "import": "{ Progress }",
+    "ignore": ["react", "react-dom"],
+    "limit": "330 B",
+    "gzip": true
+  },
+  {
     "name": "RadioGroup",
     "path": "dist/index.js",
     "import": "{ RadioGroup, Radio }",
@@ -133,6 +141,22 @@
     "import": "{ Select }",
     "ignore": ["react", "react-dom"],
     "limit": "10.6 kB",
+    "gzip": true
+  },
+  {
+    "name": "Skeleton",
+    "path": "dist/index.js",
+    "import": "{ Skeleton }",
+    "ignore": ["react", "react-dom"],
+    "limit": "290 B",
+    "gzip": true
+  },
+  {
+    "name": "Slider",
+    "path": "dist/index.js",
+    "import": "{ Slider }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.1 kB",
     "gzip": true
   },
   {
@@ -202,7 +226,7 @@
   {
     "name": "components.css",
     "path": "dist/components.css",
-    "limit": "5.5 kB",
+    "limit": "6.1 kB",
     "gzip": true,
     "rolldown": false
   }

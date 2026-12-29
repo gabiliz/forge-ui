@@ -36,7 +36,11 @@ for (const { id } of stories) {
       await page.evaluate(async (value) => {
         document.documentElement.setAttribute('data-theme', value);
         await document.fonts.ready;
-        await Promise.all(document.getAnimations().map((animation) => animation.finished));
+        // A loop, such as indeterminate progress, never finishes. The screenshot resets it.
+        const ending = document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+        await Promise.all(ending.map((animation) => animation.finished));
       }, theme);
 
       // Soft, so one run reports every problem of the story.

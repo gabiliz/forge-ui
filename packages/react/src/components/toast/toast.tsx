@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { Portal } from '../../primitives/portal.js';
+import { useDocumentHidden } from '../../primitives/use-environment.js';
 import { Button } from '../button/button.js';
 import styles from './toast.module.css';
 
@@ -22,7 +23,8 @@ export interface ToastOptions {
   action?: { label: string; onClick: () => void };
   /**
    * Milliseconds on screen. `null` keeps it until dismissed, which is the default for a toast with an
-   * action, so nobody loses the button while reaching for it. Otherwise 5000.
+   * action, so nobody loses the button while reaching for it. Otherwise 5000. The time stops while
+   * the toasts have the pointer or the focus, and while the page is in the background.
    */
   duration?: number | null;
 }
@@ -63,6 +65,7 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(1);
   const [paused, setPaused] = useState(false);
+  const documentHidden = useDocumentHidden();
   const regionRef = useRef<HTMLElement>(null);
   /** What had the focus before it moved into the toasts. */
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -119,7 +122,7 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
               <Toast
                 key={entry.id}
                 entry={entry}
-                paused={paused}
+                paused={paused || documentHidden}
                 dismissLabel={labels?.dismiss ?? 'Dismiss'}
                 onClose={() => close(entry.id)}
                 onTimeout={() => dismiss(entry.id)}

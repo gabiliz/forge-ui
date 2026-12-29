@@ -29,21 +29,26 @@ export interface TooltipProps {
 /**
  * WAI-ARIA APG pattern: Tooltip (https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
  *
- * Shows on hover and keyboard focus. The pointer can move onto it, and Escape hides it (WCAG 1.4.13).
+ * Shows on hover and keyboard focus, and stays while either remains. The pointer can move onto it, and Escape hides it (WCAG 1.4.13).
  * There is no hover on touch screens, so never put essential information here.
  */
 export function Tooltip({ content, children, placement = 'top', delayMs = 500 }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** What keeps it open. It only hides by itself when neither is left. */
+  const hovered = useRef(false);
+  const focused = useRef(false);
   const { setAnchor, setPopup, popupStyle } = useAnchoredPosition({ open, placement });
 
   const schedule = (next: boolean, delay: number) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(next), delay);
   };
-  const hide = () => {
+  /** Hides it at once. The focus that is still there does not hold it open the next time. */
+  const dismiss = () => {
     clearTimeout(timer.current);
+    focused.current = false;
     setOpen(false);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -55,6 +60,7 @@ export function Tooltip({ content, children, placement = 'top', delayMs = 500 }:
       // Escape hides only the tooltip, not a Dialog around it.
       event.stopPropagation();
       clearTimeout(timer.current);
+      focused.current = false;
       setOpen(false);
     };
     document.addEventListener('keydown', onKeyDown, true);
@@ -64,9 +70,15 @@ export function Tooltip({ content, children, placement = 'top', delayMs = 500 }:
   const describedBy = [children.props['aria-describedby'], open && id].filter(Boolean).join(' ');
   // The short delay on leave gives the pointer time to cross the gap to the tooltip.
   const hover = {
-    onPointerEnter: (event: PointerEvent) =>
-      event.pointerType !== 'touch' && schedule(true, open ? 0 : delayMs),
-    onPointerLeave: () => schedule(false, 100),
+    onPointerEnter: (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      hovered.current = true;
+      schedule(true, open ? 0 : delayMs);
+    },
+    onPointerLeave: () => {
+      hovered.current = false;
+      if (!focused.current) schedule(false, 100);
+    },
   };
 
   return (
@@ -74,10 +86,17 @@ export function Tooltip({ content, children, placement = 'top', delayMs = 500 }:
       <Slot
         ref={setAnchor}
         {...hover}
-        onFocus={(event: FocusEvent) => event.target.matches(':focus-visible') && schedule(true, 0)}
-        onBlur={hide}
+        onFocus={(event: FocusEvent) => {
+          if (!event.target.matches(':focus-visible')) return;
+          focused.current = true;
+          schedule(true, 0);
+        }}
+        onBlur={() => {
+          focused.current = false;
+          if (!hovered.current) dismiss();
+        }}
         // The action answers the question the tooltip would.
-        onClick={hide}
+        onClick={dismiss}
       >
         {cloneElement(children, { 'aria-describedby': describedBy || undefined })}
       </Slot>

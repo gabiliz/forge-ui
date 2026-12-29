@@ -56,6 +56,7 @@ export interface DialogProps {
  *
  * - Focus moves into the dialog on open, Tab is trapped, and focus returns to the trigger on close.
  * - Escape and a click on the overlay close it.
+ * - Toasts stay in the Tab cycle, after the content of the dialog.
  * - Everything outside is made `inert` and page scroll is locked.
  */
 export function Dialog({
@@ -95,7 +96,10 @@ export function DialogTrigger({ onClick, ...props }: DialogTriggerProps) {
       aria-controls={open ? contentId : undefined}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
-        if (!event.defaultPrevented) setOpen(true);
+        if (event.defaultPrevented) return;
+        // Safari does not focus a button on click, and focus has to come back here.
+        event.currentTarget.focus();
+        setOpen(true);
       }}
       {...props}
     />

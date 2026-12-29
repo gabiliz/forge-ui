@@ -51,6 +51,10 @@ export const Sizes: Story = {
   ),
 };
 
+export const Loading: Story = {
+  args: { loading: true, children: 'Saving…' },
+};
+
 export const AsChildLink: Story = {
   name: 'asChild (link)',
   render: (args) => (

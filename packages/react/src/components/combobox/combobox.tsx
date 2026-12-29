@@ -28,6 +28,19 @@ export type LoadItems = (
   options: { signal: AbortSignal },
 ) => Promise<ComboboxItem[]>;
 
+export interface ComboboxLabels {
+  /** Name of the button that opens the list. */
+  toggle?: string;
+  /** Shown in the list and announced while options load. */
+  loading?: string;
+  /** Shown in the list and announced when loading fails. */
+  error?: string;
+  /** Announced when the options change. */
+  results?: (count: number) => string;
+}
+
+const countResults = (count: number) => `${count} ${count === 1 ? 'result' : 'results'} available`;
+
 export interface ComboboxProps {
   label: ReactNode;
   description?: ReactNode;
@@ -48,6 +61,8 @@ export interface ComboboxProps {
   defaultValue?: string | null;
   onValueChange?: (value: string | null, item: ComboboxItem | null) => void;
   emptyMessage?: ReactNode;
+  /** Replaces the built-in English text. */
+  labels?: ComboboxLabels;
   /** Height of each option in px. Options are virtualized, so it must be fixed. */
   itemHeight?: number;
   className?: string;
@@ -119,6 +134,7 @@ export function Combobox({
   defaultValue = null,
   onValueChange,
   emptyMessage = 'No results',
+  labels,
   itemHeight = 36,
   className,
   id,
@@ -270,14 +286,17 @@ export function Combobox({
 
   let message: ReactNode = null;
   if (open && !showListbox) {
-    message = loading ? 'Loading…' : failed ? 'Could not load results.' : emptyMessage;
+    message = loading
+      ? (labels?.loading ?? 'Loading…')
+      : failed
+        ? (labels?.error ?? 'Could not load results.')
+        : emptyMessage;
   }
   let announcement = '';
   if (open) {
-    if (loading) announcement = 'Loading results';
-    else if (failed) announcement = 'Could not load results';
-    else
-      announcement = `${results.length} ${results.length === 1 ? 'result' : 'results'} available`;
+    if (loading) announcement = labels?.loading ?? 'Loading results';
+    else if (failed) announcement = labels?.error ?? 'Could not load results';
+    else announcement = (labels?.results ?? countResults)(results.length);
   }
 
   const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
@@ -327,7 +346,7 @@ export function Combobox({
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Show suggestions"
+          aria-label={labels?.toggle ?? 'Show suggestions'}
           aria-expanded={showListbox}
           aria-controls={showListbox ? listboxId : undefined}
           disabled={disabled}

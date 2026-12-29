@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.js';
 import { Button } from './button/button.js';
@@ -72,6 +72,65 @@ describe('Button', () => {
       </Button>,
     );
     await userEvent.click(screen.getByRole('button'));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe('Button loading', () => {
+  it('keeps its name and focus, and ignores activation', async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Button onClick={onClick}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    button.focus();
+    rerender(
+      <Button loading onClick={onClick}>
+        Save
+      </Button>,
+    );
+    expect(button).toHaveFocus();
+    expect(button).toBeEnabled();
+    expect(button).toHaveAccessibleName('Save');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(button);
+    await userEvent.keyboard('{Enter} ');
+    expect(onClick).not.toHaveBeenCalled();
+    await expectNoAxeViolations();
+  });
+
+  it('does not submit its form by click or by Enter in a field', async () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    const form = (loading: boolean) => (
+      <form onSubmit={onSubmit}>
+        <TextField label="Name" />
+        <Button type="submit" loading={loading}>
+          Save
+        </Button>
+      </form>
+    );
+    const { rerender } = render(form(true));
+    await userEvent.click(screen.getByRole('button'));
+    await userEvent.type(screen.getByRole('textbox'), 'Ada{Enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(form(false));
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}');
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('blocks an asChild link before the handlers of the link', () => {
+    const onClick = vi.fn();
+    render(
+      <Button asChild loading>
+        <a href="/next" onClick={onClick}>
+          Next
+        </a>
+      </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Next' });
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    // False means that the default action was prevented.
+    expect(fireEvent.click(link)).toBe(false);
     expect(onClick).not.toHaveBeenCalled();
   });
 });
@@ -185,6 +244,16 @@ describe('Dialog', () => {
     expect(trigger).toHaveFocus();
     expect(screen.getByText('Page content').closest('[inert]')).toBeNull();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('returns focus to a trigger that the click did not focus, as in Safari', async () => {
+    render(<Example />);
+    const trigger = screen.getByRole('button', { name: 'Delete project' });
+    // fireEvent only dispatches the click, without the focus that Chromium adds.
+    fireEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
   });
 
   it('can be controlled and can veto Escape', async () => {

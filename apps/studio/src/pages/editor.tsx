@@ -46,21 +46,35 @@ export function EditorPage() {
 
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
-  const { document, changes, setValue, setValues, reset, discard, restore, clear } = useDraft(
-    set.id,
-    set.version.document,
-  );
+  const { edits, document, changes, setValue, setValues, reset, discard, restore, removeSaved } =
+    useDraft(set.id, set.version.document);
   const { toast, dismiss } = useToast();
-  const undoToasts = useRef<number[]>([]);
+  /** One at a time: with two, using the older one first would lose the newer edits. */
+  const undoToast = useRef<number>(undefined);
   const content = useRef<HTMLDivElement>(null);
   // Undo only makes sense for the draft it came from: not after saving it, or on another page.
   const dismissUndo = useCallback(() => {
-    for (const id of undoToasts.current.splice(0)) dismiss(id);
+    if (undoToast.current !== undefined) dismiss(undoToast.current);
+    undoToast.current = undefined;
   }, [dismiss]);
   useEffect(() => dismissUndo, [dismissUndo]);
   const [theme, setTheme] = useState<ThemeName>('light');
   const [groupName, setGroupName] = useState('Theme colors');
   const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
+
+  const focusHeading = useCallback(() => {
+    const heading = content.current?.querySelector('h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, []);
+  // The dialog gives the focus back to its button, which is disabled when nothing is left to save.
+  // This runs after that, and leaves alone the focus of someone who closed the dialog before.
+  useEffect(() => {
+    const active = window.document.activeElement;
+    const lost = !active || active.matches('body, :disabled') || active.closest('[inert]');
+    if (status?.saved && lost) focusHeading();
+  }, [status, focusHeading]);
 
   const tokens = useMemo(() => listTokens(document), [document]);
   const palette = useMemo(() => tokens.filter((t) => t.file === 'core/color.json'), [tokens]);
@@ -75,34 +89,29 @@ function Editor({ set }: { set: TokenSet }) {
 
   const discardChanges = () => {
     // This button is about to go away. The heading next to it stays.
-    const heading = content.current?.querySelector('h1');
-    if (heading) {
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    }
+    focusHeading();
+    dismissUndo();
     const discarded = discard();
     setStatus(null);
     const count = changes.length;
-    undoToasts.current.push(
-      toast({
-        title: count === 1 ? '1 change discarded.' : `${count} changes discarded.`,
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            const kept = restore(discarded).length;
-            if (kept === 0) return;
-            toast({
-              title:
-                kept === 1
-                  ? 'Kept your newer edit to 1 token.'
-                  : `Kept your newer edits to ${kept} tokens.`,
-              description: 'The other discarded changes are back.',
-              duration: null,
-            });
-          },
+    undoToast.current = toast({
+      title: count === 1 ? '1 change discarded.' : `${count} changes discarded.`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          const kept = restore(discarded).length;
+          if (kept === 0) return;
+          toast({
+            title:
+              kept === 1
+                ? 'Kept your newer edit to 1 token.'
+                : `Kept your newer edits to ${kept} tokens.`,
+            description: 'The other discarded changes are back.',
+            duration: null,
+          });
         },
-      }),
-    );
+      },
+    });
   };
 
   return (
@@ -118,15 +127,22 @@ function Editor({ set }: { set: TokenSet }) {
         <SaveDialog
           disabled={!valid || changes.length === 0}
           changeCount={changes.length}
-          save={(message) =>
-            api.saveSet(set.id, { baseVersionId: set.version.id, message, document })
-          }
+          save={async (message) => {
+            const undo = undoToast.current;
+            const version = await api.saveSet(set.id, {
+              baseVersionId: set.version.id,
+              message,
+              document,
+            });
+            removeSaved(edits);
+            // What was discarded while this ran can still come back.
+            if (undo === undoToast.current) dismissUndo();
+            return version;
+          }}
           onSaved={(version) => {
             queryClient.setQueryData(queries.set(set.id).queryKey, { ...set, version });
             queryClient.invalidateQueries({ queryKey: queries.versions(set.id).queryKey });
             queryClient.invalidateQueries({ queryKey: queries.sets.queryKey, exact: true });
-            clear();
-            dismissUndo();
             setStatus({ text: `Version ${version.number} saved.`, saved: true });
           }}
           onStale={() => {

@@ -13,14 +13,9 @@
   gap: var(--forge-space-5);
 }
 
-.font-panel h3,
-.font-panel h4 {
-  margin: 0;
-  font-size: var(--forge-font-size-md);
-}
-
-.font-panel h4 {
+.font-panel h3 {
   display: inline;
+  margin: 0;
   font-size: var(--forge-font-size-sm);
 }
 

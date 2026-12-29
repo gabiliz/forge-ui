@@ -18,13 +18,13 @@ import {
   type TokenDocument,
 } from '@gabiliz/forge-shared';
 import { useMemo, useRef, useState } from 'react';
+import { groupBy } from './contrast-problems.tsx';
 import { DEFAULTS } from './defaults.ts';
 import { useFonts } from './font-store.ts';
 import './export-dialog.css';
 
 const AGENT_FILE = 'forge-ui-setup.md';
 
-type ContrastBlocker = Extract<ExportBlocker, { kind: 'contrast' }>;
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 type Ready = Extract<ProjectExport, { parts: ExportPart[] }>;
 /** Copies `text`. `name` says which part it is, and `box` holds it, to select if copying is blocked. */
@@ -46,7 +46,7 @@ export function ExportDialog({
 }: {
   document: TokenDocument;
   /** Called when the person chooses to fix failing contrast, after the dialog closes. */
-  onFix?: () => void;
+  onFix: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('');
@@ -69,13 +69,11 @@ export function ExportDialog({
     }
   };
 
-  const fix = onFix
-    ? () => {
-        setOpen(false);
-        // After the dialog has given the focus back, so that `onFix` can move it.
-        setTimeout(onFix);
-      }
-    : undefined;
+  const fix = () => {
+    setOpen(false);
+    // After the dialog has given the focus back, so that `onFix` can move it.
+    setTimeout(onFix);
+  };
 
   return (
     <Dialog
@@ -118,7 +116,7 @@ function ExportBody({
   sources: Parameters<typeof exportProject>[2];
   status: string;
   copy: Copy;
-  onFix: (() => void) | undefined;
+  onFix: () => void;
 }) {
   const result = useMemo(() => exportProject(tokens, DEFAULTS, sources), [tokens, sources]);
   const blocked = result.state === 'blocked';
@@ -137,21 +135,12 @@ function ExportBody({
   );
 }
 
-function Blocked({
-  reasons,
-  onFix,
-}: {
-  reasons: ExportBlocker[];
-  onFix: (() => void) | undefined;
-}) {
-  const byColor = new Map<string, [ContrastBlocker, ...ContrastBlocker[]]>();
-  for (const reason of reasons) {
-    if (reason.kind !== 'contrast') continue;
-    const group = byColor.get(reason.result.foreground);
-    if (group) group.push(reason);
-    else byColor.set(reason.result.foreground, [reason]);
-  }
-  const contrast = byColor.size > 0;
+function Blocked({ reasons, onFix }: { reasons: ExportBlocker[]; onFix: () => void }) {
+  const byColor = groupBy(
+    reasons.filter((reason) => reason.kind === 'contrast'),
+    ({ result }) => result.foreground,
+  );
+  const contrast = byColor.length > 0;
   return (
     <>
       <Alert tone="warning" title="This look cannot be used in a project yet">
@@ -160,9 +149,9 @@ function Blocked({
           : 'Some values are not valid. Fix them, then come back here.'}
       </Alert>
       <ul className="export-reasons">
-        {[...byColor].map(([color, failures]) => (
+        {byColor.map((failures) => (
           // The reason depends only on the color in front, so it is said once for all of them.
-          <li key={color}>
+          <li key={failures[0].result.foreground}>
             <strong>{capitalize(explainContrast(failures[0].result).foregroundName)}</strong>
             <span>{explainContrast(failures[0].result).why}</span>
             <ul>
@@ -182,7 +171,7 @@ function Blocked({
             ),
         )}
       </ul>
-      {contrast && onFix && (
+      {contrast && (
         <div className="export-actions">
           <Button onClick={onFix}>Fix the contrast</Button>
         </div>

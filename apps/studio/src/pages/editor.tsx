@@ -19,8 +19,7 @@ import { AdvancedTab, type AdvancedView } from '../editor/advanced-tab.tsx';
 import { ColorsTab } from '../editor/colors-tab.tsx';
 import { ContrastProblems, findProblems, problemCount } from '../editor/contrast-problems.tsx';
 import { ExportDialog } from '../editor/export-dialog.tsx';
-import { FontPanel } from '../editor/font-options.tsx';
-import { Group } from '../editor/group.tsx';
+import { FontPanel } from '../editor/font-panel.tsx';
 import { CheckIcon, RedoIcon, UndoIcon, WarningIcon } from '../editor/icons.tsx';
 import { Preview } from '../editor/preview.tsx';
 import { SaveDialog } from '../editor/save-dialog.tsx';
@@ -393,16 +392,12 @@ function Editor({ set }: { set: TokenSet }) {
               />
             </TabPanel>
             <TabPanel value="font">
-              <Group
-                title="Font"
+              <FontPanel
+                document={document}
                 changed={changedIds.some(isFont)}
+                onChange={(values) => change(values, { label: 'font' })}
                 onReset={() => reset(changedIds.filter(isFont), 'font')}
-              >
-                <FontPanel
-                  document={document}
-                  onChange={(values) => change(values, { label: 'font' })}
-                />
-              </Group>
+              />
             </TabPanel>
             <TabPanel value="shape">
               <ShapeTab document={document} changes={changes} onChange={change} onReset={reset} />

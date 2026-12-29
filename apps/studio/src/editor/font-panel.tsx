@@ -42,6 +42,7 @@ import {
   SAMPLE_TEXT,
   useFonts,
 } from './font-store.ts';
+import { Group } from './group.tsx';
 import './font-panel.css';
 
 const STYLE_OPTIONS: { value: FontStyle; label: string }[] = [
@@ -67,11 +68,14 @@ interface Failure {
 
 export interface FontPanelProps {
   document: TokenDocument;
+  /** If the font differs from the saved version. */
+  changed: boolean;
   onChange: (values: Record<string, unknown>) => void;
+  onReset: () => void;
 }
 
 /** The main font of a project: a ready one, one from Google Fonts, or a file of your own. */
-export function FontPanel({ document, onChange }: FontPanelProps) {
+export function FontPanel({ document, changed, onChange, onReset }: FontPanelProps) {
   const fonts = useFonts(document);
   const { family, fallback } = mainFont(document);
   const [status, setStatus] = useState('');
@@ -97,6 +101,19 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
     },
     [],
   );
+
+  /** The font this panel set last. Any other came from Undo, Redo, Reset or Discard. */
+  const expected = useRef(family);
+  useEffect(() => {
+    if (family === expected.current) return;
+    expected.current = family;
+    // That is newer than what this panel was loading or said.
+    request.current++;
+    setBusy(false);
+    setRetrying('');
+    setError(null);
+    setStatus('');
+  }, [family]);
 
   const added = [...fonts.memos].filter(([name]) => !builtInFont(name));
   // The samples of the Google fonts added before. The person asked for each of them.
@@ -131,6 +148,7 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
     setError(null);
     keepFocus();
     const builtIn = builtInFont(name);
+    expected.current = builtIn?.families[0] ?? name;
     onChange(builtIn ? { [SANS_FONT]: builtIn.families } : fontValues(name, style));
     setStatus(message);
   };
@@ -243,207 +261,205 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
   const custom = !ready && (memo !== undefined || origin !== 'system');
 
   return (
-    <section aria-labelledby={`${group}-title`} className="font-panel">
-      <h3 id={`${group}-title`} ref={title} tabIndex={-1}>
-        Font
-      </h3>
-
-      <div className="font-current">
-        <p>
-          In use: <strong>{ready?.name ?? family}</strong>
-        </p>
-        <p
-          className="font-specimen"
-          aria-hidden="true"
-          style={{ fontFamily: familyList([family, ...fallback]) }}
-        >
-          {SAMPLE_TEXT}
-        </p>
-        {custom && !checkFontName(family) && (
-          <Select
-            label="Looks like"
-            options={STYLE_OPTIONS}
-            value={currentStyle}
-            onChange={(event) => changeStyle(event.target.value as FontStyle)}
-          />
-        )}
-      </div>
-
-      <div ref={notices} className="font-notices">
-        {missing && (
-          <Alert
-            tone="warning"
-            title={`This browser does not have ${family}`}
-            action={
-              checkFontName(family) ? undefined : (
-                <div className="font-actions">
-                  <Button size="sm" variant="outline" onClick={() => files.current?.pick(family)}>
-                    Add the font file
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void chooseGoogle(family, 'notice')}
-                  >
-                    Get it from Google Fonts
-                  </Button>
-                </div>
-              )
-            }
+    <Group title="Font" changed={changed} onReset={onReset} headingRef={title}>
+      <div className="font-panel">
+        <div className="font-current">
+          <p>
+            In use: <strong>{ready?.name ?? family}</strong>
+          </p>
+          <p
+            className="font-specimen"
+            aria-hidden="true"
+            style={{ fontFamily: familyList([family, ...fallback]) }}
           >
-            This set uses it, but Token Studio has no copy of it here, so the preview may show
-            another font.
-          </Alert>
-        )}
-        {googleFailed && (
-          <Alert
-            tone="warning"
-            title={`${family} did not load from Google Fonts`}
-            action={
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void chooseGoogle(family, 'notice')}
-              >
-                Try again
-              </Button>
-            }
-          >
-            The preview shows a similar font for now.
-          </Alert>
-        )}
-        {error?.where === 'notice' && <FailureAlert key={error.key} text={error.text} />}
-      </div>
-      <p role="status" className="font-status">
-        {status}
-      </p>
+            {SAMPLE_TEXT}
+          </p>
+          {custom && !checkFontName(family) && (
+            <Select
+              label="Looks like"
+              options={STYLE_OPTIONS}
+              value={currentStyle}
+              onChange={(event) => changeStyle(event.target.value as FontStyle)}
+            />
+          )}
+        </div>
 
-      <fieldset className="font-list">
-        <legend>Ready fonts</legend>
-        {BUILT_IN_FONTS.map((font) => (
-          <FontCard
-            key={font.name}
-            group={group}
-            name={font.name}
-            family={familyList(font.families)}
-            checked={font.families[0] === family}
-            onChoose={() => apply(font.name)}
-          />
-        ))}
-      </fieldset>
+        <div ref={notices} className="font-notices">
+          {missing && (
+            <Alert
+              tone="warning"
+              title={`This browser does not have ${family}`}
+              action={
+                checkFontName(family) ? undefined : (
+                  <div className="font-actions">
+                    <Button size="sm" variant="outline" onClick={() => files.current?.pick(family)}>
+                      Add the font file
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void chooseGoogle(family, 'notice')}
+                    >
+                      Get it from Google Fonts
+                    </Button>
+                  </div>
+                )
+              }
+            >
+              This set uses it, but Token Studio has no copy of it here, so the preview may show
+              another font.
+            </Alert>
+          )}
+          {googleFailed && (
+            <Alert
+              tone="warning"
+              title={`${family} did not load from Google Fonts`}
+              action={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void chooseGoogle(family, 'notice')}
+                >
+                  Try again
+                </Button>
+              }
+            >
+              The preview shows a similar font for now.
+            </Alert>
+          )}
+          {error?.where === 'notice' && <FailureAlert key={error.key} text={error.text} />}
+        </div>
+        <p role="status" className="font-status">
+          {status}
+        </p>
 
-      {added.length > 0 && (
         <fieldset className="font-list">
-          <legend>Fonts you added</legend>
-          {added.map(([name, { source }]) => {
-            const file = source !== 'google';
-            const absent = file && fonts.restored && !fonts.files.has(name);
-            const loading = fonts.google.get(name) === 'loading';
-            return (
-              <FontCard
-                key={name}
-                group={group}
-                name={name}
-                family={cardFamily(name)}
-                checked={name === family}
-                onChoose={() => choose(name)}
-                failure={error?.where === name ? error : null}
-                note={
-                  !file
-                    ? loading
-                      ? 'Google Fonts · loading…'
-                      : fonts.google.get(name) === 'failed'
-                        ? 'Google Fonts · did not load'
-                        : 'Google Fonts'
-                    : absent
-                      ? 'Your file · not in this browser'
-                      : 'Your file'
-                }
-              >
-                {file && (
+          <legend>Ready fonts</legend>
+          {BUILT_IN_FONTS.map((font) => (
+            <FontCard
+              key={font.name}
+              group={group}
+              name={font.name}
+              family={familyList(font.families)}
+              checked={font.families[0] === family}
+              onChoose={() => apply(font.name)}
+            />
+          ))}
+        </fieldset>
+
+        {added.length > 0 && (
+          <fieldset className="font-list">
+            <legend>Fonts you added</legend>
+            {added.map(([name, { source }]) => {
+              const file = source !== 'google';
+              const absent = file && fonts.restored && !fonts.files.has(name);
+              const loading = fonts.google.get(name) === 'loading';
+              return (
+                <FontCard
+                  key={name}
+                  group={group}
+                  name={name}
+                  family={cardFamily(name)}
+                  checked={name === family}
+                  onChoose={() => choose(name)}
+                  failure={error?.where === name ? error : null}
+                  note={
+                    !file
+                      ? loading
+                        ? 'Google Fonts · loading…'
+                        : fonts.google.get(name) === 'failed'
+                          ? 'Google Fonts · did not load'
+                          : 'Google Fonts'
+                      : absent
+                        ? 'Your file · not in this browser'
+                        : 'Your file'
+                  }
+                >
+                  {file && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Replace file of ${name}`}
+                      onClick={() => files.current?.pick(name)}
+                    >
+                      Replace file
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Replace file of ${name}`}
-                    onClick={() => files.current?.pick(name)}
+                    aria-label={`Remove ${name}`}
+                    onClick={() => void remove(name)}
                   >
-                    Replace file
+                    Remove
                   </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Remove ${name}`}
-                  onClick={() => void remove(name)}
-                >
-                  Remove
-                </Button>
-              </FontCard>
-            );
-          })}
-        </fieldset>
-      )}
+                </FontCard>
+              );
+            })}
+          </fieldset>
+        )}
 
-      <details
-        ref={linkSection}
-        className="font-disclosure"
-        onToggle={(event) => {
-          if (event.currentTarget.open) return;
-          // Closing puts away what was open there, so nothing is left unseen.
-          setChoices([]);
-          setError((current) => (current?.where === 'link' ? null : current));
-        }}
-      >
-        <summary>
-          <h4>Google Fonts</h4>
-        </summary>
-        <form className="font-section" onSubmit={submitLink} noValidate>
-          <TextField
-            label="Link or name of a font"
-            description="Paste a link from fonts.google.com, or type a name such as Lora. When you load it, your browser contacts Google, which sees your IP address."
-            error={
-              error?.where === 'link' ? (
-                // Appears with its text, so it is read once, and stays as the field's description.
-                <span key={error.key} role="alert">
-                  {error.text}
-                </span>
-              ) : undefined
-            }
-            value={link}
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => {
-              setLink(event.target.value);
-              setError((current) => (current?.where === 'link' ? null : current));
-            }}
-          />
-          <Button type="submit" variant="outline" loading={busy}>
-            {busy ? 'Loading…' : 'Load font'}
-          </Button>
-          {choices.length > 0 && (
-            <fieldset ref={choiceList} className="font-choices">
-              <legend>Which font?</legend>
-              {choices.map((name) => (
-                <Button
-                  key={name}
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void chooseGoogle(name, 'link')}
-                >
-                  Use {name}
-                </Button>
-              ))}
-            </fieldset>
-          )}
-        </form>
-      </details>
+        <details
+          ref={linkSection}
+          className="font-disclosure"
+          onToggle={(event) => {
+            if (event.currentTarget.open) return;
+            // Closing puts away what was open there, so nothing is left unseen.
+            setChoices([]);
+            setError((current) => (current?.where === 'link' ? null : current));
+          }}
+        >
+          <summary>
+            <h3>Google Fonts</h3>
+          </summary>
+          <form className="font-section" onSubmit={submitLink} noValidate>
+            <TextField
+              label="Link or name of a font"
+              description="Paste a link from fonts.google.com, or type a name such as Lora. When you load it, your browser contacts Google, which sees your IP address."
+              error={
+                error?.where === 'link' ? (
+                  // Appears with its text, so it is read once, and stays as the field's description.
+                  <span key={error.key} role="alert">
+                    {error.text}
+                  </span>
+                ) : undefined
+              }
+              value={link}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => {
+                setLink(event.target.value);
+                setError((current) => (current?.where === 'link' ? null : current));
+              }}
+            />
+            <Button type="submit" variant="outline" loading={busy}>
+              {busy ? 'Loading…' : 'Load font'}
+            </Button>
+            {choices.length > 0 && (
+              <fieldset ref={choiceList} className="font-choices">
+                <legend>Which font?</legend>
+                {choices.map((name) => (
+                  <Button
+                    key={name}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void chooseGoogle(name, 'link')}
+                  >
+                    Use {name}
+                  </Button>
+                ))}
+              </fieldset>
+            )}
+          </form>
+        </details>
 
-      <AddFontFile
-        ref={files}
-        fonts={fonts}
-        onAdded={(name, style, message) => apply(name, style, message)}
-      />
-    </section>
+        <AddFontFile
+          ref={files}
+          fonts={fonts}
+          onAdded={(name, style, message) => apply(name, style, message)}
+        />
+      </div>
+    </Group>
   );
 }
 
@@ -683,7 +699,7 @@ function AddFontFile({
         }}
       >
         <summary>
-          <h4>Your own file</h4>
+          <h3>Your own file</h3>
         </summary>
         <div className="font-section">
           {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is extra. The input inside does the same with the keyboard. */}

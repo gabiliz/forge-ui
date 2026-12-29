@@ -509,7 +509,7 @@
   }
 }
 
-/* Shape and font */
+/* Shape */
 .shape {
   display: grid;
   place-items: center;
@@ -573,17 +573,6 @@
 
 .shape-text > :last-child {
   font-size: var(--forge-font-size-md);
-}
-
-.font-picture {
-  display: grid;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.font-picture > :first-child {
-  font-size: var(--forge-font-size-3xl);
-  line-height: var(--forge-font-line-height-tight);
 }
 
 /* Contrast problems */

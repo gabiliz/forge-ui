@@ -8,21 +8,38 @@ pnpm dev:studio
 
 This starts Postgres in Docker, then the API and the Studio. Open http://localhost:5173. Signing in uses a fake GitHub that runs next to the API, and releases open fake pull requests in memory. The API reference is at http://localhost:4000/api/docs.
 
+## The editor
+
+Every choice goes into the unsaved edits and shows in the preview right away. Nothing reaches the API until a version is saved. Undo and Redo cover the whole editor, one choice at a time, and saving clears them.
+
+Unsaved edits and the chosen palette stay in this browser (`localStorage`), so they survive a reload but do not follow you to another device. The tokens only store two colors of a palette, the main color and the tint of the grays. The others are there to pick from.
+
+A version with failing contrast cannot be saved. The toolbar opens the list of problems, each with a sample and, when there is one, a fix.
+
 ## Fonts
 
 The main font of a set is one of the ready fonts, one from Google Fonts, or a file of your own. A token holds only the name, so each browser remembers where the other fonts come from (ADR 0011).
 
 - **Google Fonts:** paste a link or snippet from fonts.google.com, or type a name. Nothing is asked of Google until you load a font. After that, your browser contacts Google again when you come back, which sees your IP address.
 - **Your own file:** `woff2`, `woff`, `ttf` or `otf`, up to 5 MB. It stays in IndexedDB and is never sent to the server. On another device, or after clearing the browser data, add it again.
+- **Undo:** it changes the font of the set, not the fonts of this browser. Undo does not bring back a font that was removed.
 - **A missing font:** the Studio warns when a set uses a font that this browser has no copy of and the computer does not have installed.
 
 The content security policy allows `fonts.googleapis.com` for styles and `fonts.gstatic.com` for fonts, and no other outside host.
 
 ## Use in a project
 
-**Set it up yourself** lists what to install, import and save, each part with its own Copy button. **For your AI agent** has the same as instructions for a coding agent. Without changes there is no theme file, only the installation. A set with failing contrast or invalid values cannot be exported, and the dialog says why.
+**Set it up yourself** lists what to install, import and save, each part with its own Copy button. **For your AI agent** has the same as instructions for a coding agent. Without changes there is no theme file, only the installation. A set with failing contrast or invalid values cannot be exported. The dialog says why, and for contrast it leads to the fixes.
 
 A font file of your own is not part of the export. The instructions say which name to give it in the project. For a variable font, the exported `@font-face` has `font-weight: 1 1000;`, without which bold text is faked. The Studio reads this from the file. In a browser that does not have the file, the export cannot know, and a comment says what to add.
+
+## End-to-end tests
+
+`pnpm test:e2e` uses port 4190, so run it in one worktree at a time. The API's limits stay on in these tests, and `apps/studio/e2e/helpers.ts` works within them:
+
+- **20 sign-ins per minute:** each Playwright worker signs in once.
+- **300 requests per minute for each address:** each worker sends its own `X-Forwarded-For`, which only the test server trusts.
+- **20 token sets per user:** tests that never save use the `sharedSet` fixture.
 
 ## With the real GitHub
 

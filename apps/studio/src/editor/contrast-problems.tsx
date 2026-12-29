@@ -20,17 +20,25 @@ export interface Problem {
   others: ContrastResult[];
 }
 
+/** Groups in the order they first appear. None is empty. */
+export function groupBy<T>(items: readonly T[], getKey: (item: T) => string): [T, ...T[]][] {
+  const groups = new Map<string, [T, ...T[]]>();
+  for (const item of items) {
+    const group = groups.get(getKey(item));
+    if (group) group.push(item);
+    else groups.set(getKey(item), [item]);
+  }
+  return [...groups.values()];
+}
+
 /** One mistake often fails on several backgrounds. Together they are one problem with one fix. */
 export function findProblems(results: readonly ContrastResult[]): Problem[] {
-  const groups = new Map<string, ContrastResult[]>();
-  for (const result of results) {
-    if (result.pass) continue;
-    const key = `${result.theme} ${result.foreground}`;
-    groups.set(key, [...(groups.get(key) ?? []), result]);
-  }
-  return [...groups.values()].flatMap((group) => {
+  return groupBy(
+    results.filter(({ pass }) => !pass),
+    ({ theme, foreground }) => `${theme} ${foreground}`,
+  ).map((group) => {
     const [worst, ...others] = group.sort((a, b) => (a.ratio ?? 0) - (b.ratio ?? 0));
-    return worst ? [{ worst, others }] : [];
+    return { worst, others };
   });
 }
 

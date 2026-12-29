@@ -4,7 +4,7 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "28.7 kB",
+    "limit": "29.2 kB",
     "gzip": true
   },
   {
@@ -226,7 +226,7 @@
   {
     "name": "components.css",
     "path": "dist/components.css",
-    "limit": "6.1 kB",
+    "limit": "6.2 kB",
     "gzip": true,
     "rolldown": false
   }

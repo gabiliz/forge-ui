@@ -159,7 +159,6 @@ export function SaveDialog({
             description="Suggested from the list above. You can change it. Press Enter to save."
             required
             autoGrow
-            rows={5}
             maxLength={MAX_MESSAGE_LENGTH}
             enterKeyHint="done"
             value={message}

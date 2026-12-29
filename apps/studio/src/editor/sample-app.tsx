@@ -108,7 +108,7 @@ export function SampleApp() {
             <form noValidate onSubmit={(event) => event.preventDefault()}>
               <Stack gap={4}>
                 <Text as="h4" size="lg" weight="semibold">
-                  Customer
+                  New customer
                 </Text>
                 <TextField
                   label="Name"
@@ -125,8 +125,8 @@ export function SampleApp() {
                 <TextField label="Customer number" defaultValue="C-2093" disabled />
                 <Checkbox label="Send a receipt" defaultChecked />
                 <Stack direction="row" gap={2} wrap>
-                  <Button type="submit">Save</Button>
-                  <Button variant="outline">Cancel</Button>
+                  <Button type="submit">Add customer</Button>
+                  <Button variant="outline">Clear</Button>
                 </Stack>
               </Stack>
             </form>

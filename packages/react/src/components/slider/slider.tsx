@@ -8,6 +8,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
 } from 'react';
 import styles from './slider.module.css';
 
@@ -28,14 +29,20 @@ export interface SliderProps
   ref?: Ref<HTMLInputElement>;
 }
 
-/** The value the browser gives a range input: inside the range, on a step counted from `min`. */
-function onStep(value: number, min: number, max: number, step: number) {
+const decimals = (value: number) => {
+  const [digits = '', exponent = '0'] = String(value).split('e');
+  return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent));
+};
+
+/** The nearest value inside the range and on a step counted from `min`, as a range input has it. */
+function onStep(value: number, min: number, max: number, step: number | 'any') {
   const clamped = Math.min(Math.max(value, min), Math.max(min, max));
-  if (!(step > 0)) return clamped;
-  let snapped = min + Math.round((clamped - min) / step) * step;
-  if (snapped > max) snapped -= step;
-  // Drops the noise of floating point math, as in 0.1 + 0.2.
-  return Number(snapped.toFixed(10));
+  if (step === 'any') return clamped;
+  // Rounded, so 0.35 / 0.1 is 3.5 and three steps of 0.1 are 0.3, without floating point noise.
+  const places = Math.min(100, Math.max(decimals(min), decimals(step)));
+  const at = (steps: number) => Number((min + steps * step).toFixed(places));
+  const steps = Math.round(Number(((clamped - min) / step).toFixed(9)));
+  return at(steps > 0 && at(steps) > max ? steps - 1 : steps);
 }
 
 /**
@@ -64,27 +71,29 @@ export function Slider({
   const inputId = id ?? generatedId;
   const descriptionId = description ? `${inputId}-description` : undefined;
   const [low, high] = [Number(min), Number(max)];
-  const initial = defaultValue ?? low + (high - low) / 2;
+  // Kept from the first render, so a range that changes does not move the starting value.
+  const [initial] = useState(() => defaultValue ?? low + Math.max(0, high - low) / 2);
   const [current, setCurrent] = useControllableState({
     value,
     defaultValue: initial,
     onChange: onValueChange,
     name: 'Slider',
   });
-  const shown = onStep(current, low, high, step === 'any' ? 0 : Number(step));
+  // The browser takes 1 for a step that is not a positive number.
+  const shown = onStep(current, low, high, step === 'any' ? step : Number(step) > 0 ? +step : 1);
   const text = formatValue?.(shown);
   const inputRef = useRef<HTMLInputElement>(null);
   const composedRef = useComposedRefs(ref, inputRef);
 
   // A form reset moves the thumb back without any event on the input.
   useEffect(() => {
-    const input = inputRef.current;
-    const form = input?.form;
-    if (!input || !form) return;
-    const onReset = () => setTimeout(() => setCurrent(input.valueAsNumber));
+    const form = inputRef.current?.form;
+    if (!form || value !== undefined) return;
+    const onReset = (event: Event) =>
+      setTimeout(() => !event.defaultPrevented && setCurrent(initial));
     form.addEventListener('reset', onReset);
     return () => form.removeEventListener('reset', onReset);
-  }, [setCurrent]);
+  }, [value, initial, setCurrent]);
 
   return (
     <div className={className ? `${styles.slider} ${className}` : styles.slider}>
@@ -105,7 +114,8 @@ export function Slider({
       <input
         aria-valuetext={text}
         {...props}
-        {...(value === undefined ? { defaultValue: initial } : { value })}
+        // Always the number in the text, so what shows, is announced and is sent cannot differ.
+        value={shown}
         ref={composedRef}
         type="range"
         id={inputId}

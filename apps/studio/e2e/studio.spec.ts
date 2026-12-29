@@ -167,7 +167,7 @@ test('corners, font, spacing and text size are one choice each', async ({ page, 
     .toBe(true);
 
   await page.getByRole('button', { name: 'Use in a project' }).click();
-  await expect(page.getByText('npm install @fontsource/nunito')).toBeVisible();
+  await expect(page.getByText('npm install @gabiliz/forge-react @fontsource/nunito')).toBeVisible();
   await expect(page.getByText('--forge-radius-md: 0rem')).toBeVisible();
   await expectNoViolations(page);
   await page.getByRole('button', { name: 'Close' }).click();

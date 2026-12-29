@@ -65,8 +65,10 @@ export async function buildApp(deps: Deps) {
   await app.register(fastifyHelmet, {
     contentSecurityPolicy: {
       directives: {
-        // Token previews are set through the DOM style API, which needs no exception.
-        styleSrc: ["'self'"],
+        // Token previews are set through the DOM style API, which needs no exception. The two
+        // Google hosts serve the fonts a person chooses. Their own files load from memory.
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         // GitHub redirects the sign-in; forms never leave the origin.
         upgradeInsecureRequests: https ? [] : null,
       },

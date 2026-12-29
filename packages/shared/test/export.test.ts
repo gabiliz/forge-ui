@@ -101,6 +101,32 @@ describe('font setup', () => {
     ]);
   });
 
+  it.each([
+    [
+      'variable',
+      { format: 'woff2', variable: true },
+      'font-weight: 1 1000;\n}',
+      'is a variable font',
+    ],
+    ['static', { format: 'woff2', variable: false }, 'font-display: swap;\n}', null],
+    [
+      'unknown',
+      'woff2',
+      '/* If this is a variable font, add: font-weight: 1 1000; */\n}',
+      'If "Brand',
+    ],
+  ] as const)('gives a %s own font the weights it needs', (_, source, end, note) => {
+    const result = ready(withFont('Brand Sans'), { 'Brand Sans': source });
+    const [code = ''] = result.code('font');
+    expect(code.trimEnd().endsWith(end)).toBe(true);
+    const said = result.parts.find(({ id }) => id === 'font')?.note ?? '';
+    // The instructions carry the same CSS and the same words.
+    expect(result.agentInstructions).toContain(code.trimEnd());
+    expect(result.agentInstructions).toContain(said);
+    if (note) expect(said).toContain(note);
+    else expect(`${code}${said}`).not.toMatch(/variable|font-weight/);
+  });
+
   it('warns about a font from an unknown place', () => {
     const result = ready(withFont('Comic Neue'));
     expect(result.code('font')).toEqual([]);

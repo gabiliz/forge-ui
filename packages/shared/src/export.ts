@@ -69,13 +69,30 @@ function usedFonts(document: TokenDocument, defaults: TokenDocument, sources: Fo
 const fontFileName = (family: string, format: FontFormat) =>
   `${family.toLowerCase().replaceAll(' ', '-')}.${format}`;
 
-const fontFace = (family: string, format: FontFormat) =>
-  `@font-face {
-  font-family: '${family}';
-  src: url('./fonts/${fontFileName(family, format)}') format('${FONT_FORMATS[format]}');
-  font-display: swap;
-  /* For a variable font, add its range of weights: font-weight: 100 900; */
-}`;
+/** The range a variable font needs, or bold text is faked. The browser keeps to what the font has. */
+const WEIGHT_RANGE = 'font-weight: 1 1000;';
+
+/** `variable` undefined means that nobody has looked into the file, so the CSS explains. */
+const fontFace = (family: string, format: FontFormat, variable: boolean | undefined) =>
+  [
+    '@font-face {',
+    `  font-family: '${family}';`,
+    `  src: url('./fonts/${fontFileName(family, format)}') format('${FONT_FORMATS[format]}');`,
+    '  font-display: swap;',
+    variable && `  ${WEIGHT_RANGE}`,
+    variable === undefined && `  /* If this is a variable font, add: ${WEIGHT_RANGE} */`,
+    '}',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+/** What the CSS does about weights, in words, for one own font. */
+function weightNote(family: string, variable: boolean | undefined) {
+  if (variable === false) return '';
+  return variable
+    ? ` "${family}" is a variable font: keep \`${WEIGHT_RANGE}\`, or bold text is faked.`
+    : ` If "${family}" is a variable font, add \`${WEIGHT_RANGE}\` to its @font-face, or bold text is faked.`;
+}
 
 function fontParts(fonts: UsedFont[], weights: number[]): ExportPart[] {
   const parts: ExportPart[] = [];
@@ -107,18 +124,22 @@ function fontParts(fonts: UsedFont[], weights: number[]): ExportPart[] {
     });
 
   const files = fonts.flatMap(({ family, origin }) =>
-    origin.kind === 'file' ? { family, format: origin.format } : [],
+    origin.kind === 'file' ? { family, format: origin.format, variable: origin.variable } : [],
   );
   if (files.length > 0)
     parts.push({
       id: 'font',
       title: 'Load your font',
       language: 'css',
-      code: `${files.map(({ family, format }) => fontFace(family, format)).join('\n\n')}\n`,
+      code: `${files
+        .map(({ family, format, variable }) => fontFace(family, format, variable))
+        .join('\n\n')}\n`,
       fileName: FONT_FILE,
       note: `Copy your font file into a "fonts" folder next to this file, as ${files
         .map(({ family, format }) => fontFileName(family, format))
-        .join(' and ')}. Check that its license allows use on a website.`,
+        .join(' and ')}. Check that its license allows use on a website.${files
+        .map(({ family, variable }) => weightNote(family, variable))
+        .join('')}`,
     });
   return parts;
 }

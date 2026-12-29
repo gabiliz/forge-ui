@@ -90,6 +90,8 @@
     }
 
     .progress:indeterminate {
+      /* The theme color of the gap could be close to the system color of the stripes. */
+      background-color: Canvas;
       background-image: repeating-linear-gradient(
         135deg,
         Highlight 0 0.5rem,

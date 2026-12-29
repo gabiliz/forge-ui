@@ -6,7 +6,7 @@ A multi-line text input with its label, help text and error message connected fo
 
 It is a native `<textarea>` and behaves like [TextField](/components/text-field): controlled or uncontrolled. ARIA has no pattern for it; it follows the [WAI forms tutorial](https://www.w3.org/WAI/tutorials/forms/).
 
-It resizes vertically only. With `autoGrow` it also grows with the text, using CSS `field-sizing`. Browsers without it keep the height set by `rows`.
+It resizes vertically only. With `autoGrow` it also grows with the text, using CSS `field-sizing`, and `rows` is its minimum height. Browsers without `field-sizing` keep that height.
 
 ## Props
 

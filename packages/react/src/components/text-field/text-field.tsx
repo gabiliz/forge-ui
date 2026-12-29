@@ -20,6 +20,7 @@ export function TextField({
   className,
   required,
   'aria-describedby': describedBy,
+  'aria-invalid': invalid,
   ...props
 }: TextFieldProps) {
   return (
@@ -31,6 +32,7 @@ export function TextField({
       className={className}
       required={required}
       aria-describedby={describedBy}
+      aria-invalid={invalid}
     >
       {(control) => <input {...props} {...control} />}
     </Field>

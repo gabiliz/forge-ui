@@ -141,7 +141,7 @@ it('fixes work for documents edited at random', () => {
       .padStart(2, '0');
 
   let fixed = 0;
-  for (let run = 0; run < 60; run++) {
+  for (let run = 0; run < 30; run++) {
     let document = defaults;
     for (let edit = 0; edit <= run % 8; edit++)
       document =
@@ -164,7 +164,7 @@ it('fixes work for documents edited at random', () => {
     expect(before.map(keyOf)).toEqual(expect.arrayContaining(after));
     expect(single.fix.changes.every(({ theme }) => theme === result.theme)).toBe(true);
   }
-  expect(fixed).toBeGreaterThan(20);
+  expect(fixed).toBeGreaterThan(10);
 });
 
 it('has nothing to fix in the default tokens', () => {

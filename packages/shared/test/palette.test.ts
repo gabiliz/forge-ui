@@ -7,7 +7,6 @@ import {
   currentBrand,
   currentTint,
   defaultPaletteValues,
-  diffDocuments,
   harmonies,
   hasSameShape,
   PALETTES,
@@ -138,11 +137,12 @@ describe('paletteValues', () => {
         for (const b of channel) {
           const roles = { main: `#${r}${g}${b}`, tint: `#${step()}${step()}${step()}` };
           const label = JSON.stringify(roles);
-          const document = apply(defaults, roles);
+          const values = paletteValues(defaults, defaults, roles);
+          const document = setTokenValues(defaults, values);
           expectUsable(document, label);
           expect(currentBrand(document), label).toBe(roles.main);
           expect(currentTint(document, defaults), label).toBe(tintColor(roles.tint));
-          expect(diffDocuments(document, apply(document, roles)), label).toEqual([]);
+          expect(paletteValues(document, defaults, roles), label).toEqual(values);
         }
   });
 

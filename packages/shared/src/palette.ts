@@ -9,6 +9,7 @@ import {
   toOklch,
 } from './color.ts';
 import { listFileTokens, listTokens, setTokenValues, type TokenDocument } from './document.ts';
+import { failed, type Parsed, parsed } from './parsed.ts';
 
 /** What a palette sets. Its other colors are only offered as alternatives (ADR 0011). */
 export interface PaletteRoles {
@@ -25,11 +26,6 @@ export interface Palette {
   colors: string[];
   roles: PaletteRoles;
 }
-
-/** What reading pasted text gives: a value, or a sentence that says what to change. */
-export type Parsed<T> = { value: T; error: null } | { value: null; error: string };
-
-const failed = (error: string) => ({ value: null, error });
 
 const DEGREE = Math.PI / 180;
 const GRAY = 'core/color.json#color.gray.';
@@ -93,7 +89,7 @@ export function parsePalette(text: string): Parsed<string[]> {
     return failed(`Only one color found. A palette needs at least ${MIN_COLORS} different colors.`);
   if (colors.size > MAX_COLORS)
     return failed(`Found ${colors.size} colors. Use ${MAX_COLORS} or fewer.`);
-  return { value: [...colors], error: null };
+  return parsed([...colors]);
 }
 
 /** Below this, a color looks gray and its hue means nothing. */

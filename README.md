@@ -131,7 +131,7 @@ pnpm size        # Bundle budgets
 ## Accessibility
 
 - Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open popups, such as Dialog, Select and DropdownMenu. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
-- Every story is checked with axe in the three themes, with 0 violations. The same run compares 258 snapshots, one per story and theme.
+- Every story is checked with axe in the three themes, with 0 violations. The same run compares 354 snapshots, one per story and theme.
 - Lighthouse gives the docs 100 in accessibility, best practices, SEO and performance (median of 3 runs on 4 pages, with a simulated phone and slow 4G). CI fails below 100, or below 90 in performance.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 

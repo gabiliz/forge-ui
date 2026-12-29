@@ -1,5 +1,11 @@
 # @gabiliz/forge-tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- [#24](https://github.com/gabiliz/forge-ui/pull/24) [`9544563`](https://github.com/gabiliz/forge-ui/commit/9544563052ecffa2e2dd2632ffaab77f911c8244) Thanks [@gabiliz](https://github.com/gabiliz)! - Add motion tokens: durations and easing curves named by purpose, such as `motion.duration.popup-enter` and `motion.easing.enter-exit`.
+
 ## 0.2.0
 
 ### Minor Changes

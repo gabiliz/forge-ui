@@ -76,6 +76,16 @@ async function saveColor(
   });
 }
 
+describe('content security policy', () => {
+  it('allows Google Fonts and no other outside host for styles and fonts', async () => {
+    const response = await app.inject({ url: '/api/health' });
+    const policy = String(response.headers['content-security-policy']).split(';');
+    expect(policy).toContain("style-src 'self' https://fonts.googleapis.com");
+    expect(policy).toContain("font-src 'self' https://fonts.gstatic.com");
+    expect(policy).toContain("default-src 'self'");
+  });
+});
+
 describe('sign-in', () => {
   it('starts a session with a protected cookie', async () => {
     const client = await signIn();

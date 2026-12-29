@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { keepFocus } from '../../primitives/keep-focus.js';
 import { isPrintable, nextEnabled, useTypeahead } from '../../primitives/list-navigation.js';
+import { RequiredInput } from '../../primitives/required-input.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import fieldStyles from '../text-field/text-field.module.css';
 import styles from './select.module.css';
@@ -197,40 +198,49 @@ export function Select({
           {description}
         </p>
       )}
-      <button
-        ref={composedTriggerRef}
-        id={triggerId}
-        type="button"
-        role="combobox"
-        aria-labelledby={labelId}
-        aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? listboxId : undefined}
-        aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-        aria-required={required || undefined}
-        aria-invalid={error ? true : undefined}
-        disabled={disabled}
-        className={`${fieldStyles.input} ${styles.trigger}`}
-        onClick={(event) => {
-          // Safari does not focus a button on click, and the keyboard is handled here.
-          event.currentTarget.focus();
-          if (open) close();
-          else openList();
-        }}
-        onKeyDown={onKeyDown}
-        // Firefox clicks a button when Space is released, even if keydown was prevented.
-        onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
-      >
-        <span
-          className={selectedIndex < 0 ? `${styles.value} ${styles.placeholder}` : styles.value}
+      <div className={styles.control}>
+        <button
+          ref={composedTriggerRef}
+          id={triggerId}
+          type="button"
+          role="combobox"
+          aria-labelledby={labelId}
+          aria-describedby={[descriptionId, errorId].filter(Boolean).join(' ') || undefined}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listboxId : undefined}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
+          disabled={disabled}
+          className={`${fieldStyles.input} ${styles.trigger}`}
+          onClick={(event) => {
+            // Safari does not focus a button on click, and the keyboard is handled here.
+            event.currentTarget.focus();
+            if (open) close();
+            else openList();
+          }}
+          onKeyDown={onKeyDown}
+          // Firefox clicks a button when Space is released, even if keydown was prevented.
+          onKeyUp={(event) => event.key === ' ' && event.preventDefault()}
         >
-          {items[selectedIndex]?.label ?? placeholder}
-        </span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" className={styles.icon}>
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </button>
+          <span
+            className={selectedIndex < 0 ? `${styles.value} ${styles.placeholder}` : styles.value}
+          >
+            {items[selectedIndex]?.label ?? placeholder}
+          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            className={styles.icon}
+          >
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </button>
+        {required && <RequiredInput value={value} disabled={disabled} fieldRef={triggerRef} />}
+      </div>
       {name && <input type="hidden" name={name} value={value ?? ''} disabled={disabled} />}
       {open && (
         <div

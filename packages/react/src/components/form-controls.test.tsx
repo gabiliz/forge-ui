@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.js';
@@ -160,6 +160,37 @@ describe('Select', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('blocks the form while it is required and empty', async () => {
+    const { container } = render(
+      <form>
+        <Select label="Fruit" name="fruit" items={items} required />
+      </form>,
+    );
+    const form = container.querySelector('form') as HTMLFormElement;
+    const input = container.querySelector<HTMLInputElement>('input:invalid');
+    expect(form.checkValidity()).toBe(false);
+    expect(formValues(container)).toEqual({ fruit: '' });
+    // What the browser does to show its message.
+    act(() => input?.focus());
+    expect(screen.getByRole('combobox')).toHaveFocus();
+    await expectNoAxeViolations(container);
+
+    await userEvent.keyboard('{Enter}{Enter}');
+    expect(form.checkValidity()).toBe(true);
+    expect(formValues(container)).toEqual({ fruit: 'apple' });
+    await userEvent.tab({ shift: true });
+    expect(document.body).toHaveFocus();
+  });
+
+  it('does not block the form when it is disabled', () => {
+    const { container } = render(
+      <form>
+        <Select label="Fruit" items={items} required disabled />
+      </form>,
+    );
+    expect(container.querySelector('form')?.checkValidity()).toBe(true);
   });
 
   it('has no axe violations while open', async () => {

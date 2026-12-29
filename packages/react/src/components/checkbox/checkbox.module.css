@@ -11,6 +11,9 @@
     border-radius: var(--forge-radius-sm);
     background-color: var(--forge-color-bg-canvas);
     cursor: pointer;
+    transition:
+      background-color var(--forge-motion-duration-color) var(--forge-motion-easing-color),
+      border-color var(--forge-motion-duration-color) var(--forge-motion-easing-color);
   }
 
   .checkbox::before {

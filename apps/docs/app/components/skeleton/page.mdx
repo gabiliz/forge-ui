@@ -1,0 +1,31 @@
+# Skeleton
+
+A placeholder with the shape of content that is still loading.
+
+<Example name="skeleton-basic" />
+
+Use `shape="text"` with `lines` for text, and `shape="block"` for images, buttons and other boxes. Give it the size of what will replace it with `className` or `style`, so the page does not jump.
+
+It pulses while it waits, and stays still with reduced motion.
+
+## Announcing the loading
+
+A skeleton is hidden from screen readers. Announce the loading once, on the container, and not for each skeleton:
+
+- Set `aria-busy="true"` on the region whose content is loading, and remove it when the content is there.
+- Put the message in an element with `role="status"` that is already in the page, outside the busy region. Change its text when the content arrives.
+
+```tsx
+<p role="status">{loading ? 'Loading the article…' : 'Article loaded.'}</p>
+<section aria-label="Article" aria-busy={loading}>
+  {loading ? <Skeleton lines={3} /> : article}
+</section>
+```
+
+ARIA has no pattern or role for a placeholder. [`aria-busy`](https://www.w3.org/TR/wai-aria-1.2/#aria-busy) and `status` are the parts it defines for this.
+
+## Props
+
+Other props, including `ref`, go to the `<div>`.
+
+<PropsTable of="Skeleton" />

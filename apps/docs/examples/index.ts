@@ -18,8 +18,11 @@ import DialogBasic from './dialog-basic';
 import DropdownMenuBasic from './dropdown-menu-basic';
 import PaginationBasic from './pagination-basic';
 import PopoverBasic from './popover-basic';
+import ProgressBasic from './progress-basic';
 import RadioGroupBasic from './radio-group-basic';
 import SelectBasic from './select-basic';
+import SkeletonBasic from './skeleton-basic';
+import SliderBasic from './slider-basic';
 import StackBasic from './stack-basic';
 import SwitchBasic from './switch-basic';
 import TableBasic from './table-basic';
@@ -52,8 +55,11 @@ export const examples = {
   'dropdown-menu-basic': DropdownMenuBasic,
   'pagination-basic': PaginationBasic,
   'popover-basic': PopoverBasic,
+  'progress-basic': ProgressBasic,
   'radio-group-basic': RadioGroupBasic,
   'select-basic': SelectBasic,
+  'skeleton-basic': SkeletonBasic,
+  'slider-basic': SliderBasic,
   'stack-basic': StackBasic,
   'switch-basic': SwitchBasic,
   'table-basic': TableBasic,

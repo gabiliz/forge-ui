@@ -506,7 +506,8 @@ table:not([role="grid"], .example-preview table) :is(th, td) {
     position: absolute;
     inset-block-start: 100%;
     inset-inline: 0;
-    max-block-size: calc(100dvh - 5rem);
+    /* Leaves some page below the menu to tap, which closes it. */
+    max-block-size: 75dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--forge-space-6) var(--forge-space-6) 0;

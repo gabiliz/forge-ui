@@ -1,0 +1,140 @@
+@layer forge.components {
+  .slider {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-1);
+    font-size: var(--forge-font-size-sm);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--forge-space-2);
+  }
+
+  .label {
+    font-weight: var(--forge-font-weight-medium);
+  }
+
+  .value {
+    color: var(--forge-color-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .description {
+    margin: 0;
+    color: var(--forge-color-fg-muted);
+  }
+
+  /* The input is as tall as the thumb, so the whole height takes a press. */
+  .input {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 1.5rem;
+    margin: 0;
+    border-radius: var(--forge-radius-full);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  /*
+   * `--slider-track` and `--slider-thumb` can be set on any ancestor to paint them differently. The
+   * two engines need separate rules: a browser drops a whole rule with a selector it does not know.
+   */
+  .input::-webkit-slider-runnable-track {
+    block-size: 0.5rem;
+    border-radius: var(--forge-radius-full);
+    background: var(--slider-track, var(--forge-color-border-strong));
+  }
+
+  .input::-moz-range-track {
+    block-size: 0.5rem;
+    border-radius: var(--forge-radius-full);
+    background: var(--slider-track, var(--forge-color-border-strong));
+  }
+
+  /* The ring in the page color keeps the thumb apart from the track. */
+  .input::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    /* Centers the thumb on the track. */
+    margin-block-start: -0.5rem;
+    border: 3px solid var(--forge-color-bg-canvas);
+    border-radius: var(--forge-radius-full);
+    background: var(--slider-thumb, var(--forge-color-accent-fg));
+    box-shadow: 0 0 0 1px var(--forge-color-border-strong);
+  }
+
+  .input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 3px solid var(--forge-color-bg-canvas);
+    border-radius: var(--forge-radius-full);
+    background: var(--slider-thumb, var(--forge-color-accent-fg));
+    box-shadow: 0 0 0 1px var(--forge-color-border-strong);
+  }
+
+  .input:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Backgrounds are replaced in this mode, so draw the parts with system colors. */
+  @media (forced-colors: active) {
+    .input::-webkit-slider-runnable-track {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .input::-moz-range-track {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .input::-webkit-slider-thumb {
+      forced-color-adjust: none;
+      border-color: Canvas;
+      background: Highlight;
+      box-shadow: 0 0 0 1px CanvasText;
+    }
+
+    .input::-moz-range-thumb {
+      forced-color-adjust: none;
+      border-color: Canvas;
+      background: Highlight;
+      box-shadow: 0 0 0 1px CanvasText;
+    }
+
+    .input:focus-visible {
+      outline-color: CanvasText;
+    }
+
+    .input:disabled {
+      opacity: 1;
+    }
+
+    .input:disabled::-webkit-slider-runnable-track {
+      background: GrayText;
+    }
+
+    .input:disabled::-moz-range-track {
+      background: GrayText;
+    }
+
+    .input:disabled::-webkit-slider-thumb {
+      background: GrayText;
+    }
+
+    .input:disabled::-moz-range-thumb {
+      background: GrayText;
+    }
+  }
+}

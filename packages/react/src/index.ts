@@ -81,6 +81,7 @@ export {
   PopoverTrigger,
   type PopoverTriggerProps,
 } from './components/popover/popover.js';
+export { Progress, type ProgressProps } from './components/progress/progress.js';
 export {
   Radio,
   RadioGroup,
@@ -88,6 +89,8 @@ export {
   type RadioProps,
 } from './components/radio-group/radio-group.js';
 export { Select, type SelectItem, type SelectProps } from './components/select/select.js';
+export { Skeleton, type SkeletonProps } from './components/skeleton/skeleton.js';
+export { Slider, type SliderProps } from './components/slider/slider.js';
 export { Switch, type SwitchProps } from './components/switch/switch.js';
 export {
   type SortValue,

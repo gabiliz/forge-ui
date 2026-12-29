@@ -1,0 +1,107 @@
+@layer forge.components {
+  .pattern > rect {
+    fill: currentColor;
+  }
+
+  .pattern > path {
+    fill: none;
+    stroke: var(--forge-color-bg-canvas);
+    stroke-width: 1.5px;
+  }
+
+  .pattern > .dots {
+    fill: var(--forge-color-bg-canvas);
+    stroke: none;
+  }
+
+  /* An earlier series has the same color, so this one is the other way around, with an outline. */
+  .pattern[data-repeated] > rect {
+    fill: var(--forge-color-bg-canvas);
+  }
+
+  .pattern[data-repeated] > path {
+    stroke: currentColor;
+  }
+
+  .pattern[data-repeated] > .dots {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  [data-repeated] > .bar {
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+
+  .swatch {
+    flex: none;
+    overflow: visible;
+  }
+
+  /* The bars are mirrored too, and the direction of the lines is what tells two patterns apart. */
+  .swatch:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .band {
+    fill: var(--forge-color-bg-subtle);
+  }
+
+  .active {
+    fill: none;
+    stroke-width: 2px;
+  }
+
+  /* Where the keyboard is. It is outside of the outline of the active bar. */
+  .cursor {
+    position: absolute;
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .cursor:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* The browser does not touch the paint of SVG by itself. */
+  @media (forced-colors: active) {
+    .pattern > rect,
+    .pattern[data-repeated] > .dots {
+      fill: CanvasText;
+    }
+
+    .pattern > path {
+      stroke: Canvas;
+    }
+
+    .pattern > .dots,
+    .pattern[data-repeated] > rect {
+      fill: Canvas;
+    }
+
+    .pattern[data-repeated] > path,
+    [data-repeated] > .bar {
+      stroke: CanvasText;
+    }
+
+    /* The bars are already in the color of text, so an outline in it would not be visible. */
+    .active {
+      stroke: Highlight;
+    }
+
+    .pattern > .dots,
+    .pattern[data-repeated] > .dots {
+      stroke: none;
+    }
+
+    .band {
+      fill: none;
+      stroke: GrayText;
+    }
+
+    .cursor:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

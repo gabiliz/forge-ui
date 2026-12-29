@@ -1,0 +1,409 @@
+@layer forge.components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-2);
+    /* Contains the visually hidden caption, which would otherwise widen the page. */
+    position: relative;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+    line-height: var(--forge-font-line-height-normal);
+  }
+
+  .caption {
+    font-size: var(--forge-font-size-md);
+    font-weight: var(--forge-font-weight-semibold);
+  }
+
+  .hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .summary {
+    color: var(--forge-color-fg-muted);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--forge-space-1) var(--forge-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend > li {
+    display: flex;
+    align-items: center;
+    gap: var(--forge-space-2);
+  }
+
+  .swatch {
+    flex: none;
+    overflow: visible;
+  }
+
+  .empty {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-md);
+    color: var(--forge-color-fg-muted);
+  }
+
+  /* The labels of the y axis set the width of its column, without any measuring. */
+  .chart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--forge-space-2);
+    /* Half a label above the plot, and half of a short one after it. */
+    padding-block-start: var(--forge-space-2);
+    padding-inline-end: var(--forge-space-4);
+  }
+
+  .yTitle {
+    grid-column: 1 / -1;
+    padding-block-end: var(--forge-space-3);
+    color: var(--forge-color-fg-muted);
+    font-size: var(--forge-font-size-xs);
+  }
+
+  .xTitle {
+    grid-column: 2;
+    padding-block-start: var(--forge-space-1);
+    color: var(--forge-color-fg-muted);
+    font-size: var(--forge-font-size-xs);
+    text-align: center;
+  }
+
+  .yAxis,
+  .xAxis {
+    color: var(--forge-color-fg-muted);
+    font-size: var(--forge-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .yAxis {
+    display: grid;
+    grid-column: 1;
+  }
+
+  /* All in the same cell, each moved to its tick. */
+  .yAxis > span {
+    grid-area: 1 / 1;
+    position: relative;
+    block-size: 100%;
+    line-height: 0;
+    text-align: end;
+  }
+
+  .xAxis {
+    grid-column: 2;
+    position: relative;
+    block-size: 1.75rem;
+    touch-action: pan-y;
+  }
+
+  .xAxis > span {
+    position: absolute;
+    inset-block-end: 0;
+    translate: -50%;
+  }
+
+  .xAxis > span:dir(rtl) {
+    translate: 50%;
+  }
+
+  .xAxis > span[data-align="start"] {
+    translate: none;
+  }
+
+  .xAxis > span[data-align="end"] {
+    translate: -100%;
+  }
+
+  .xAxis > span[data-align="end"]:dir(rtl) {
+    translate: 100%;
+  }
+
+  .plot {
+    grid-column: 2;
+    position: relative;
+    /* A finger that moves sideways reads the chart, and one that moves up or down scrolls the page. */
+    touch-action: pan-y;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* The x axis starts on the right. The shapes of the markers are symmetric, so they can flip too. */
+  .lines:dir(rtl),
+  .markers:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .gridLine {
+    stroke: var(--forge-color-border-default);
+    stroke-width: 1px;
+    shape-rendering: crispEdges;
+  }
+
+  .gridLine[data-zero],
+  .crosshair {
+    stroke: var(--forge-color-border-strong);
+    stroke-width: 1px;
+  }
+
+  .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  [data-repeated].line,
+  [data-repeated] > .line {
+    stroke-dasharray: 6 5;
+  }
+
+  /* The ring separates the markers of lines that cross. */
+  .marker {
+    fill: currentColor;
+    stroke: var(--forge-color-bg-canvas);
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+
+  [data-repeated].marker,
+  [data-repeated] > .marker {
+    fill: var(--forge-color-bg-canvas);
+    stroke: currentColor;
+    stroke-width: 2px;
+    paint-order: normal;
+  }
+
+  .marker[data-active] {
+    transform: scale(1.5);
+  }
+
+  /* Where the keyboard is. It stays when Escape hides the tooltip. */
+  .cursor {
+    position: absolute;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-start: -0.75rem;
+    margin-block-end: -0.75rem;
+    border-radius: var(--forge-radius-full);
+    pointer-events: none;
+  }
+
+  .cursor:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 0;
+  }
+
+  .tooltip {
+    position: fixed;
+    z-index: 1300;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(18rem, calc(100vw - var(--forge-space-4)));
+    padding: var(--forge-space-2) var(--forge-space-3);
+    border: 1px solid var(--forge-color-border-strong);
+    border-radius: var(--forge-radius-sm);
+    background-color: var(--forge-color-bg-surface);
+    box-shadow: var(--forge-shadow-md);
+  }
+
+  .tooltipTitle {
+    color: var(--forge-color-fg-muted);
+  }
+
+  .tooltipRow {
+    display: flex;
+    align-items: center;
+    gap: var(--forge-space-2);
+  }
+
+  .tooltipLabel {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tooltipValue {
+    margin-inline-start: auto;
+    padding-inline-start: var(--forge-space-3);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--forge-font-weight-medium);
+    white-space: nowrap;
+  }
+
+  .tooltipRow[data-active] > * {
+    font-weight: var(--forge-font-weight-bold);
+  }
+
+  .tooltipRow[data-total] {
+    margin-block-start: var(--forge-space-1);
+    border-block-start: 1px solid var(--forge-color-border-default);
+    padding-block-start: var(--forge-space-1);
+  }
+
+  .tableButton {
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--forge-space-1);
+    min-block-size: 1.5rem;
+    margin: 0;
+    /* The arrow has empty space around it. */
+    margin-inline-start: calc(-1 * var(--forge-space-1));
+    padding: 0;
+    padding-inline-end: var(--forge-space-1);
+    border: 0;
+    border-radius: var(--forge-radius-sm);
+    background: none;
+    color: var(--forge-color-accent-fg);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tableButton > svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+  }
+
+  .tableButton > svg:dir(rtl) {
+    rotate: 180deg;
+  }
+
+  .tableButton[aria-expanded="true"] > svg {
+    rotate: 90deg;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tableButton:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .tableButton:focus-visible,
+  .tableScroll:focus-visible {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .tableScroll {
+    max-block-size: 20rem;
+    overflow: auto;
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-md);
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    background-color: var(--forge-color-bg-canvas);
+  }
+
+  .table :is(th, td) {
+    padding: var(--forge-space-2) var(--forge-space-3);
+    border-block-end: 1px solid var(--forge-color-border-default);
+    font-weight: var(--forge-font-weight-regular);
+    text-align: start;
+  }
+
+  .table [data-align="end"] {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    background-color: var(--forge-color-bg-subtle);
+    font-weight: var(--forge-font-weight-medium);
+  }
+
+  /*
+   * The system replaces every color, so the lines also differ by dash. The browser does not touch the
+   * paint of SVG by itself.
+   */
+  @media (forced-colors: active) {
+    .line {
+      stroke: CanvasText;
+    }
+
+    .marker,
+    [data-repeated].marker,
+    [data-repeated] > .marker {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    [data-repeated].marker,
+    [data-repeated] > .marker {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+
+    .gridLine {
+      stroke: GrayText;
+    }
+
+    .gridLine[data-zero],
+    .crosshair {
+      stroke: CanvasText;
+    }
+
+    .cursor:focus-visible {
+      outline-color: Highlight;
+    }
+
+    [data-color="2"].line,
+    [data-color="2"] > .line {
+      stroke-dasharray: 10 5;
+    }
+
+    [data-color="3"].line,
+    [data-color="3"] > .line {
+      stroke-dasharray: 1 5;
+    }
+
+    [data-color="4"].line,
+    [data-color="4"] > .line {
+      stroke-dasharray: 10 5 1 5;
+    }
+
+    [data-color="5"].line,
+    [data-color="5"] > .line {
+      stroke-dasharray: 18 6;
+    }
+
+    [data-color="6"].line,
+    [data-color="6"] > .line {
+      stroke-dasharray: 5 5;
+    }
+  }
+}

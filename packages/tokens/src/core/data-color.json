@@ -1,0 +1,74 @@
+{
+  "color": {
+    "data": {
+      "$type": "color",
+      "$description": "Palette for data series only. Checked together by test/series.test.ts, so do not change one alone.",
+      "blue": {
+        "300": {
+          "$value": "#91c0ff"
+        },
+        "500": {
+          "$value": "#5b93ff"
+        },
+        "700": {
+          "$value": "#1c57ee"
+        }
+      },
+      "orange": {
+        "300": {
+          "$value": "#f8903b"
+        },
+        "500": {
+          "$value": "#df7511"
+        },
+        "700": {
+          "$value": "#a74a00"
+        }
+      },
+      "teal": {
+        "300": {
+          "$value": "#00ffe3"
+        },
+        "500": {
+          "$value": "#00d4b5"
+        },
+        "700": {
+          "$value": "#009b9b"
+        }
+      },
+      "magenta": {
+        "300": {
+          "$value": "#ff52a8"
+        },
+        "500": {
+          "$value": "#d71080"
+        },
+        "700": {
+          "$value": "#8f0058"
+        }
+      },
+      "gold": {
+        "300": {
+          "$value": "#ffd384"
+        },
+        "500": {
+          "$value": "#e5b400"
+        },
+        "700": {
+          "$value": "#a68800"
+        }
+      },
+      "violet": {
+        "300": {
+          "$value": "#ab80ff"
+        },
+        "500": {
+          "$value": "#8d54de"
+        },
+        "700": {
+          "$value": "#642da3"
+        }
+      }
+    }
+  }
+}

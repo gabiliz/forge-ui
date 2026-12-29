@@ -11,6 +11,7 @@ export {
   Calendar,
   type CalendarBaseProps,
   type CalendarDate,
+  type CalendarLabels,
   type CalendarProps,
   type DateRange,
   parseISODate,
@@ -23,11 +24,13 @@ export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js'
 export {
   Combobox,
   type ComboboxItem,
+  type ComboboxLabels,
   type ComboboxProps,
   type LoadItems,
 } from './components/combobox/combobox.js';
 export {
   DatePicker,
+  type DatePickerLabels,
   type DatePickerProps,
   DateRangePicker,
   type DateRangePickerProps,

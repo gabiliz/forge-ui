@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type InputHTMLAttributes, type ReactNode, useId } from 'react';
 import styles from './field.module.css';
 
 export interface FieldOwnProps {
@@ -15,10 +15,12 @@ interface FieldProps extends FieldOwnProps {
   className: string | undefined;
   required: boolean | undefined;
   'aria-describedby': string | undefined;
+  /** Kept when there is no `error`, for forms that show their errors elsewhere. */
+  'aria-invalid': InputHTMLAttributes<HTMLInputElement>['aria-invalid'];
   children: (control: {
     id: string;
     required: boolean | undefined;
-    'aria-invalid': true | undefined;
+    'aria-invalid': InputHTMLAttributes<HTMLInputElement>['aria-invalid'];
     'aria-describedby': string | undefined;
     className: string | undefined;
   }) => ReactNode;
@@ -33,6 +35,7 @@ export function Field({
   className,
   required,
   'aria-describedby': describedByProp,
+  'aria-invalid': invalid,
   children,
 }: FieldProps) {
   const generatedId = useId();
@@ -60,7 +63,7 @@ export function Field({
       {children({
         id: controlId,
         required,
-        'aria-invalid': error ? true : undefined,
+        'aria-invalid': error ? true : invalid,
         'aria-describedby': describedBy,
         className: styles.control,
       })}

@@ -1,10 +1,11 @@
-import type { Ref, TextareaHTMLAttributes } from 'react';
+import type { CSSProperties, Ref, TextareaHTMLAttributes } from 'react';
 import { Field, type FieldOwnProps } from '../../primitives/field.js';
 import styles from './textarea.module.css';
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldOwnProps {
   /**
-   * Grows with the text, through CSS `field-sizing`. Browsers without it keep the height of `rows`.
+   * Grows with the text, through CSS `field-sizing`, and is never shorter than `rows`. Browsers
+   * without it keep the height of `rows`.
    * @default false
    */
   autoGrow?: boolean;
@@ -25,7 +26,9 @@ export function Textarea({
   required,
   autoGrow = false,
   rows = 3,
+  style,
   'aria-describedby': describedBy,
+  'aria-invalid': invalid,
   ...props
 }: TextareaProps) {
   return (
@@ -37,6 +40,7 @@ export function Textarea({
       className={className}
       required={required}
       aria-describedby={describedBy}
+      aria-invalid={invalid}
     >
       {(control) => (
         <textarea
@@ -45,6 +49,8 @@ export function Textarea({
           rows={rows}
           className={`${control.className} ${styles.textarea}`}
           data-auto-grow={autoGrow || undefined}
+          // `field-sizing` ignores `rows`, so the CSS needs the number for the minimum height.
+          style={autoGrow ? ({ '--textarea-rows': rows, ...style } as CSSProperties) : style}
         />
       )}
     </Field>

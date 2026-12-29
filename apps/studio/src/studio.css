@@ -500,23 +500,8 @@ body:has(.sign-in) {
   pointer-events: none;
 }
 
-.picker-slider {
-  display: grid;
-  gap: var(--forge-space-1);
-  font-size: var(--forge-font-size-sm);
-}
-
-.picker-slider input {
-  inline-size: 100%;
-  block-size: 1.5rem;
-  margin: 0;
-  accent-color: var(--forge-color-accent-default);
-}
-
 .picker-hue {
-  appearance: none;
-  border-radius: var(--forge-radius-full);
-  background: linear-gradient(
+  --slider-track: linear-gradient(
     to right,
     #ff0000,
     #ffff00,
@@ -526,27 +511,7 @@ body:has(.sign-in) {
     #ff00ff,
     #ff0000
   );
-}
-
-.picker-hue::-webkit-slider-thumb {
-  appearance: none;
-  box-sizing: border-box;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border: 3px solid #ffffff;
-  border-radius: var(--forge-radius-full);
-  background: hsl(var(--picker-hue) 100% 50%);
-  box-shadow: 0 0 0 1px #000000;
-}
-
-.picker-hue::-moz-range-thumb {
-  box-sizing: border-box;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border: 3px solid #ffffff;
-  border-radius: var(--forge-radius-full);
-  background: hsl(var(--picker-hue) 100% 50%);
-  box-shadow: 0 0 0 1px #000000;
+  --slider-thumb: hsl(var(--picker-hue) 100% 50%);
 }
 
 .palette {
@@ -764,12 +729,28 @@ table:not([role="grid"]) tbody th {
     .color-trigger,
     .picker-area,
     .picker-thumb,
-    .picker-hue,
     .brand-scale,
     .sample,
     .preview
   ) {
     forced-color-adjust: none;
+  }
+
+  /* A rule for each engine, because a browser drops a whole rule with a selector it does not know. */
+  .picker-hue input::-webkit-slider-runnable-track {
+    background: var(--slider-track);
+  }
+
+  .picker-hue input::-moz-range-track {
+    background: var(--slider-track);
+  }
+
+  .picker-hue input::-webkit-slider-thumb {
+    background: var(--slider-thumb);
+  }
+
+  .picker-hue input::-moz-range-thumb {
+    background: var(--slider-thumb);
   }
 
   /* System colors, so each box stays visible around its own color. */
@@ -781,7 +762,7 @@ table:not([role="grid"]) tbody th {
     border-color: CanvasText;
   }
 
-  :is(.swatch-button, .color-trigger, .picker-area, .picker-hue):focus-visible {
+  :is(.swatch-button, .color-trigger, .picker-area):focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
   }

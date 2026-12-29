@@ -113,6 +113,8 @@ test.describe('Dialog', () => {
     await expect(button(page, 'Delete account…')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(button(page, 'Keep account')).toBeFocused();
+    // One that has barely appeared has nothing to fade, and would be gone at once.
+    await finish(page);
 
     // The Escape that closes the inner one does not reach the outer one.
     await page.keyboard.press('Escape');

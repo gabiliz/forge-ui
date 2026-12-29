@@ -1,0 +1,53 @@
+{
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "press": {
+        "$description": "Press feedback, such as a button that shrinks while it is held.",
+        "$value": "120ms"
+      },
+      "color": {
+        "$description": "Hover, and other color or opacity changes in place.",
+        "$value": "120ms"
+      },
+      "move": {
+        "$description": "Something that stays on screen and changes position or rotates.",
+        "$value": "200ms"
+      },
+      "popup-enter": {
+        "$description": "Tooltips, popovers, menus and listboxes.",
+        "$value": "160ms"
+      },
+      "popup-exit": {
+        "$value": "120ms"
+      },
+      "dialog-enter": {
+        "$value": "240ms"
+      },
+      "dialog-exit": {
+        "$value": "180ms"
+      },
+      "toast-enter": {
+        "$value": "280ms"
+      },
+      "toast-exit": {
+        "$value": "200ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "enter-exit": {
+        "$description": "Strong ease-out: starts fast, so it feels immediate. Also for press feedback.",
+        "$value": [0.23, 1, 0.32, 1]
+      },
+      "move": {
+        "$description": "Strong ease-in-out, for movement on screen.",
+        "$value": [0.77, 0, 0.175, 1]
+      },
+      "color": {
+        "$description": "The CSS `ease` curve, for hover and color.",
+        "$value": [0.25, 0.1, 0.25, 1]
+      }
+    }
+  }
+}

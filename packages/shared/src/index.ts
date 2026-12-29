@@ -1,6 +1,7 @@
 export * from './api.ts';
 export * from './brand.ts';
 export * from './color.ts';
+export * from './color-name.ts';
 export * from './contrast.ts';
 export * from './contrast-fix.ts';
 export type { ColorRole, ContrastProblem } from './contrast-text.ts';

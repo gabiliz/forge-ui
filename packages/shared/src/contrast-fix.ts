@@ -1,4 +1,4 @@
-import { contrastRatio, parseColor, toOklch } from './color.ts';
+import { colorDistance, contrastRatio, parseColor } from './color.ts';
 import {
   CONTRAST_PAIRS,
   type ContrastResult,
@@ -119,18 +119,6 @@ const COST = {
 /** `color.gray.600` -> `gray`. The see-through blacks count as gray. */
 const familyOf = (path: string | undefined) => path?.split('.')[1]?.replace('alpha', 'gray');
 
-/** How different two colors look, from 0 to about 1. */
-function distance(a: string | null, b: string): number {
-  const [from, to] = [parseColor(a ?? ''), parseColor(b)];
-  if (!from || !to) return 1;
-  const [x, y] = [toOklch(from), toOklch(to)];
-  return Math.hypot(
-    x.l - y.l,
-    x.c * Math.cos(x.h) - y.c * Math.cos(y.h),
-    x.c * Math.sin(x.h) - y.c * Math.sin(y.h),
-  );
-}
-
 /** The current value of every role in a theme, and the palette colors that could replace it. */
 function themeOptions(document: TokenDocument, theme: ThemeName) {
   const palette = listFileTokens('core/color.json', document['core/color.json']).flatMap(
@@ -157,7 +145,7 @@ function themeOptions(document: TokenDocument, theme: ThemeName) {
         cost:
           COST.change +
           (familyOf(option.path) === familyOf(path) ? 0 : COST.otherFamily) +
-          weight * distance(color, option.color),
+          weight * (colorDistance(color ?? '', option.color) ?? 1),
       }))
       .sort((a, b) => a.cost - b.cost);
     // Two palettes can hold the same color, as `brand` and `blue` do. Only the closest one matters.

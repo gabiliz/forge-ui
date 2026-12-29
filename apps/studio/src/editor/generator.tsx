@@ -9,7 +9,7 @@ import {
   type PaletteMood,
   paletteToText,
 } from '@gabiliz/forge-shared';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Select } from '../select.tsx';
 import { LockIcon } from './icons.tsx';
 
@@ -44,6 +44,7 @@ export function Generator({ inUse, roles, onUse }: GeneratorProps) {
   const [results, setResults] = useState<Result[]>([]);
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
   const result = results[index];
   const palette = useMemo(() => result && paletteOf(result), [result]);
   const active = palette !== undefined && inUse?.colors.join() === palette.colors.join();
@@ -81,6 +82,8 @@ export function Generator({ inUse, roles, onUse }: GeneratorProps) {
       ),
     );
   const copy = async (text: string, done: string) => {
+    // The same text twice in a row would not be read again.
+    setCopied('');
     try {
       await navigator.clipboard.writeText(text);
       setCopied(done);
@@ -128,11 +131,21 @@ export function Generator({ inUse, roles, onUse }: GeneratorProps) {
       {palette && result && (
         <>
           <div className="group-head">
-            <h3>{palette.name}</h3>
+            <h3 ref={heading} tabIndex={-1}>
+              {palette.name}
+            </h3>
             {active ? (
               <Badge tone="success">In the preview</Badge>
             ) : (
-              <Button variant="outline" size="sm" onClick={() => show(result, index)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  // This button is about to go away.
+                  heading.current?.focus();
+                  show(result, index);
+                }}
+              >
                 Use this palette
               </Button>
             )}

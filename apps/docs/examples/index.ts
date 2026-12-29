@@ -1,9 +1,12 @@
 import AccordionBasic from './accordion-basic';
+import AlertBasic from './alert-basic';
+import BadgeBasic from './badge-basic';
 import ButtonLink from './button-link';
 import ButtonLoading from './button-loading';
 import ButtonVariants from './button-variants';
 import CalendarBasic from './calendar-basic';
 import CalendarRange from './calendar-range';
+import CardBasic from './card-basic';
 import CheckboxBasic from './checkbox-basic';
 import CheckboxIndeterminate from './checkbox-indeterminate';
 import ComboboxAsync from './combobox-async';
@@ -22,6 +25,7 @@ import SwitchBasic from './switch-basic';
 import TableBasic from './table-basic';
 import TabsBasic from './tabs-basic';
 import TextFieldStates from './text-field-states';
+import TextareaBasic from './textarea-basic';
 import ToastBasic from './toast-basic';
 import TooltipBasic from './tooltip-basic';
 import TooltipTouch from './tooltip-touch';
@@ -29,11 +33,14 @@ import TooltipTouch from './tooltip-touch';
 /** Every example, keyed by file name (used by <Example name>). */
 export const examples = {
   'accordion-basic': AccordionBasic,
+  'alert-basic': AlertBasic,
+  'badge-basic': BadgeBasic,
   'button-link': ButtonLink,
   'button-loading': ButtonLoading,
   'button-variants': ButtonVariants,
   'calendar-basic': CalendarBasic,
   'calendar-range': CalendarRange,
+  'card-basic': CardBasic,
   'checkbox-basic': CheckboxBasic,
   'checkbox-indeterminate': CheckboxIndeterminate,
   'combobox-async': ComboboxAsync,
@@ -52,6 +59,7 @@ export const examples = {
   'table-basic': TableBasic,
   'tabs-basic': TabsBasic,
   'text-field-states': TextFieldStates,
+  'textarea-basic': TextareaBasic,
   'toast-basic': ToastBasic,
   'tooltip-basic': TooltipBasic,
   'tooltip-touch': TooltipTouch,

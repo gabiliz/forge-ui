@@ -16,8 +16,11 @@ const parser = withCustomConfig(join(root, 'packages/react/tsconfig.build.json')
 
 const files = [
   'components/accordion/accordion',
+  'components/alert/alert',
+  'components/badge/badge',
   'components/button/button',
   'components/calendar/calendar',
+  'components/card/card',
   'components/checkbox/checkbox',
   'components/combobox/combobox',
   'components/date-picker/date-picker',
@@ -31,6 +34,7 @@ const files = [
   'components/table/table',
   'components/tabs/tabs',
   'components/text-field/text-field',
+  'components/textarea/textarea',
   'components/toast/toast',
   'components/tooltip/tooltip',
   'primitives/stack',

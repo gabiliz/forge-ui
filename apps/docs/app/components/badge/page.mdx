@@ -1,0 +1,25 @@
+# Badge
+
+A short label, such as a state or a count. It is not interactive.
+
+<Example name="badge-basic" />
+
+ARIA has no pattern for it: it is a `<span>` with no role, read as part of the text around it.
+
+## Meaning outside the text
+
+The color is not read aloud, and not everyone can tell the tones apart. Write the meaning in the badge ("Failed", not just a red dot). When there is only room for a number or a symbol, add the rest with `VisuallyHidden`:
+
+```tsx
+<Badge tone="danger">
+  3<VisuallyHidden> failed checks</VisuallyHidden>
+</Badge>
+```
+
+A badge that changes is not announced. Put the message in an [Alert](/components/alert) with `announce` when people need to hear it.
+
+## Props
+
+Other props go to the `<span>` element.
+
+<PropsTable of="Badge" />

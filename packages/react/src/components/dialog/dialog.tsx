@@ -22,6 +22,13 @@ import {
   useState,
 } from 'react';
 import { Portal } from '../../primitives/portal.js';
+import {
+  LeavingContext,
+  presenceProps,
+  useLeaving,
+  usePresence,
+} from '../../primitives/presence.js';
+import motion from '../../primitives/presence.module.css';
 import { Button, type ButtonProps } from '../button/button.js';
 import styles from './dialog.module.css';
 
@@ -56,6 +63,7 @@ export interface DialogProps {
  *
  * - Focus moves into the dialog on open, Tab is trapped, and focus returns to the trigger on close.
  * - Escape and a click on the overlay close it.
+ * - Toasts stay in the Tab cycle, after the content of the dialog.
  * - Everything outside is made `inert` and page scroll is locked.
  */
 export function Dialog({
@@ -64,12 +72,13 @@ export function Dialog({
   defaultOpen = false,
   onOpenChange,
 }: DialogProps) {
-  const [open, setOpen] = useControllableState({
+  const [isOpen, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: 'Dialog',
   });
+  const open = !useLeaving() && isOpen;
   const id = useId();
   const [hasDescription, setHasDescription] = useState(false);
   const value: DialogContextValue = {
@@ -95,7 +104,10 @@ export function DialogTrigger({ onClick, ...props }: DialogTriggerProps) {
       aria-controls={open ? contentId : undefined}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
-        if (!event.defaultPrevented) setOpen(true);
+        if (event.defaultPrevented) return;
+        // Safari does not focus a button on click, and focus has to come back here.
+        event.currentTarget.focus();
+        setOpen(true);
       }}
       {...props}
     />
@@ -114,16 +126,19 @@ export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
 
 export function DialogContent(props: DialogContentProps) {
   const { open } = useDialogContext('DialogContent');
-  if (!open) return null;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const shown = usePresence(open, contentRef, props);
+  if (!shown) return null;
   // The hooks live in DialogContentImpl so they run once the portal host exists.
   return (
     <Portal>
-      <DialogContentImpl {...props} />
+      <DialogContentImpl {...shown} contentRef={contentRef} />
     </Portal>
   );
 }
 
 function DialogContentImpl({
+  contentRef,
   onEscapeKeyDown,
   onOverlayClick,
   initialFocus,
@@ -132,18 +147,17 @@ function DialogContentImpl({
   children,
   ref,
   ...props
-}: DialogContentProps) {
-  const { setOpen, contentId, titleId, descriptionId, hasDescription } =
+}: DialogContentProps & { contentRef: RefObject<HTMLDivElement | null> }) {
+  const { open, setOpen, contentId, titleId, descriptionId, hasDescription } =
     useDialogContext('DialogContent');
   const rootRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(contentRef, ref);
 
   // Before the focus trap: effects clean up in this order, and the trigger can only take focus back
   // once it is no longer inert.
-  useInertOthers(rootRef);
-  useFocusTrap(contentRef, { initialFocus });
-  useScrollLock();
+  useInertOthers(rootRef, open);
+  useFocusTrap(contentRef, { enabled: open, initialFocus });
+  useScrollLock(open);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' && !document.getElementById(titleId)) {
@@ -154,10 +168,12 @@ function DialogContentImpl({
   }, [titleId]);
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    // It covers the page, so it has to let clicks through as soon as the dialog closes.
+    <div ref={rootRef} inert={!open} className={styles.root}>
       <div
+        {...presenceProps(open)}
         aria-hidden="true"
-        className={styles.overlay}
+        className={`${motion.presence} ${styles.overlay}`}
         data-testid="dialog-overlay"
         onClick={(event) => {
           onOverlayClick?.(event);
@@ -167,6 +183,7 @@ function DialogContentImpl({
       {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: APG Dialog (Modal) closes on Escape from anywhere inside the dialog. */}
       <div
         {...props}
+        {...presenceProps(open)}
         ref={composedRef}
         id={contentId}
         role="dialog"
@@ -174,7 +191,7 @@ function DialogContentImpl({
         aria-labelledby={titleId}
         aria-describedby={props['aria-describedby'] ?? (hasDescription ? descriptionId : undefined)}
         tabIndex={-1}
-        className={className ? `${styles.content} ${className}` : styles.content}
+        className={`${motion.presence} ${styles.content} ${className ?? ''}`}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -185,7 +202,7 @@ function DialogContentImpl({
           setOpen(false);
         }}
       >
-        {children}
+        <LeavingContext value={!open}>{children}</LeavingContext>
       </div>
     </div>
   );

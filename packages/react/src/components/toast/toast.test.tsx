@@ -60,6 +60,26 @@ describe('Toast', () => {
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
+  it('pauses the time while the page is in the background', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const setHidden = (value: boolean) => {
+      hidden.mockReturnValue(value);
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    };
+    setup();
+    show({ title: 'Saved' });
+    wait(4000);
+    setHidden(true);
+    wait(60_000);
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    setHidden(false);
+    wait(900);
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    wait(100);
+    expect(screen.queryByText('Saved')).toBeNull();
+    hidden.mockRestore();
+  });
+
   it('keeps a toast with an action, runs it and gives the focus back', () => {
     setup();
     const onClick = vi.fn();
@@ -72,6 +92,27 @@ describe('Toast', () => {
     expect(onClick).toHaveBeenCalledOnce();
     expect(screen.queryByText('Deleted')).toBeNull();
     expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+  });
+
+  it('gives the focus back when the app dismisses it', () => {
+    setup();
+    act(() => screen.getByRole('button', { name: 'Save' }).focus());
+    let id = 0;
+    act(() => {
+      id = api.toast({ title: 'Uploading', action: { label: 'Cancel', onClick: () => {} } });
+    });
+    show({ title: 'Other', duration: null });
+    act(() => screen.getByRole('button', { name: 'Cancel' }).focus());
+    act(() => api.dismiss(id));
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+
+    // One without the focus leaves it alone.
+    const other = screen.getByRole('button', { name: 'Dismiss' });
+    show({ title: 'Third', duration: 1000 });
+    act(() => other.focus());
+    act(() => api.dismiss(id + 2));
+    expect(screen.queryByText('Third')).toBeNull();
+    expect(other).toHaveFocus();
   });
 
   it('stays reachable while a dialog is open', () => {

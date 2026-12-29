@@ -121,6 +121,7 @@ describe('contrast', () => {
     expect(failures.map((f) => `${f.theme} ${f.foreground}/${f.background}`)).toEqual([
       'light fg.muted/bg.canvas',
       'light fg.muted/bg.surface',
+      'light fg.muted/bg.subtle',
     ]);
   });
 

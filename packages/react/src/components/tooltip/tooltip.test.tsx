@@ -80,4 +80,55 @@ describe('Tooltip', () => {
     expect(tooltip()).toBeNull();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('stays while the keyboard focus remains, whatever the pointer does', () => {
+    render(example);
+    const button = screen.getByRole('button');
+    act(() => button.focus());
+    wait(0);
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    fireEvent.pointerLeave(button);
+    wait(1000);
+    expect(tooltip()).toBeInTheDocument();
+    act(() => button.blur());
+    expect(tooltip()).toBeNull();
+  });
+
+  it('stays while the pointer remains after the focus leaves', () => {
+    render(example);
+    const button = screen.getByRole('button');
+    act(() => button.focus());
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    wait(500);
+    act(() => button.blur());
+    wait(1000);
+    expect(tooltip()).toBeInTheDocument();
+    fireEvent.pointerLeave(button);
+    wait(100);
+    expect(tooltip()).toBeNull();
+  });
+
+  it('hides on Escape and on click while focused and hovered', () => {
+    render(example);
+    const button = screen.getByRole('button');
+    for (const hide of [
+      () => fireEvent.keyDown(button, { key: 'Escape' }),
+      () => fireEvent.click(button),
+    ]) {
+      act(() => button.focus());
+      fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+      wait(500);
+      expect(tooltip()).toBeInTheDocument();
+      hide();
+      wait(1000);
+      expect(tooltip()).toBeNull();
+      // The focus that is still there does not hold it open after the next hover.
+      fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+      wait(500);
+      fireEvent.pointerLeave(button);
+      wait(100);
+      expect(tooltip()).toBeNull();
+      act(() => button.blur());
+    }
+  });
 });

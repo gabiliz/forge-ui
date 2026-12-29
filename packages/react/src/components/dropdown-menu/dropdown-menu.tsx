@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react';
 import { isPrintable, isRtl, nextEnabled, useTypeahead } from '../../primitives/list-navigation.js';
+import { useLeaving } from '../../primitives/presence.js';
 import { Slot } from '../../primitives/slot.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import { Button, type ButtonProps } from '../button/button.js';
@@ -77,12 +78,13 @@ export function DropdownMenu({
   defaultOpen = false,
   onOpenChange,
 }: DropdownMenuProps) {
-  const [open, setOpenState] = useControllableState({
+  const [isOpen, setOpenState] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: 'DropdownMenu',
   });
+  const open = !useLeaving() && isOpen;
   const [initialFocus, setInitialFocus] = useState<InitialFocus>('first');
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -140,7 +142,7 @@ export function DropdownMenuTrigger({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || props.loading) return;
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
         event.preventDefault();
         setOpen(event.key === 'ArrowDown' ? 'first' : 'last');

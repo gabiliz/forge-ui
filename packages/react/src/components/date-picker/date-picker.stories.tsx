@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Stack } from '../../primitives/stack.js';
 import { Button } from '../button/button.js';
 import { addDays, type CalendarDate, today } from '../calendar/date-utils.js';
 import {
@@ -9,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../dialog/dialog.js';
+import { Select } from '../select/select.js';
 import { DatePicker, DateRangePicker } from './date-picker.js';
 
 const meta = {
@@ -57,6 +59,39 @@ export const WithError: Story = {
 
 export const Range: StoryObj<typeof DateRangePicker> = {
   render: () => <DateRangePicker label="Trip dates" startName="from" endName="to" />,
+};
+
+/** The title of the calendar opens the list of years. */
+export const BirthDate: Story = {
+  args: {
+    label: 'Date of birth',
+    min: { year: 1900, month: 1, day: 1 },
+    max: { year: 2027, month: 1, day: 15 },
+    defaultValue: { year: 1990, month: 5, day: 17 },
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Date of birth/ }));
+  },
+};
+
+/** An empty required field stops the form and shows the message of the browser, like a text field. */
+export const RequiredInForm: Story = {
+  render: () => {
+    const items = [
+      { value: 'economy', label: 'Economy' },
+      { value: 'business', label: 'Business' },
+    ];
+    return (
+      <form aria-label="Trip" onSubmit={(event) => event.preventDefault()}>
+        <Stack>
+          <Select label="Class" name="class" items={items} required />
+          <DatePicker label="Departure" name="departure" required />
+          <DateRangePicker label="Hotel" startName="from" endName="to" required />
+          <Button type="submit">Search</Button>
+        </Stack>
+      </form>
+    );
+  },
 };
 
 function InDialogExample() {

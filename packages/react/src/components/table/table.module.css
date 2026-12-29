@@ -87,8 +87,10 @@
     cursor: pointer;
   }
 
-  .sort:hover {
-    color: var(--forge-color-accent-fg);
+  @media (hover: hover) and (pointer: fine) {
+    .sort:hover {
+      color: var(--forge-color-accent-fg);
+    }
   }
 
   .sort:focus-visible {

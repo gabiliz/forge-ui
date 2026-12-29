@@ -4,9 +4,9 @@ import {
   setTokenValue,
   type TokenDocument,
 } from '@gabiliz/forge-shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-type Edits = Record<string, unknown>;
+export type Edits = Record<string, unknown>;
 
 const storageKey = (setId: string) => `forge-studio-draft:${setId}`;
 
@@ -28,12 +28,17 @@ function writeEdits(setId: string, edits: Edits) {
   }
 }
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * Unsaved edits, stored as `token id -> value` on top of the latest version. They survive a reload or
  * signing in again, and when someone else saves first they simply apply to the newer version.
  */
 export function useDraft(setId: string, saved: TokenDocument) {
   const [edits, setEdits] = useState(() => readEdits(setId));
+  // For callbacks that outlive the render that made them, such as the Undo of a toast.
+  const latest = useRef(edits);
+  latest.current = edits;
 
   const document = useMemo(() => {
     const known = new Set(listTokens(saved).map((token) => token.id));
@@ -54,6 +59,7 @@ export function useDraft(setId: string, saved: TokenDocument) {
   );
 
   return {
+    edits,
     document,
     changes,
     setValue: useCallback(
@@ -71,6 +77,37 @@ export function useDraft(setId: string, saved: TokenDocument) {
         ),
       [update],
     ),
-    clear: useCallback(() => update(() => ({})), [update]),
+    /** Drops every edit, and returns them so they can be restored. */
+    discard: useCallback(() => {
+      const discarded = latest.current;
+      update(() => ({}));
+      return discarded;
+    }, [update]),
+    /**
+     * Brings discarded edits back underneath the ones made since, which are newer and win. Returns the
+     * ids of the tokens where that happened.
+     */
+    restore: useCallback(
+      (discarded: Edits) => {
+        const kept = Object.keys(discarded).filter(
+          (id) => id in latest.current && !isSame(latest.current[id], discarded[id]),
+        );
+        update((current) => ({ ...discarded, ...current }));
+        return kept;
+      },
+      [update],
+    ),
+    /** Drops the edits that a save sent. The ones made or restored while it ran stay. */
+    removeSaved: useCallback(
+      (sent: Edits) =>
+        update((current) =>
+          Object.fromEntries(
+            Object.entries(current).filter(
+              ([id, value]) => !(id in sent && isSame(value, sent[id])),
+            ),
+          ),
+        ),
+      [update],
+    ),
   };
 }

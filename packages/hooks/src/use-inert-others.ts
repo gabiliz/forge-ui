@@ -1,4 +1,5 @@
 import { type RefObject, useEffect } from 'react';
+import { LIVE_REGION } from './live-regions.js';
 
 /**
  * Makes everything outside `ref` inert (unfocusable, hidden from assistive tech) while enabled.
@@ -7,7 +8,7 @@ import { type RefObject, useEffect } from 'react';
  * overlays correct when they close in reverse order.
  *
  * Portals that hold a `data-forge-live` element (notifications) stay reachable, so a message caused by
- * a dialog can still be announced and dismissed.
+ * a dialog can still be announced and dismissed. `useFocusTrap` lets the keyboard reach them.
  */
 export function useInertOthers(ref: RefObject<HTMLElement | null>, enabled = true) {
   useEffect(() => {
@@ -21,7 +22,7 @@ export function useInertOthers(ref: RefObject<HTMLElement | null>, enabled = tru
         if (sibling === node || sibling.hasAttribute('inert') || sibling.tagName === 'SCRIPT') {
           continue;
         }
-        if (sibling.querySelector(':scope > [data-forge-live]')) continue;
+        if (sibling.querySelector(`:scope > ${LIVE_REGION}`)) continue;
         sibling.setAttribute('inert', '');
         changed.push(sibling);
       }

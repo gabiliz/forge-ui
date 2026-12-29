@@ -177,6 +177,31 @@ describe('Combobox', () => {
     });
   });
 
+  it('translates its built-in text', async () => {
+    const user = userEvent.setup();
+    let fail = (_: Error) => {};
+    const labels = {
+      toggle: 'Mostrar sugestões',
+      loading: 'Carregando',
+      error: 'Falha ao carregar',
+      results: (count: number) => `${count} resultados`,
+    };
+    const { rerender } = render(<Combobox label="Fruta" items={fruits} labels={labels} />);
+    await user.click(screen.getByRole('button', { name: 'Mostrar sugestões' }));
+    expect(screen.getByRole('status')).toHaveTextContent('5 resultados');
+
+    const loadItems = () =>
+      new Promise<ComboboxItem[]>((_, reject) => {
+        fail = reject;
+      });
+    rerender(<Combobox label="Fruta" loadItems={loadItems} debounceMs={0} labels={labels} />);
+    // In the list and in the live region.
+    expect(await screen.findAllByText('Carregando')).toHaveLength(2);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
+    act(() => fail(new Error('500')));
+    expect(await screen.findAllByText('Falha ao carregar')).toHaveLength(2);
+  });
+
   describe('async', () => {
     it('debounces, aborts stale requests and shows loading/results', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });

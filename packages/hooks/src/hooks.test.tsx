@@ -1,9 +1,10 @@
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   composeRefs,
+  getTabbableElements,
   useControllableState,
   useFocusTrap,
   useInertOthers,
@@ -195,5 +196,192 @@ describe('useFocusTrap with content that focuses itself', () => {
   it('keeps focus that is already inside the container', () => {
     render(<AutoFocusTrap />);
     expect(screen.getByRole('button', { name: 'autofocused' })).toHaveFocus();
+  });
+});
+
+describe('getTabbableElements', () => {
+  const tabbable = (html: string) => {
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.replaceChildren(container);
+    return getTabbableElements(container);
+  };
+  const ids = (html: string) => tabbable(html).map((element) => element.id);
+
+  it('counts only the checked radio of a group', () => {
+    expect(
+      ids(`
+        <input type="radio" name="plan" id="free" checked>
+        <input type="radio" name="plan" id="pro">
+        <input type="radio" name="size" id="small">
+        <input type="radio" name="size" id="large" checked>
+      `),
+    ).toEqual(['free', 'large']);
+  });
+
+  it('counts the first radio when none is checked, or the one with the focus', () => {
+    const html = `
+      <input type="radio" name="plan" id="disabled" disabled>
+      <input type="radio" name="plan" id="free">
+      <input type="radio" name="plan" id="pro">
+    `;
+    const [first] = tabbable(html);
+    expect(first).toHaveAttribute('id', 'free');
+    const pro = document.getElementById('pro') as HTMLElement;
+    pro.focus();
+    expect(getTabbableElements(pro.parentElement as HTMLElement)).toEqual([pro]);
+  });
+
+  it('separates radios by form, and radios without a name', () => {
+    expect(
+      ids(`
+        <form><input type="radio" name="plan" id="a" checked><input type="radio" name="plan" id="b"></form>
+        <form><input type="radio" name="plan" id="c"><input type="radio" name="plan" id="d"></form>
+        <input type="radio" id="e" checked>
+        <input type="radio" id="f">
+      `),
+    ).toEqual(['a', 'c', 'e', 'f']);
+  });
+
+  it('skips what an ancestor hides or disables', () => {
+    expect(
+      ids(`
+        <div style="display: none"><button id="display">x</button></div>
+        <div style="visibility: hidden">
+          <button id="visibility">x</button>
+          <button id="visible" style="visibility: visible">x</button>
+        </div>
+        <details><summary id="summary" tabindex="0">x</summary><button id="closed">x</button></details>
+        <details open><summary>x</summary><button id="opened">x</button></details>
+        <fieldset disabled><button id="fieldset">x</button></fieldset>
+      `).filter(Boolean),
+    ).toEqual(['visible', 'summary', 'opened']);
+  });
+});
+
+function LiveTrap() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
+  useFocusTrap(ref);
+  return (
+    <>
+      <section data-forge-live="">
+        <button type="button">undo</button>
+        <button type="button">dismiss</button>
+      </section>
+      <div ref={ref} tabIndex={-1} data-testid="trap">
+        <button type="button">first</button>
+        <button type="button" disabled={saving} onClick={() => setSaving(true)}>
+          save
+        </button>
+      </div>
+      <button type="button">outside</button>
+    </>
+  );
+}
+
+function Confirm({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} tabIndex={-1}>
+      <button type="button" onClick={onClose}>
+        confirm
+      </button>
+    </div>
+  );
+}
+
+function NestedTraps() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [item, setItem] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  useFocusTrap(ref);
+  return (
+    <>
+      <div ref={ref} tabIndex={-1} data-testid="outer">
+        <button type="button">first</button>
+        {item && (
+          <button type="button" onClick={() => setConfirming(true)}>
+            delete
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={() => setItem(false)}>
+        remove
+      </button>
+      {confirming && <Confirm onClose={() => setConfirming(false)} />}
+    </>
+  );
+}
+
+function Wizard({ hide }: { hide: (step: HTMLElement) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} tabIndex={-1} data-testid="trap">
+      <details open>
+        <summary>step</summary>
+        <button
+          type="button"
+          onClick={(event) => hide(event.currentTarget.parentElement as HTMLElement)}
+        >
+          next
+        </button>
+      </details>
+    </div>
+  );
+}
+
+describe('useFocusTrap with notifications and lost focus', () => {
+  it('includes live regions in the Tab cycle, after the container', async () => {
+    const user = userEvent.setup();
+    render(<LiveTrap />);
+    const visited: (string | null | undefined)[] = [];
+    for (let i = 0; i < 4; i++) {
+      await user.tab();
+      visited.push(document.activeElement?.textContent);
+    }
+    expect(visited).toEqual(['save', 'undo', 'dismiss', 'first']);
+
+    visited.length = 0;
+    for (let i = 0; i < 4; i++) {
+      await user.tab({ shift: true });
+      visited.push(document.activeElement?.textContent);
+    }
+    expect(visited).toEqual(['dismiss', 'undo', 'save', 'first']);
+  });
+
+  it('takes the focus back when the focused element is disabled', async () => {
+    render(<LiveTrap />);
+    await userEvent.click(screen.getByRole('button', { name: 'save' }));
+    await waitFor(() => expect(screen.getByTestId('trap')).toHaveFocus());
+  });
+
+  it('gives the focus to the trap around it when the trigger is gone', async () => {
+    render(<NestedTraps />);
+    await userEvent.click(screen.getByRole('button', { name: 'delete' }));
+    expect(screen.getByRole('button', { name: 'confirm' })).toHaveFocus();
+    // The request ends first, and the outer trap does nothing while the inner one is open.
+    fireEvent.click(screen.getByText('remove'));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+    expect(screen.getByTestId('outer')).toHaveFocus();
+  });
+
+  it.each<[string, (step: HTMLElement) => void]>([
+    ['a style', (step) => step.style.setProperty('display', 'none')],
+    ['a class', (step) => step.classList.add('gone')],
+    ['a closed <details>', (step) => step.removeAttribute('open')],
+  ])('takes the focus back when %s hides the focused element', async (_, hide) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.gone { visibility: hidden }';
+    document.head.append(sheet);
+    render(<Wizard hide={hide} />);
+    const next = screen.getByRole('button', { name: 'next' });
+    act(() => next.focus());
+    fireEvent.click(next);
+    await waitFor(() => expect(screen.getByTestId('trap')).toHaveFocus());
+    sheet.remove();
   });
 });

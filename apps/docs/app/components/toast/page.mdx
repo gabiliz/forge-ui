@@ -6,8 +6,9 @@ A short message about something that just happened. It is announced by screen re
 
 - Put one `ToastProvider` around your app, and call `toast()` from `useToast`.
 - Three toasts show at once. The others wait in a queue.
-- A toast closes after 5 seconds. The time stops while the pointer or the focus is on it.
+- A toast closes after 5 seconds. The time stops while the pointer or the focus is on it, and while the page is in the background.
 - A toast with an action stays until it is dismissed, so nobody loses the button while reaching for it.
+- Over an open [Dialog](/components/dialog), toasts can still be used. `Tab` reaches them after the content of the dialog.
 
 Do not use a toast for something people must read or answer. Use a [Dialog](/components/dialog) or a message in the page.
 

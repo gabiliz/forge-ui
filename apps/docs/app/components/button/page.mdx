@@ -6,6 +6,12 @@ Triggers an action. Follows the [Button pattern](https://www.w3.org/WAI/ARIA/apg
 
 It renders a `<button type="button">`, so it does not submit forms unless you set `type="submit"`.
 
+## Loading
+
+Set `loading` while the action runs. The button ignores clicks and does not submit its form again, but keeps the focus, which `disabled` would drop. Change the label too, so everyone knows what is happening.
+
+<Example name="button-loading" />
+
 ## As a link
 
 Use `asChild` when the action is navigation. The child keeps its own element and gets the button styles.

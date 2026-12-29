@@ -1,4 +1,8 @@
 @layer forge.components {
+  .control {
+    position: relative;
+  }
+
   .trigger {
     display: flex;
     align-items: center;

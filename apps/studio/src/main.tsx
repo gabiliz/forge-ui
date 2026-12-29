@@ -5,6 +5,7 @@ import '@gabiliz/forge-react/styles.css';
 import './fonts.css';
 import './studio.css';
 import { ThemeProvider } from '@gabiliz/forge-react/theme';
+import { ToastProvider } from '@gabiliz/forge-react/toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -47,7 +48,9 @@ createRoot(root).render(
   <StrictMode>
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,

@@ -144,6 +144,13 @@ code {
   outline: none;
 }
 
+/* The editor's own wrapper, spaced like the page around it. */
+.editor-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-5);
+}
+
 .sign-in {
   display: grid;
   justify-items: start;
@@ -801,5 +808,62 @@ table:not([role="grid"]) tbody th {
 
   .header select {
     max-inline-size: 7rem;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Here the color is the content. The preview shows the tokens being edited, so it keeps them too. */
+  :is(
+    .swatch,
+    .swatch-button,
+    .color-trigger,
+    .picker-area,
+    .picker-thumb,
+    .picker-hue,
+    .brand-scale,
+    .sample,
+    .preview
+  ) {
+    forced-color-adjust: none;
+  }
+
+  /* System colors, so each box stays visible around its own color. */
+  :is(.swatch, .swatch-button, .color-trigger, .brand-scale, .preview) {
+    border: 1px solid CanvasText;
+  }
+
+  .sample:not([data-kind="ui"]) {
+    border-color: CanvasText;
+  }
+
+  :is(.swatch-button, .color-trigger, .picker-area, .picker-hue):focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  /* A border inside the swatch, so it does not look like the focus outline around it. */
+  .swatch-button[aria-pressed="true"] {
+    border: 4px solid Highlight;
+  }
+
+  .option:has(:checked) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    box-shadow: none;
+    color: HighlightText;
+  }
+
+  .option:has(:focus-visible) {
+    outline-color: CanvasText;
+  }
+
+  /* Forced colors also paint transparent borders, which would underline every link. */
+  .set-header nav a {
+    border-color: Canvas;
+  }
+
+  .set-header nav a[aria-current="page"] {
+    border-color: Highlight;
   }
 }

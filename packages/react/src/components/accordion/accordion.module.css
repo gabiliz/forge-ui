@@ -31,8 +31,10 @@
     cursor: pointer;
   }
 
-  .button:not(:disabled):hover {
-    background-color: var(--forge-color-bg-subtle);
+  @media (hover: hover) and (pointer: fine) {
+    .button:not(:disabled):hover {
+      background-color: var(--forge-color-bg-subtle);
+    }
   }
 
   .button:disabled {
@@ -61,7 +63,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .button svg {
-      transition: transform 150ms ease;
+      transition: transform var(--forge-motion-duration-move) var(--forge-motion-easing-move);
     }
   }
 }

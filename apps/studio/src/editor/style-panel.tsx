@@ -10,7 +10,7 @@ import {
   type TokenChange,
   type TokenDocument,
 } from '@gabiliz/forge-shared';
-import { type CSSProperties, type ReactNode, useId, useState } from 'react';
+import { type CSSProperties, type ReactNode, useId, useRef, useState } from 'react';
 import { ColorInput, type ColorSuggestion } from './color-picker.tsx';
 import { STYLE } from './defaults.ts';
 
@@ -44,9 +44,12 @@ export function StylePanel({ document, changes, onChange, onReset }: StylePanelP
   ]);
   const changed = changes.filter(({ id }) => ids.has(id)).map(({ id }) => id);
   const picker = { document, onChange };
+  const title = useRef<HTMLHeadingElement>(null);
   return (
     <section aria-labelledby="style-title" className="style-panel">
-      <h2 id="style-title">Project style</h2>
+      <h2 id="style-title" ref={title} tabIndex={-1}>
+        Project style
+      </h2>
       {brand === null ? (
         <p className="muted">
           This set was created before brand colors existed. Create a new set to choose one.
@@ -74,7 +77,15 @@ export function StylePanel({ document, changes, onChange, onReset }: StylePanelP
       <OptionPicker {...picker} legend="Spacing" options={STYLE.spacing} />
       <OptionPicker {...picker} legend="Text size" options={STYLE.textSize} />
       {changed.length > 0 && (
-        <Button variant="ghost" size="sm" onClick={() => onReset(changed)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            // This button is about to go away, so the focus moves to the start of its panel.
+            title.current?.focus();
+            onReset(changed);
+          }}
+        >
           Reset style
         </Button>
       )}

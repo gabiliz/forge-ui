@@ -37,8 +37,10 @@
     border-inline-end-width: 2px;
   }
 
-  .tab:not(:disabled):hover {
-    color: var(--forge-color-fg-default);
+  @media (hover: hover) and (pointer: fine) {
+    .tab:not(:disabled):hover {
+      color: var(--forge-color-fg-default);
+    }
   }
 
   .tab[aria-selected="true"] {

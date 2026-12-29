@@ -12,6 +12,9 @@
     border-radius: var(--forge-radius-full);
     background-color: var(--forge-color-bg-canvas);
     cursor: pointer;
+    transition:
+      background-color var(--forge-motion-duration-color) var(--forge-motion-easing-color),
+      border-color var(--forge-motion-duration-color) var(--forge-motion-easing-color);
   }
 
   .switch::before {
@@ -20,16 +23,30 @@
     block-size: 0.875rem;
     border-radius: var(--forge-radius-full);
     background-color: var(--forge-color-border-strong);
+    transition: background-color var(--forge-motion-duration-color) var(--forge-motion-easing-color);
   }
 
   .switch:checked {
-    justify-content: flex-end;
     border-color: var(--forge-color-accent-fg);
     background-color: var(--forge-color-accent-default);
   }
 
   .switch:checked::before {
     background-color: var(--forge-color-fg-on-accent);
+    /* The free space in the track: its size minus the borders, the padding and the thumb. */
+    transform: translateX(calc(2.25rem - 2px - 0.25rem - 0.875rem));
+  }
+
+  .switch:checked:dir(rtl)::before {
+    transform: translateX(calc(-1 * (2.25rem - 2px - 0.25rem - 0.875rem)));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .switch::before {
+      transition:
+        background-color var(--forge-motion-duration-color) var(--forge-motion-easing-color),
+        transform var(--forge-motion-duration-move) var(--forge-motion-easing-move);
+    }
   }
 
   .switch[aria-invalid="true"] {

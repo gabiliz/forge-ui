@@ -1,6 +1,11 @@
 @layer forge.components {
+  .control {
+    position: relative;
+  }
+
   .trigger {
     display: flex;
+    inline-size: 100%;
     align-items: center;
     justify-content: space-between;
     gap: var(--forge-space-2);
@@ -17,8 +22,16 @@
     color: var(--forge-color-fg-muted);
   }
 
+  .footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--forge-space-2);
+  }
+
   .popup {
     z-index: 1100;
+    /* The maximum height, set inline, includes the padding. */
+    box-sizing: border-box;
     overflow: auto;
     padding: var(--forge-space-3);
     border: 1px solid var(--forge-color-border-default);

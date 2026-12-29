@@ -17,7 +17,8 @@ const display = Bricolage_Grotesque({
 const label = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-label' });
 
 export const metadata: Metadata = {
-  title: 'Forge UI',
+  // Each page gets its title from its first heading (scripts/remark-page-info.mjs).
+  title: { default: 'Forge UI', template: '%s · Forge UI' },
   description: 'Accessible, themeable React components with typed design tokens.',
 };
 

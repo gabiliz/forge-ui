@@ -1,5 +1,6 @@
 import AccordionBasic from './accordion-basic';
 import ButtonLink from './button-link';
+import ButtonLoading from './button-loading';
 import ButtonVariants from './button-variants';
 import CalendarBasic from './calendar-basic';
 import CalendarRange from './calendar-range';
@@ -29,6 +30,7 @@ import TooltipTouch from './tooltip-touch';
 export const examples = {
   'accordion-basic': AccordionBasic,
   'button-link': ButtonLink,
+  'button-loading': ButtonLoading,
   'button-variants': ButtonVariants,
   'calendar-basic': CalendarBasic,
   'calendar-range': CalendarRange,

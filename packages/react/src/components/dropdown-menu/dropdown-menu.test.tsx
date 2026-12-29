@@ -164,4 +164,18 @@ describe('DropdownMenu', () => {
     await userEvent.click(document.body);
     expect(menus()).toBe(0);
   });
+
+  it('does not open while its trigger is loading', async () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger loading>Actions</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
 });

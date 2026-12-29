@@ -16,6 +16,20 @@ const document = Object.fromEntries(
   TOKEN_FILES.map((file) => [file, JSON.parse(readFileSync(join(root, 'src', file), 'utf8'))]),
 ) as TokenDocument;
 
+type TokenTree = { [key: string]: TokenTree | unknown };
+
+/** Dot paths of every token in a file. */
+const keys = (tree: unknown, prefix = ''): string[] =>
+  Object.entries(tree as TokenTree).flatMap(([key, value]) => {
+    if (key.startsWith('$')) return [];
+    const path = prefix ? `${prefix}.${key}` : key;
+    return value && typeof value === 'object' && '$value' in value ? [path] : keys(value, path);
+  });
+
+const motionNames = keys(
+  JSON.parse(readFileSync(join(root, 'src/core/motion.json'), 'utf8')) as TokenTree,
+).map((path) => `--forge-${path.replaceAll('.', '-')}`);
+
 it('every value is valid', () => {
   expect(checkDocument(document)).toEqual([]);
 });
@@ -39,6 +53,12 @@ describe('Token Studio preview', () => {
 
   it.each(THEME_NAMES)('uses the same CSS values as the build (%s)', (theme) => {
     const core = parse('core.css');
+    // The Studio does not edit motion (ADR 0009). Remove exactly the tokens of that file, so any
+    // other variable the Studio does not know still fails here.
+    for (const name of motionNames) {
+      expect(core).toHaveProperty([name]);
+      delete core[name];
+    }
     const semantic = Object.fromEntries(
       Object.entries(parse(`themes/${theme}.css`)).map(([name, value]) => [
         name,
@@ -49,16 +69,7 @@ describe('Token Studio preview', () => {
   });
 });
 
-type TokenTree = { [key: string]: TokenTree | unknown };
-
 describe('theme parity', () => {
-  const keys = (tree: unknown, prefix = ''): string[] =>
-    Object.entries(tree as TokenTree).flatMap(([key, value]) => {
-      if (key.startsWith('$')) return [];
-      const path = prefix ? `${prefix}.${key}` : key;
-      return value && typeof value === 'object' && '$value' in value ? [path] : keys(value, path);
-    });
-
   it('every theme defines exactly the same semantic tokens', () => {
     const [first, ...rest] = THEME_NAMES.map((name) =>
       keys(document[`themes/${name}.json`]).sort(),

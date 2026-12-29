@@ -1,4 +1,5 @@
 import { Button } from '@gabiliz/forge-react/button';
+import { useToast } from '@gabiliz/forge-react/toast';
 import {
   checkContrast,
   checkDocument,
@@ -9,7 +10,7 @@ import {
   type TokenSet,
 } from '@gabiliz/forge-shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, queries } from '../api.ts';
 import { ContrastPanel } from '../editor/contrast-panel.tsx';
@@ -45,13 +46,35 @@ export function EditorPage() {
 
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
-  const { document, changes, setValue, setValues, reset, clear } = useDraft(
-    set.id,
-    set.version.document,
-  );
+  const { edits, document, changes, setValue, setValues, reset, discard, restore, removeSaved } =
+    useDraft(set.id, set.version.document);
+  const { toast, dismiss } = useToast();
+  /** One at a time: with two, using the older one first would lose the newer edits. */
+  const undoToast = useRef<number>(undefined);
+  const content = useRef<HTMLDivElement>(null);
+  // Undo only makes sense for the draft it came from: not after saving it, or on another page.
+  const dismissUndo = useCallback(() => {
+    if (undoToast.current !== undefined) dismiss(undoToast.current);
+    undoToast.current = undefined;
+  }, [dismiss]);
+  useEffect(() => dismissUndo, [dismissUndo]);
   const [theme, setTheme] = useState<ThemeName>('light');
   const [groupName, setGroupName] = useState('Theme colors');
   const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
+
+  const focusHeading = useCallback(() => {
+    const heading = content.current?.querySelector('h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, []);
+  // The dialog gives the focus back to its button, which is disabled when nothing is left to save.
+  // This runs after that, and leaves alone the focus of someone who closed the dialog before.
+  useEffect(() => {
+    const active = window.document.activeElement;
+    const lost = !active || active.matches('body, :disabled') || active.closest('[inert]');
+    if (status?.saved && lost) focusHeading();
+  }, [status, focusHeading]);
 
   const tokens = useMemo(() => listTokens(document), [document]);
   const palette = useMemo(() => tokens.filter((t) => t.file === 'core/color.json'), [tokens]);
@@ -64,18 +87,39 @@ function Editor({ set }: { set: TokenSet }) {
   const group = GROUPS.find(({ name }) => name === groupName);
   const valid = errors.size === 0 && contrast.every((result) => result.pass);
 
+  const discardChanges = () => {
+    // This button is about to go away. The heading next to it stays.
+    focusHeading();
+    dismissUndo();
+    const discarded = discard();
+    setStatus(null);
+    const count = changes.length;
+    undoToast.current = toast({
+      title: count === 1 ? '1 change discarded.' : `${count} changes discarded.`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          const kept = restore(discarded).length;
+          if (kept === 0) return;
+          toast({
+            title:
+              kept === 1
+                ? 'Kept your newer edit to 1 token.'
+                : `Kept your newer edits to ${kept} tokens.`,
+            description: 'The other discarded changes are back.',
+            duration: null,
+          });
+        },
+      },
+    });
+  };
+
   return (
-    <>
+    <div className="editor-page" ref={content}>
       <title>{`${set.name} · Token Studio`}</title>
-      <SetHeader id={set.id} name={set.name}>
+      <SetHeader id={set.id} name={set.name} view="edit">
         {changes.length > 0 && (
-          <Button
-            variant="outline"
-            onClick={() => {
-              clear();
-              setStatus({ text: 'Changes discarded.', saved: false });
-            }}
-          >
+          <Button variant="outline" onClick={discardChanges}>
             Discard changes
           </Button>
         )}
@@ -83,14 +127,22 @@ function Editor({ set }: { set: TokenSet }) {
         <SaveDialog
           disabled={!valid || changes.length === 0}
           changeCount={changes.length}
-          save={(message) =>
-            api.saveSet(set.id, { baseVersionId: set.version.id, message, document })
-          }
+          save={async (message) => {
+            const undo = undoToast.current;
+            const version = await api.saveSet(set.id, {
+              baseVersionId: set.version.id,
+              message,
+              document,
+            });
+            removeSaved(edits);
+            // What was discarded while this ran can still come back.
+            if (undo === undoToast.current) dismissUndo();
+            return version;
+          }}
           onSaved={(version) => {
             queryClient.setQueryData(queries.set(set.id).queryKey, { ...set, version });
             queryClient.invalidateQueries({ queryKey: queries.versions(set.id).queryKey });
             queryClient.invalidateQueries({ queryKey: queries.sets.queryKey, exact: true });
-            clear();
             setStatus({ text: `Version ${version.number} saved.`, saved: true });
           }}
           onStale={() => {
@@ -155,6 +207,6 @@ function Editor({ set }: { set: TokenSet }) {
         <Preview document={document} theme={theme} />
         <ContrastPanel results={contrast} theme={theme} />
       </div>
-    </>
+    </div>
   );
 }

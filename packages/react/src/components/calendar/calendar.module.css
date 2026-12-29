@@ -13,6 +13,31 @@
     gap: var(--forge-space-2);
   }
 
+  .heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--forge-space-1);
+    border-radius: var(--forge-radius-sm);
+  }
+
+  .heading:has(.year:focus-visible) {
+    outline: 2px solid var(--forge-color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .year {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    opacity: 0;
+    /* The browser uses these for the list of years. */
+    background-color: var(--forge-color-bg-surface);
+    color: var(--forge-color-fg-default);
+    font: inherit;
+    cursor: pointer;
+  }
+
   .title {
     margin: 0;
     font-size: var(--forge-font-size-md);
@@ -54,8 +79,12 @@
     cursor: pointer;
   }
 
-  .day:hover:not([aria-disabled="true"]) {
-    background-color: var(--forge-color-bg-subtle);
+  /* `:where` keeps the days of a selection above, which come later with one more attribute. */
+  @media (hover: hover) and (pointer: fine) {
+    .heading:hover:has(.year),
+    .day:where(:hover:not([aria-disabled="true"])) {
+      background-color: var(--forge-color-bg-subtle);
+    }
   }
 
   .day:focus-visible {
@@ -74,8 +103,7 @@
     cursor: not-allowed;
   }
 
-  [aria-selected="true"] > .day,
-  [aria-selected="true"] > .day:hover:not([aria-disabled="true"]) {
+  [aria-selected="true"] > .day {
     background-color: var(--forge-color-accent-default);
     color: var(--forge-color-fg-on-accent);
   }
@@ -85,8 +113,7 @@
     background-color: var(--forge-color-bg-subtle);
   }
 
-  [data-range="middle"] > .day,
-  [data-range="middle"] > .day:hover:not([aria-disabled="true"]) {
+  [data-range="middle"] > .day {
     background-color: transparent;
     color: var(--forge-color-fg-default);
   }

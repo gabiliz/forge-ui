@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Fails a test when the page logs an error or breaks the content security policy. */
 const test = base.extend<{ allowedErrors: RegExp }>({
@@ -45,8 +45,38 @@ async function save(page: Page, message: string) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 }
 
+/** Creates a set while pressing the button again, which must not send the request twice. */
+async function createSetOnce(page: Page, setName: string) {
+  await signIn(page);
+  let requests = 0;
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route('**/api/token-sets', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    requests++;
+    await answered;
+    return route.continue();
+  });
+
+  const name = page.getByLabel('Name');
+  await name.fill(setName);
+  await name.press('Enter');
+  const button = page.getByRole('button', { name: 'Creating…' });
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await name.press('Enter');
+  await button.focus();
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  answer();
+  await expect(page.getByRole('heading', { level: 1, name: setName })).toBeVisible();
+  expect(requests).toBe(1);
+}
+
 test('edit, preview, save, compare and release', async ({ page }) => {
-  await createSet(page, 'Brand refresh');
+  // The tests are close to the 20 sign-ins per minute that the API allows, so this shares one.
+  await createSetOnce(page, 'Brand refresh');
   const saveButton = page.getByRole('button', { name: 'Save version' });
   await expect(saveButton).toBeDisabled();
 
@@ -99,7 +129,7 @@ test('one brand color themes the preview, and a project that loads the exported 
   await expect(main).toHaveValue('#e5ae00');
   // Dark text, because white is not readable on gold.
   await expect(solid).toHaveCSS('color', 'rgb(15, 17, 21)');
-  await expect(page.getByText('All 42 pairs pass')).toBeVisible();
+  await expect(page.getByText('All 63 pairs pass')).toBeVisible();
 
   const area = page.getByRole('slider', { name: 'Saturation and brightness' });
   await area.press('ArrowDown');
@@ -186,7 +216,7 @@ test('low contrast and invalid values block saving', async ({ page }) => {
   const muted = page.getByRole('textbox', { name: 'gray.600', exact: true });
 
   await muted.fill('#cccccc');
-  await expect(page.getByText('2 of 42 pairs fail.')).toBeVisible();
+  await expect(page.getByText('3 of 63 pairs fail.')).toBeVisible();
   await expect(page.getByRole('row', { name: /fg\.muted on bg\.canvas/ })).toContainText('Fail');
   await expect(saveButton).toBeDisabled();
 
@@ -196,7 +226,7 @@ test('low contrast and invalid values block saving', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Reset gray.600' }).click();
   await expect(muted).toHaveValue('#525b69');
-  await expect(page.getByText('All 42 pairs pass')).toBeVisible();
+  await expect(page.getByText('All 63 pairs pass')).toBeVisible();
   await expect(saveButton).toBeDisabled();
 });
 
@@ -349,4 +379,225 @@ test('no page scrolls sideways on a narrow screen', async ({ page }) => {
   await page.getByRole('link', { name: 'Token Studio' }).click();
   await expect(page.getByRole('heading', { name: 'New token set' })).toBeVisible();
   expect(await overflowing()).toEqual([]);
+});
+
+const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
+const heading = (page: Page, name: string | RegExp) =>
+  page.getByRole('heading', { level: 1, name });
+
+test('focus moves to the heading of a new page, and only then', async ({ page }) => {
+  await createSet(page, 'Focus');
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
+
+  await openGroup(page, 'Palette');
+  await field(page, 'brand.600').fill('#0b5cad');
+  await save(page, 'Accent');
+  // The button that opened the dialog is disabled now.
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
+  await page.getByRole('link', { name: 'History and releases' }).click();
+  await expect(heading(page, /Focus ?: history and releases/)).toBeFocused();
+
+  // Changing what is compared stays on the same page.
+  await page.getByLabel('From').focus();
+  await page.getByLabel('From').selectOption('2');
+  await expect(page.getByText('These versions have the same values.')).toBeVisible();
+  await expect(page.getByLabel('From')).toBeFocused();
+
+  await page.getByRole('link', { name: 'Token Studio' }).click();
+  await expect(heading(page, 'Token sets')).toBeFocused();
+
+  // The first load is left to the browser, and the skip link still works.
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Focus', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+
+  // The set is not cached now, so its heading appears after the route has changed.
+  await page.getByRole('link', { name: 'Focus', exact: true }).click();
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
+  await page.goBack();
+  await expect(heading(page, 'Token sets')).toBeFocused();
+});
+
+test('focus stays in place when Reset removes its own button', async ({ page }) => {
+  await createSet(page, 'Reset focus');
+
+  await openGroup(page, 'Palette');
+  await field(page, 'brand.600').fill('#0b5cad');
+  await page.getByRole('button', { name: 'Reset brand.600' }).press('Enter');
+  await expect(field(page, 'brand.600')).toBeFocused();
+  await expect(field(page, 'brand.600')).toHaveValue('#2557d6');
+
+  await openGroup(page, 'Theme colors');
+  const accent = page.getByRole('combobox', { name: 'accent.default' });
+  await accent.fill('brand.700');
+  await accent.press('Enter');
+  await page.getByRole('button', { name: 'Reset accent.default' }).press('Enter');
+  await expect(accent).toBeFocused();
+  await expect(page.getByRole('listbox')).toBeHidden();
+
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await page.getByRole('button', { name: 'Reset style' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Project style' })).toBeFocused();
+});
+
+test('discarded changes can be restored without losing newer ones', async ({ page }) => {
+  await createSet(page, 'Undo');
+  await openGroup(page, 'Palette');
+  const brand = field(page, 'brand.600');
+  const red = field(page, 'red.700');
+  const green = field(page, 'green.700');
+  const discard = page.getByRole('button', { name: 'Discard changes' });
+  // The toast that was used is still fading when the next one appears.
+  const undo = page.locator('[data-state="open"]').getByRole('button', { name: 'Undo' });
+  const green0 = await green.inputValue();
+
+  // A half-typed value comes back exactly as it was.
+  await brand.fill('#0b5cad');
+  await red.fill('#90');
+  await discard.press('Enter');
+  await expect(heading(page, /Undo ?: edit/)).toBeFocused();
+  await expect(page.getByText('2 changes discarded.')).toBeVisible();
+  await expect(brand).toHaveValue('#2557d6');
+  await expectNoViolations(page);
+  await undo.click();
+  await expect(brand).toHaveValue('#0b5cad');
+  await expect(red).toHaveValue('#90');
+  await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+
+  // An edit made after discarding wins over the discarded one, and the person is told.
+  await discard.click();
+  await brand.fill('#123456');
+  await green.fill('#0f4d26');
+  await undo.click();
+  await expect(brand).toHaveValue('#123456');
+  await expect(green).toHaveValue('#0f4d26');
+  await expect(red).toHaveValue('#90');
+  await expect(page.getByText('Kept your newer edit to 1 token.')).toBeVisible();
+
+  // A new discard replaces the Undo of the one before, so it is the newest edits that come back.
+  await discard.click();
+  await brand.fill('#7a1fa2');
+  await discard.click();
+  await expect(undo).toHaveCount(1);
+  await undo.click();
+  await expect(brand).toHaveValue('#7a1fa2');
+  await expect(green).toHaveValue(green0);
+
+  // Saving ends the chance to undo, which would otherwise change what was just saved.
+  await discard.click();
+  await expect(green).toHaveValue(green0);
+  await brand.fill('#0b5cad');
+  await expect(undo).toBeVisible();
+  await save(page, 'Accent');
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  await expect(undo).toBeHidden();
+});
+
+test.describe('Undo while a save runs', () => {
+  test.use({ allowedErrors: /status of (401|500)/ });
+
+  test('keeps the restored edits, whether the save fails or works', async ({ page }) => {
+    let fails = true;
+    let answer = () => {};
+    await page.route('**/api/token-sets/*', async (route) => {
+      if (route.request().method() !== 'PUT') return route.continue();
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return fails ? route.fulfill({ status: 500, json: {} }) : route.continue();
+    });
+    await createSet(page, 'Undo and save');
+    await openGroup(page, 'Palette');
+    const brand = field(page, 'brand.600');
+    const green = field(page, 'green.700');
+    const saving = page.getByRole('button', { name: 'Saving…' });
+
+    for (fails of [true, false]) {
+      await brand.fill('#0b5cad');
+      await page.getByRole('button', { name: 'Discard changes' }).click();
+      await green.fill('#0f4d26');
+      await save(page, 'Green');
+      await expect(saving).toBeVisible();
+      await page
+        .locator('[data-state="open"]')
+        .getByRole('button', { name: 'Undo', exact: true })
+        .click();
+      await expect(page.getByText('Unsaved changes: 2.')).toBeAttached();
+      answer();
+
+      if (fails) {
+        await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+      } else {
+        await expect(page.getByText('Version 2 saved. Unsaved changes: 1.')).toBeVisible();
+      }
+      await expect(green).toHaveValue('#0f4d26');
+      await expect(brand).toHaveValue('#0b5cad');
+    }
+    await page.reload();
+    await openGroup(page, 'Palette');
+    await expect(brand).toHaveValue('#0b5cad');
+  });
+});
+
+test.describe('a session that ended', () => {
+  test.use({ allowedErrors: /status of 401/ });
+
+  test('offers to sign in again, and keeps the edits', async ({ page, context }) => {
+    await createSet(page, 'Expired');
+    const url = page.url();
+    await openGroup(page, 'Palette');
+    await field(page, 'brand.600').fill('#0b5cad');
+    await context.clearCookies();
+    await save(page, 'Accent');
+    await page.getByRole('dialog').getByRole('link', { name: 'Sign in with GitHub' }).click();
+    await expect(heading(page, 'Token sets')).toBeVisible();
+    await page.goto(url);
+    await openGroup(page, 'Palette');
+    await expect(field(page, 'brand.600')).toHaveValue('#0b5cad');
+  });
+});
+
+test('forced colors keep colors and show what is selected', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await createSet(page, 'Forced colors');
+  const style = (locator: Locator, property: string) =>
+    locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
+
+  const square = page.locator('.option', { hasText: 'Square' });
+  const background = await style(square, 'background-color');
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await expect(square).not.toHaveCSS('background-color', background);
+
+  const current = page.getByRole('link', { name: 'Edit', exact: true });
+  const other = page.getByRole('link', { name: 'History and releases' });
+  expect(await style(current, 'border-bottom-color')).not.toBe(
+    await style(other, 'border-bottom-color'),
+  );
+
+  await expect(page.locator('.brand-scale > span').nth(6)).toHaveCSS(
+    'background-color',
+    'rgb(37, 87, 214)',
+  );
+  await expect(page.locator('.sample').first()).toHaveCSS('forced-color-adjust', 'none');
+  await expect(page.getByTestId('preview').getByRole('button', { name: 'Solid' })).toHaveCSS(
+    'background-color',
+    'rgb(37, 87, 214)',
+  );
+
+  await page.getByRole('button', { name: 'Pick accent.default from the palette' }).click();
+  const pressed = page.locator('.swatch-button[aria-pressed="true"]');
+  const unpressed = page.locator('.swatch-button[aria-pressed="false"]').first();
+  await expect(pressed).toHaveCSS('border-top-width', '4px');
+  await expect(unpressed).toHaveCSS('border-top-width', '1px');
+  await expect(pressed).toHaveCSS('forced-color-adjust', 'none');
+  await expect(page.getByRole('button', { name: /^red\.600/ })).toHaveCSS(
+    'background-color',
+    'rgb(200, 40, 43)',
+  );
 });

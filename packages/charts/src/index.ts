@@ -1,0 +1,6 @@
+export { LineChart, type LineChartProps } from './components/line-chart/line-chart.js';
+export type { FormatContext, NumberFormat, XFormat } from './headless/format.js';
+export type { ChartSeries, SeriesColor } from './headless/model.js';
+export type { XValue } from './headless/scales.js';
+export type { ActivePoint } from './headless/use-chart-point.js';
+export type { ChartLabels, ChartPointLabel } from './parts/types.js';

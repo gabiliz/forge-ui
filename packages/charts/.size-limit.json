@@ -1,0 +1,25 @@
+[
+  {
+    "name": "Everything",
+    "path": "dist/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "20.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "LineChart",
+    "path": "dist/index.js",
+    "import": "{ LineChart }",
+    "ignore": ["react", "react-dom"],
+    "limit": "20.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "styles.css",
+    "path": "dist/styles.css",
+    "limit": "2.1 kB",
+    "gzip": true,
+    "rolldown": false
+  }
+]

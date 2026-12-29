@@ -536,6 +536,14 @@ table:not([role="grid"], .example-preview table) :is(th, td) {
   border-radius: var(--forge-radius-sm);
 }
 
+/* The color is the content, so it stays. The system color keeps the box visible around it. */
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+}
+
 /* A calendar is 280px wide, so on the narrowest phones its box uses the page margin too. */
 @media (max-width: 23rem) {
   :is(.showcase, .example) {

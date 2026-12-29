@@ -22,7 +22,7 @@ The content security policy allows `fonts.googleapis.com` for styles and `fonts.
 
 **Set it up yourself** lists what to install, import and save, each part with its own Copy button. **For your AI agent** has the same as instructions for a coding agent. Without changes there is no theme file, only the installation. A set with failing contrast or invalid values cannot be exported, and the dialog says why.
 
-A font file of your own is not part of the export. The instructions say which name to give it in the project. For a variable font, add its range of weights to the exported `@font-face`, as the comment there says, or bold text is faked.
+A font file of your own is not part of the export. The instructions say which name to give it in the project. For a variable font, the exported `@font-face` has `font-weight: 1 1000;`, without which bold text is faked. The Studio reads this from the file. In a browser that does not have the file, the export cannot know, and a comment says what to add.
 
 ## With the real GitHub
 

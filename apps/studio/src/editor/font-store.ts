@@ -251,9 +251,22 @@ export function useFonts(tokens: TokenDocument): Fonts & { sources: FontSources 
     if (wanted) void loadGoogle(family, fontWeights(tokens));
   }, [wanted, family, tokens]);
 
-  const sources = useMemo(
-    () => Object.fromEntries([...fonts.memos].map(([name, { source }]) => [name, source])),
-    [fonts.memos],
+  // Whether a file is variable is read from its bytes, so fonts added before need nothing new. Without
+  // the file, the export only knows the format.
+  const sources = useMemo<FontSources>(
+    () =>
+      Object.fromEntries(
+        [...fonts.memos].map(([name, { source }]) => {
+          const file = fonts.files.get(name);
+          return [
+            name,
+            source !== 'google' && file
+              ? { format: file.format, variable: isVariableFont(file.bytes) }
+              : source,
+          ];
+        }),
+      ),
+    [fonts.memos, fonts.files],
   );
   return { ...fonts, sources };
 }

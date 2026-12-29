@@ -51,9 +51,12 @@ const test = base.extend<{ allowedErrors: RegExp | null }, { shared: Shared }>({
       await expect(heading).toBeVisible();
       const setUrl = page.url();
 
+      // A page of its own, so that no answer to the page before it is read after it is gone.
+      await page.close();
+      const recorder = await context.newPage();
       const answers: Answers = new Map();
       const recording: Promise<void>[] = [];
-      page.on('response', (response) => {
+      recorder.on('response', (response) => {
         if (response.url().includes('/assets/')) return;
         recording.push(
           response.body().then((body) => {
@@ -65,9 +68,11 @@ const test = base.extend<{ allowedErrors: RegExp | null }, { shared: Shared }>({
           }),
         );
       });
-      await page.reload();
-      await expect(heading).toBeVisible();
-      await page.waitForLoadState('networkidle');
+      await recorder.goto(setUrl);
+      await expect(
+        recorder.getByRole('heading', { level: 1, name: /^Fonts and export/ }),
+      ).toBeVisible();
+      await recorder.waitForLoadState('networkidle');
       await Promise.all(recording);
       const session = await context.storageState();
       await context.close();
@@ -380,6 +385,10 @@ test('your own file is named, kept, replaced and exported', async ({ page }) => 
   await page.reload();
   await expect(panel.getByRole('radio', { name: 'Brand Sans' })).toBeChecked();
   await expect.poll(weight).toBe('1 1000');
+  // Read from the restored bytes, for the project that copies the CSS.
+  await openExport(page);
+  await expect(dialog(page).getByText('font-weight: 1 1000;').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
 
   // With the section closed, replacing opens it and then the file chooser.
   await expect(input).toBeHidden();
@@ -394,6 +403,8 @@ test('your own file is named, kept, replaced and exported', async ({ page }) => 
   await openExport(page);
   await expect(dialog(page).getByText('as brand-sans.woff2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download forge-font.css' })).toBeVisible();
+  // The new file is not variable, so there is nothing to say about weights.
+  await expect(dialog(page).getByText(/font-weight|variable font/)).toHaveCount(0);
 });
 
 test('warns about a font that is missing, not one that is installed', async ({ page }) => {

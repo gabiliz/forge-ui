@@ -46,16 +46,21 @@ export const FONT_FORMATS = {
 export type FontFormat = keyof typeof FONT_FORMATS;
 
 /**
- * Where the fonts that are not built in come from: family name -> Google, or the format of the
- * person's own file. A token only holds the name, so whoever adds the font has to remember this.
+ * Where the fonts that are not built in come from: family name -> Google, or the person's own file.
+ * A token only holds the name, so whoever adds the font has to remember this. A file is its format,
+ * or also whether it is a variable font, when whoever has the file knows.
  */
-export type FontSources = Record<string, 'google' | FontFormat>;
+export type FontSources = Record<
+  string,
+  'google' | FontFormat | { format: FontFormat; variable: boolean }
+>;
 
 export type FontOrigin =
   | { kind: 'system' }
   | { kind: 'fontsource'; package: string; weights: [number, number] }
   | { kind: 'google' }
-  | { kind: 'file'; format: FontFormat }
+  /** `variable` is absent when nobody has looked into the file. */
+  | { kind: 'file'; format: FontFormat; variable?: boolean }
   /** Typed by hand, or added on another device. */
   | { kind: 'unknown' };
 
@@ -67,6 +72,8 @@ export function fontOrigin(family: string, sources: FontSources = {}): FontOrigi
   const source: unknown = Object.hasOwn(sources, family) ? sources[family] : undefined;
   if (source === 'google') return { kind: 'google' };
   if (isFormat(source)) return { kind: 'file', format: source };
+  const { format, variable } = (source ?? {}) as { format?: unknown; variable?: unknown };
+  if (isFormat(format) && typeof variable === 'boolean') return { kind: 'file', format, variable };
   const builtIn = BUILT_IN_FONTS.find(({ name }) => name === family);
   if (builtIn?.weights)
     return {

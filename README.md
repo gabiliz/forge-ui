@@ -87,7 +87,7 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | `DropdownMenu`   | 10.64 kB | 11.3 kB |
 | `DatePicker`     | 13.02 kB | 13.1 kB |
 | Everything       | 28.61 kB | 28.7 kB |
-| Component styles |  6.04 kB |  6.1 kB |
+| Component styles |  6.05 kB |  6.1 kB |
 
 ## Development
 

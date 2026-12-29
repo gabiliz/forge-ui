@@ -121,6 +121,14 @@
       opacity: 1;
     }
 
+    .input:disabled::-webkit-slider-runnable-track {
+      background: GrayText;
+    }
+
+    .input:disabled::-moz-range-track {
+      background: GrayText;
+    }
+
     .input:disabled::-webkit-slider-thumb {
       background: GrayText;
     }

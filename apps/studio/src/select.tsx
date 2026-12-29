@@ -5,7 +5,10 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   options: readonly { value: string; label: string }[];
 }
 
-/** Native select. Forge UI has no Select component yet. */
+/**
+ * A native select, for short pickers in a toolbar, with the label beside the control. Phones open
+ * their own picker for it. Forge UI's Select is a form field, with the label above.
+ */
 export function Select({ label, options, ...props }: SelectProps) {
   const id = useId();
   return (

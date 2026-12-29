@@ -5,6 +5,7 @@ import { Link, Outlet, ScrollRestoration, useSearchParams } from 'react-router';
 import { api, queries } from './api.ts';
 import { ErrorMessage, Loading } from './pages/messages.tsx';
 import { Select } from './select.tsx';
+import { useFocusOnNavigation } from './use-focus-on-navigation.ts';
 
 const THEMES = [
   { value: 'system', label: 'System' },
@@ -16,6 +17,7 @@ const THEMES = [
 export function Layout() {
   const me = useQuery(queries.me);
   const { theme, setTheme } = useTheme();
+  useFocusOnNavigation('content');
   return (
     <>
       <a href="#content" className="skip-link">

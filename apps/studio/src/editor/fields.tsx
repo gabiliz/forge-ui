@@ -3,7 +3,7 @@ import { Combobox, type ComboboxItem } from '@gabiliz/forge-react/combobox';
 import { Popover, PopoverContent, PopoverTrigger } from '@gabiliz/forge-react/popover';
 import { TextField } from '@gabiliz/forge-react/text-field';
 import type { Token } from '@gabiliz/forge-shared';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { tokenLabel } from '../format.ts';
 import { ColorInput, SwatchButton } from './color-picker.tsx';
 
@@ -154,8 +154,9 @@ interface TokenRowProps {
 export function TokenRow({ token, changed, error, palette, onChange, onReset }: TokenRowProps) {
   const label = tokenLabel(token.path);
   const change = (value: unknown) => onChange(token.id, value);
+  const row = useRef<HTMLLIElement>(null);
   return (
-    <li className="token-row">
+    <li className="token-row" ref={row}>
       {token.file.startsWith('themes/') ? (
         <PaletteField
           token={token}
@@ -172,7 +173,11 @@ export function TokenRow({ token, changed, error, palette, onChange, onReset }: 
           variant="ghost"
           size="sm"
           aria-label={`Reset ${label}`}
-          onClick={() => onReset(token.id)}
+          onClick={() => {
+            // This button is about to go away, so the focus moves to the field it reset.
+            row.current?.querySelector('input')?.focus();
+            onReset(token.id);
+          }}
         >
           Reset
         </Button>

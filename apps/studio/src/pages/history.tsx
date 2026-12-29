@@ -21,7 +21,7 @@ export function HistoryPage() {
   return (
     <>
       <title>{`History · ${set.data.name} · Token Studio`}</title>
-      <SetHeader id={id} name={set.data.name} />
+      <SetHeader id={id} name={set.data.name} view="history and releases" />
       <h2>Versions</h2>
       <ol className="cards" reversed>
         {versions.data.map((version) => (

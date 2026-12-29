@@ -58,7 +58,7 @@ test('open popups have no axe violations', async ({ page }) => {
   await page.getByRole('button', { name: 'Edit profile' }).click();
   await expect(page.getByRole('dialog', { name: 'Edit profile' })).toBeVisible();
   // Contrast is only meaningful once the entry animation has finished.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await page.goto('/components/combobox');
@@ -74,7 +74,7 @@ test('open popups have no axe violations', async ({ page }) => {
 
 test('the popups of the other components have no axe violations either', async ({ page }) => {
   const check = async () => {
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   };
   await page.goto('/components/select');
@@ -212,7 +212,7 @@ test('the home page showcase changes its own theme and books a review', async ({
     await box.getByRole('radio', { name }).check();
     await expect(box).toHaveAttribute('data-theme', name.toLowerCase().replace(' ', '-'));
     // Colors fade in; measure contrast once they settle.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   }
   expect(await page.locator('html').getAttribute('data-theme')).toBe(pageTheme);

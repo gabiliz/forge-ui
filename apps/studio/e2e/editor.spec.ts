@@ -16,6 +16,7 @@ import {
 const mainColor = (page: Page) => field(page, 'Main color');
 const tint = (page: Page) => field(page, 'Tint of the grays');
 const yourColors = (page: Page) => page.getByRole('region', { name: 'Your colors' });
+const undoIn = (page: Page) => page.getByRole('button', { name: /^Undo/ });
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: true });
 const generate = (page: Page) => button(page, 'Generate');
@@ -62,6 +63,22 @@ test('a suggested palette applies at once, and its roles can change', async ({
   await expect(tint(page)).toHaveValue('');
   await expect(yourColors(page)).toContainText('From Lilac haze');
 
+  // Text that is not a color goes away with the next change, wherever that comes from.
+  await mainColor(page).fill('blu');
+  await expect(mainColor(page)).toHaveAttribute('aria-invalid', 'true');
+  await page.getByRole('radio', { name: /^Harbor/ }).check();
+  await expect(mainColor(page)).toHaveValue(/^#/);
+  await expect(mainColor(page)).not.toHaveAttribute('aria-invalid', 'true');
+  await undoIn(page).click();
+  await expect(mainColor(page)).toHaveValue('#f2c9d6');
+  // Also when the color is the same after it.
+  await mainColor(page).fill('blu');
+  await undoIn(page).click();
+  await expect(tint(page)).toHaveValue('#f0e8f6');
+  await expect(mainColor(page)).toHaveValue('#f2c9d6');
+  await page.getByRole('button', { name: /^Redo/ }).click();
+  await expect(tint(page)).toHaveValue('');
+
   // A color of one's own keeps the others within reach, but this is no longer that palette.
   await mainColor(page).fill('#0b5cad');
   await expect(yourColors(page)).toContainText('Changed from Lilac haze');
@@ -71,6 +88,63 @@ test('a suggested palette applies at once, and its roles can change', async ({
   await expect(mainColor(page)).toHaveValue('#2557d6');
   await expect(yourColors(page)).not.toContainText('Lilac haze');
   await expect(page.getByText('Unsaved changes')).toBeHidden();
+  // Pressed again it changes nothing, but it says so again, now and not after a later change.
+  const said = await live(page).textContent();
+  expect(said).toContain('Default colors in use.');
+  await button(page, 'Use the default colors').click();
+  await expect.poll(() => live(page).textContent()).not.toBe(said);
+  await expect(live(page)).toHaveText('Default colors in use.');
+});
+
+test('a value that is not a color does not break the Colors tab', async ({ page, sharedSet }) => {
+  await openShared(page, sharedSet);
+  await openTab(page, 'From a color');
+  const palettes = page.getByRole('group', { name: 'Palettes from your main color' });
+  const sorry = page.getByText(/^The main color is not a solid color now\./);
+  const draft = (values: object) =>
+    page.evaluate((edits) => {
+      const id = location.pathname.split('/').at(-1);
+      localStorage.setItem(`forge-studio-draft:${id}`, JSON.stringify(edits));
+    }, values);
+
+  await openGroup(page, 'Palette');
+  await field(page, 'brand.600').press('End');
+  await field(page, 'brand.600').press('Backspace');
+  for (const value of ['#2557d', '#2557d680']) {
+    await field(page, 'brand.600').fill(value);
+    await openTab(page, 'Colors');
+    await expect(sorry).toBeVisible();
+    await expect(mainColor(page)).toHaveValue('');
+    await expect(mainColor(page)).toHaveAttribute('aria-invalid', 'true');
+    await expectNoViolations(page, { exclude: ['.preview'] });
+    // The tint does not need it.
+    await tint(page).fill('#f3e0ec');
+    await expect(button(page, 'No tint')).toHaveAttribute('aria-pressed', 'false');
+    await button(page, 'No tint').click();
+    await expect(button(page, 'No tint')).toHaveAttribute('aria-pressed', 'true');
+    await openGroup(page, 'Palette');
+    await expect(field(page, 'brand.600')).toHaveValue(value);
+  }
+  await openTab(page, 'Colors');
+  await mainColor(page).fill('#0b5cad');
+  await expect(palettes).toBeVisible();
+  await expect(mainButton(page)).toHaveCSS('background-color', 'rgb(11, 92, 173)');
+
+  // The same from an earlier visit, and with grays or a theme that point nowhere.
+  for (const [id, value, works] of [
+    ['core/color.json#color.brand.600', '#2557d', false],
+    ['core/color.json#color.brand.600', 12, false],
+    ['themes/light.json#color.accent.default', '{color.brand.999}', false],
+    ['core/color.json#color.gray.600', '#8', true],
+    ['themes/light.json#color.bg.canvas', 'nope', true],
+  ] as const) {
+    await draft({ [id]: value });
+    await page.reload();
+    await openTab(page, 'From a color');
+    await expect(works ? palettes : sorry).toBeVisible();
+    await button(page, 'No tint').click();
+    await expect(button(page, 'No tint')).toHaveAttribute('aria-pressed', 'true');
+  }
 });
 
 test('a palette can come from a color or from pasted text', async ({ page, sharedSet }) => {
@@ -146,6 +220,22 @@ test('the generator keeps locked colors, and goes back and forward', async ({
   await button(page, 'Copy as a list').click();
   await expect(page.getByText('List copied.')).toBeVisible();
   expect(await clipboard()).toBe(second.join(', '));
+  // A second copy is read again, so the text has to go away first.
+  await page.evaluate(() => {
+    const texts: string[] = [];
+    Object.assign(window, { texts });
+    const status = document.querySelector('.generator [role="status"]');
+    if (status)
+      new MutationObserver(() => texts.push(status.textContent ?? '')).observe(status, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+  });
+  await button(page, 'Copy as a list').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { texts: string[] }).texts))
+    .toEqual(['', 'List copied.']);
   await button(page, 'Copy Coolors link').click();
   await expect(page.getByText('Coolors link copied.')).toBeVisible();
   expect(await clipboard()).toBe(
@@ -163,8 +253,63 @@ test('the generator keeps locked colors, and goes back and forward', async ({
   await expect(page.getByText('In the preview', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Undo/ }).click();
   await expect(page.getByText('In the preview', { exact: true })).toBeHidden();
-  await button(page, 'Use this palette').click();
+  // The button goes away, and the focus stays close.
+  await button(page, 'Use this palette').press('Enter');
   await expect(page.getByText('In the preview', { exact: true })).toBeVisible();
+  await expect(page.locator('.generator h3')).toBeFocused();
+});
+
+test('a palette with the same two colors in use is announced and undone too', async ({
+  page,
+  sharedSet,
+}) => {
+  // The same palettes in every run, because not every pair of locked colors stays in use.
+  await page.addInitScript(() => {
+    let seed = 0;
+    crypto.getRandomValues = (array) => {
+      if (array instanceof Uint32Array) array.fill(++seed);
+      return array;
+    };
+  });
+  await openShared(page, sharedSet);
+  await openTab(page, 'Generate');
+  const name = page.locator('.generator h3');
+  const roles = async () => [await mainColor(page).inputValue(), await tint(page).inputValue()];
+  // Not every palette has a tint to lock.
+  await expect(async () => {
+    await generate(page).click();
+    expect((await roles())[1]).not.toBe('');
+  }).toPass();
+  const [main, soft] = await roles();
+  for (const color of new Set([main, soft]))
+    await page.getByRole('button', { name: new RegExp(`^Lock .* ${color}$`) }).click();
+
+  let same = false;
+  let before: string[] = [];
+  for (let i = 0; i < 20 && !same; i++) {
+    before = await generated(page);
+    const [oldMain, oldTint] = await roles();
+    await generate(page).click();
+    await expect.poll(() => generated(page)).not.toEqual(before);
+    // The colors have their names in the message, so it cannot be the one from before.
+    await expect(live(page)).toContainText(
+      (await page.locator('.generated strong').allTextContents()).join(', '),
+    );
+    const [newMain, newTint] = await roles();
+    same = oldMain === newMain && oldTint === newTint;
+  }
+  expect(same, 'no palette kept both colors').toBe(true);
+
+  // Only the colors that are not in use change back, and that is said.
+  const swatches = yourColors(page).getByRole('group', { name: 'Main color' }).getByRole('button');
+  const palette = (await name.textContent()) ?? '';
+  await undoIn(page).click();
+  await expect(live(page)).toHaveText(`Undid ${palette}.`);
+  for (const color of before)
+    await expect(swatches.and(page.getByRole('button', { name: new RegExp(color) }))).toBeVisible();
+  await openTab(page, 'Shape');
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await expect(live(page)).toHaveText(`Undid ${palette}.`);
 });
 
 test('one step undoes and redoes each choice', async ({ page, sharedSet }) => {

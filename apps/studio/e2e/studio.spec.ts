@@ -525,7 +525,7 @@ test.describe('Undo while a save runs', () => {
     await openGroup(page, 'Palette');
     const brand = field(page, 'brand.600');
     const green = field(page, 'green.700');
-    const saving = page.getByRole('button', { name: 'Saving…' });
+    const saving = page.getByRole('dialog').getByRole('button', { name: 'Saving…' });
 
     for (fails of [true, false]) {
       await brand.fill('#0b5cad');
@@ -560,6 +560,98 @@ test.describe('Undo while a save runs', () => {
     await openGroup(page, 'Palette');
     await expect(brand).toHaveValue('#0b5cad');
   });
+
+  test('keeps what was undone, and sends one save at a time', async ({ page }) => {
+    let sent = 0;
+    let fails = false;
+    let answer = () => {};
+    await page.route('**/api/token-sets/*', async (route) => {
+      if (route.request().method() !== 'PUT') return route.fallback();
+      sent++;
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return fails ? route.fulfill({ status: 500, json: {} }) : route.fallback();
+    });
+    await newSet(page, 'Undo while saving');
+    const radius = () =>
+      mainButton(page).evaluate((element) => getComputedStyle(element).borderTopLeftRadius);
+    const corners = (name: string) => page.getByRole('radio', { name, exact: true });
+    const toolbar = page.locator('.toolbar');
+    const saving = toolbar.getByRole('button', { name: 'Saving…' });
+    const unsaved = page.getByText('Unsaved changes');
+    /** Saves, and closes the dialog before the answer. */
+    const startSave = async () => {
+      const before = sent;
+      await save(page, 'Corners');
+      await expect.poll(() => sent).toBe(before + 1);
+      await page.keyboard.press('Escape');
+      await expect(saving).toBeFocused();
+    };
+    await openTab(page, 'Shape');
+    const start = await radius();
+
+    // It failed with nobody looking at the dialog, so the page says it.
+    await corners('Square').check();
+    fails = true;
+    await startSave();
+    // The button that opens the dialog waits, so there is no second save to refuse.
+    await saving.press('Enter');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    answer();
+    await expect(page.getByText('The version was not saved. Try again.')).toBeVisible();
+    await expect(unsaved).toBeVisible();
+    expect(sent).toBe(1);
+    fails = false;
+
+    // Each goes back to the saved corners while Square is on its way.
+    const discard = page.getByRole('button', { name: 'Discard changes' });
+    const reset = page.getByRole('button', { name: 'Reset corners' });
+    let version = 1;
+    for (const [name, takeBack] of [
+      ['Undo', () => page.getByRole('button', { name: 'Undo corners' }).click()],
+      ['Reset', () => reset.click()],
+      ['Discard', () => discard.click()],
+    ] as const) {
+      await corners('Square').check();
+      await startSave();
+      await takeBack();
+      await expect.poll(radius, name).toBe(start);
+      answer();
+      await expect(page.getByText(`Version ${++version} saved.`), name).toBeVisible();
+      await expect(unsaved, name).toBeVisible();
+      expect(await radius(), name).toBe(start);
+      if (name === 'Discard') {
+        // What was discarded comes back, and none of it is newer than that.
+        await page
+          .locator('[data-state="open"]')
+          .getByRole('button', { name: 'Undo', exact: true })
+          .click();
+        await expect.poll(radius).toBe('0px');
+        await expect(page.getByText('Your newer edits were kept.')).toBeHidden();
+        await expect(unsaved).toBeHidden();
+      } else {
+        await startSave();
+        answer();
+        await expect(page.getByText(`Version ${++version} saved.`), name).toBeVisible();
+        await expect(unsaved, name).toBeHidden();
+      }
+    }
+
+    // Redo takes an edit away too, when it is the one of a Reset.
+    await openTab(page, 'Font');
+    await page.getByRole('radio', { name: 'Nunito' }).check();
+    await page.getByRole('button', { name: 'Reset font' }).click();
+    await page.getByRole('button', { name: 'Undo reset of font' }).click();
+    await startSave();
+    await page.getByRole('button', { name: 'Redo reset of font' }).click();
+    answer();
+    await expect(page.getByText(`Version ${++version} saved.`)).toBeVisible();
+    await expect(page.getByTestId('preview')).toHaveCSS('font-family', /^"?Inter/);
+    await expect(unsaved).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('preview')).toHaveCSS('font-family', /^"?Inter/);
+  });
 });
 
 test.describe('a session that ended', () => {
@@ -591,6 +683,17 @@ test('forced colors keep colors and show what is selected', async ({ page, share
   const background = await style(square, 'background-color');
   await page.getByRole('radio', { name: 'Square' }).check();
   await expect(square).not.toHaveCSS('background-color', background);
+  // The mark is as clear as the name next to it.
+  const mark = square
+    .locator('.choice-name')
+    .evaluate((name) => [getComputedStyle(name, '::after').color, getComputedStyle(name).color]);
+  const [markColor, nameColor] = await mark;
+  expect(markColor).toBe(nameColor);
+  // The pictures of the others still have their parts.
+  const picture = page.locator('.choice', { hasText: 'Subtle' }).locator('.shape');
+  expect(await style(picture.locator('.shape-button').first(), 'background-color')).not.toBe(
+    await style(picture, 'background-color'),
+  );
 
   const current = page.getByRole('link', { name: 'Edit', exact: true });
   const other = page.getByRole('link', { name: 'History and releases' });

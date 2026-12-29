@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { LineChart, type LineChartProps } from './line-chart.js';
 
@@ -245,6 +245,212 @@ describe('pointer', () => {
     fireEvent.pointerDown(plot(), { clientX: 99, clientY: 90, pointerType: 'mouse' });
     await userEvent.tab();
     expect(focusedPoint()).toContain('3 of 3');
+  });
+});
+
+describe('in an app', () => {
+  const layout = () =>
+    vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 100, 100));
+  const axis = () => plot().nextElementSibling as HTMLElement;
+
+  it('takes a minimum of digits without a maximum', () => {
+    const { container } = render(<Chart yFormat={{ minimumFractionDigits: 2 }} />);
+    expect(container).toHaveTextContent('40.00');
+  });
+
+  describe('size', () => {
+    let width = 0;
+    let observers: { run: () => void; elements: Set<Element> }[] = [];
+    const resize = (next: number) =>
+      act(() => {
+        width = next;
+        for (const { run, elements } of observers) if (elements.size > 0) run();
+      });
+    const months = Array.from({ length: 12 }, (_, month) => ({
+      day: new Date(Date.UTC(2027, month, 1)),
+      a: month,
+      b: null,
+    }));
+    const labels = () => axis().children.length;
+
+    beforeEach(() => {
+      width = 0;
+      observers = [];
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return this.isConnected ? width : 0;
+      });
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          elements = new Set<Element>();
+          constructor(public run: () => void) {
+            observers.push(this);
+          }
+          observe(element: Element) {
+            this.elements.add(element);
+          }
+          disconnect() {
+            this.elements.clear();
+          }
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('is measured when the data arrives, and again after the chart was empty', () => {
+      width = 224;
+      const { rerender } = render(<Chart data={months} />);
+      const narrow = labels();
+      expect(narrow).toBeLessThan(6);
+      resize(900);
+      expect(labels()).toBeGreaterThan(narrow);
+
+      rerender(<Chart data={[]} />);
+      resize(224);
+      rerender(<Chart data={months} />);
+      expect(labels()).toBe(narrow);
+      resize(900);
+      expect(labels()).toBeGreaterThan(narrow);
+    });
+
+    it('is measured when a chart that started empty gets data', () => {
+      width = 224;
+      const { rerender } = render(<Chart data={[]} />);
+      rerender(<Chart data={months} />);
+      expect(labels()).toBeLessThan(6);
+      resize(900);
+      expect(labels()).toBeGreaterThan(6);
+    });
+
+    it('is measured when a hidden tab shows', () => {
+      render(<Chart data={months} />);
+      const hidden = labels();
+      resize(224);
+      expect(labels()).toBeLessThan(hidden);
+      // Hiding it again changes nothing.
+      const shown = labels();
+      resize(0);
+      expect(labels()).toBe(shown);
+    });
+  });
+
+  it('describes the plot and the table with the title of the y axis, and not the points', async () => {
+    render(<Chart yLabel="Temperature (°C)" defaultTableOpen />);
+    const description = /^Temperature \(°C\) Left and right arrow keys/;
+    expect(plot()).toHaveAccessibleDescription(description);
+    expect(screen.getByRole('table')).toHaveAccessibleDescription('Temperature (°C)');
+    await userEvent.tab();
+    expect(focusedPoint()).toBe('Jan 1, 2027, Alpha, 10, 1 of 3');
+    expect(document.activeElement).not.toHaveAccessibleDescription();
+  });
+
+  it('describes nothing with a title that does not exist', () => {
+    render(<Chart defaultTableOpen />);
+    expect(plot()).toHaveAccessibleDescription(/^Left and right/);
+    expect(screen.getByRole('table')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('shows the tooltip after a tap on the x axis', () => {
+    layout();
+    render(<Chart />);
+    fireEvent.pointerDown(axis(), { clientX: 99, clientY: 110, pointerType: 'touch' });
+    expect(tooltip()).toHaveTextContent('Jan 3, 2027');
+    fireEvent.pointerDown(axis(), { clientX: 1, clientY: 110, pointerType: 'touch' });
+    expect(tooltip()).toHaveTextContent('Jan 1, 2027');
+    fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+    expect(tooltip()).toBeNull();
+  });
+
+  describe('Escape', () => {
+    const pressTwice = async (props: Partial<LineChartProps<Row, Date>>) => {
+      const onKeyDown = vi.fn();
+      render(
+        // biome-ignore lint/a11y: stands for a Dialog.
+        <div onKeyDown={onKeyDown}>
+          <button type="button">Outside</button>
+          <Chart {...props} />
+        </div>,
+      );
+      screen.getByRole('button', { name: 'Outside' }).focus();
+      await userEvent.keyboard('{Escape}');
+      const first = onKeyDown.mock.calls.length;
+      await userEvent.keyboard('{Escape}');
+      return [first, onKeyDown.mock.calls.length];
+    };
+    const point = { series: 'a', index: 2 };
+
+    it('is not for the chart when the app keeps the point active', async () => {
+      expect(await pressTwice({ activePoint: point })).toEqual([1, 2]);
+      expect(tooltip()).not.toBeNull();
+    });
+
+    it('goes to the chart only once when the app refuses to close the tooltip', async () => {
+      const onActivePointChange = vi.fn();
+      expect(await pressTwice({ activePoint: point, onActivePointChange })).toEqual([0, 1]);
+      expect(onActivePointChange).toHaveBeenCalledWith(null);
+    });
+
+    it('closes a tooltip that was open from the start first', async () => {
+      expect(await pressTwice({ defaultActivePoint: point })).toEqual([0, 1]);
+      expect(tooltip()).toBeNull();
+    });
+
+    it('closes the tooltip every time that it comes back', async () => {
+      const onKeyDown = vi.fn();
+      render(
+        // biome-ignore lint/a11y: stands for a Dialog.
+        <div onKeyDown={onKeyDown}>
+          <Chart />
+        </div>,
+      );
+      await userEvent.tab();
+      await userEvent.keyboard('{Escape}{ArrowRight}');
+      onKeyDown.mockClear();
+      await userEvent.keyboard('{Escape}');
+      expect(tooltip()).toBeNull();
+      expect(onKeyDown).not.toHaveBeenCalled();
+    });
+  });
+
+  it('keeps the point of the keyboard when the pointer left just before', () => {
+    vi.useFakeTimers();
+    layout();
+    render(<Chart />);
+    act(() => within(plot()).getByRole('img').focus());
+    // On another point than the keyboard.
+    fireEvent.pointerMove(plot(), { clientX: 99, clientY: 90, pointerType: 'mouse' });
+    fireEvent.pointerLeave(plot(), { pointerType: 'mouse' });
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowRight' });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(focusedPoint()).toContain('Jan 2, 2027');
+    expect(tooltip()).toHaveTextContent('Jan 2, 2027');
+  });
+
+  it('closes the tooltip when the pointer enters and leaves at once', () => {
+    vi.useFakeTimers();
+    layout();
+    render(<Chart />);
+    act(() => {
+      const at = { bubbles: true, clientX: 1, clientY: 90, pointerType: 'mouse' };
+      plot().dispatchEvent(new PointerEvent('pointermove', at));
+      plot().dispatchEvent(new PointerEvent('pointerout', { ...at, relatedTarget: document.body }));
+    });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(tooltip()).toBeNull();
+  });
+
+  it('keeps the focus and the tooltip after a click', async () => {
+    layout();
+    render(<Chart />);
+    await userEvent.tab();
+    const target = plot();
+    await userEvent.pointer({ target, coords: { clientX: 99, clientY: 90 }, keys: '[MouseLeft]' });
+    expect(focusedPoint()).toContain('Jan 3, 2027');
+    expect(tooltip()).toHaveTextContent('Jan 3, 2027');
   });
 });
 

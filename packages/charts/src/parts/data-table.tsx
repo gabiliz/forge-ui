@@ -25,11 +25,13 @@ export interface DataTableProps {
   id: string;
   /** Id of the element that names the chart, and so the table. */
   captionId: string;
+  /** Id of the title of the y axis, which often has the unit. */
+  yTitleId: string | undefined;
   xLabel: string;
 }
 
 /** The same data as the chart, with the same formats. */
-export function DataTable({ view, id, captionId, xLabel }: DataTableProps) {
+export function DataTable({ view, id, captionId, yTitleId, xLabel }: DataTableProps) {
   const { model, formatX, formatY, labels } = view;
   const cell = (value: number | null | undefined) =>
     value == null ? labels.missing : formatY(value);
@@ -42,7 +44,7 @@ export function DataTable({ view, id, captionId, xLabel }: DataTableProps) {
       className={styles.tableScroll}
       {...(overflows && { 'aria-labelledby': captionId, tabIndex: 0 })}
     >
-      <table className={styles.table} aria-labelledby={captionId}>
+      <table className={styles.table} aria-labelledby={captionId} aria-describedby={yTitleId}>
         <thead>
           <tr>
             <th scope="col">{xLabel}</th>

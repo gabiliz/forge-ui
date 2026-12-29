@@ -37,7 +37,7 @@ export interface CartesianChartProps<Row, X extends XValue = XValue> {
   series: readonly ChartSeries<Row>[];
   /** Title of the x axis, and header of the first column of the table. */
   xLabel?: string;
-  /** Title of the y axis. A good place for the unit. */
+  /** Title of the y axis. A good place for the unit. Screen readers say it with the plot and the table. */
   yLabel?: string;
   /** Height of the plot in pixels, without the axis and the legend. Defaults to 280. The width is the one of the container. */
   height?: number;
@@ -111,6 +111,7 @@ export function CartesianChart<Row, X extends XValue>({
   const captionId = `${id}-caption`;
   const instructionsId = `${id}-instructions`;
   const tableId = `${id}-table`;
+  const yTitleId = yLabel ? `${id}-y-title` : undefined;
   const plotRef = useRef<HTMLDivElement>(null);
   const axisRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -218,7 +219,8 @@ export function CartesianChart<Row, X extends XValue>({
         <>
           <div className={styles.chart}>
             {yLabel && (
-              <div className={styles.yTitle} aria-hidden="true">
+              // Not read on its own, but as the description of the plot and of the table.
+              <div id={yTitleId} className={styles.yTitle} aria-hidden="true">
                 {yLabel}
               </div>
             )}
@@ -236,7 +238,7 @@ export function CartesianChart<Row, X extends XValue>({
               role="application"
               aria-roledescription={labels.chart}
               aria-labelledby={captionId}
-              aria-describedby={instructionsId}
+              aria-describedby={yTitleId ? `${yTitleId} ${instructionsId}` : instructionsId}
               {...pointerProps}
               {...keyboardProps}
             >
@@ -312,7 +314,13 @@ export function CartesianChart<Row, X extends XValue>({
             {labels.table}
           </button>
           {isTableOpen && (
-            <DataTable view={view} id={tableId} captionId={captionId} xLabel={tableXLabel} />
+            <DataTable
+              view={view}
+              id={tableId}
+              captionId={captionId}
+              yTitleId={yTitleId}
+              xLabel={tableXLabel}
+            />
           )}
         </>
       )}

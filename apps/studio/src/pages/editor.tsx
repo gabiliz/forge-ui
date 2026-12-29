@@ -123,7 +123,7 @@ function Editor({ set }: { set: TokenSet }) {
             Discard changes
           </Button>
         )}
-        <ExportDialog document={document} disabled={!valid} />
+        <ExportDialog document={document} />
         <SaveDialog
           disabled={!valid || changes.length === 0}
           changeCount={changes.length}

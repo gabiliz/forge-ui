@@ -1,0 +1,114 @@
+.export-dialog {
+  inline-size: min(44rem, 100%);
+}
+
+/* Both tabs stay readable on a narrow phone, instead of one scrolling out of sight. */
+.export-dialog [role="tab"] {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  padding-inline: var(--forge-space-3);
+}
+
+/* The dialog is a column, so without this a long step would squeeze the others. */
+.export-dialog > * {
+  flex-shrink: 0;
+  min-inline-size: 0;
+}
+
+.export-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-5);
+  margin: 0;
+  padding-inline-start: var(--forge-space-5);
+}
+
+.export-steps > li::marker {
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.export-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+}
+
+.export-block h3 {
+  margin: 0;
+  font-size: var(--forge-font-size-md);
+}
+
+.export-note {
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.export-code {
+  max-block-size: 14rem;
+  overflow: auto;
+  padding: var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-bg-subtle);
+}
+
+.export-code:focus-visible {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+.export-code pre {
+  margin: 0;
+  font-family: var(--forge-font-family-mono);
+  font-size: var(--forge-font-size-sm);
+}
+
+/* Instructions are prose, which reads better wrapped than scrolled sideways. */
+.export-code pre[data-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+}
+
+.export-reasons {
+  display: grid;
+  gap: var(--forge-space-4);
+  margin: 0;
+  padding-inline-start: var(--forge-space-5);
+}
+
+.export-reasons li > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.export-reasons span {
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+}
+
+/* Stays in view, so what was copied can be read next to the button that was pressed. */
+.export-footer {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--forge-space-6));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forge-space-3);
+  margin-block-end: calc(-1 * var(--forge-space-6));
+  padding-block: var(--forge-space-3) var(--forge-space-6);
+  border-block-start: 1px solid var(--forge-color-border-default);
+  background: var(--forge-color-bg-surface);
+}
+
+.export-footer p {
+  min-inline-size: 0;
+  font-size: var(--forge-font-size-sm);
+}

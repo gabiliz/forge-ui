@@ -4,6 +4,8 @@ A month grid for choosing a day. To put it in a form field, use [DatePicker](/co
 
 <Example name="calendar-basic" />
 
+The month and year above the grid are also a list of years, for dates that are far away. `min` and `max` limit it.
+
 ## Ranges and locales
 
 `RangeCalendar` selects a start and an end, in either order. Month names, numerals and the first day of the week come from `locale`.
@@ -25,6 +27,10 @@ Dates are plain objects, such as `{ year: 2027, month: 3, day: 8 }`, with months
 | `Page Up` `Page Down`               | Change the month               |
 | `Shift` + `Page Up` `Page Down`     | Change the year                |
 | `Enter` `Space`                     | Select the day                 |
+
+## Translation
+
+`labels` replaces the English text that screen readers announce: `previousMonth`, `nextMonth`, `year`, and `startSelected` for ranges.
 
 ## Props
 

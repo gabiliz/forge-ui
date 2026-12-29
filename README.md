@@ -40,7 +40,7 @@ Edit the design tokens in the browser and release them as a pull request. It run
 To give a project its own look, use "Project style": main color, corners, font, spacing and text size, one choice each. The main color generates a palette with shades that pass the contrast checks in every theme. "Use in a project" then gives you a stylesheet for that one app, without a release.
 
 - The published components update as you type, in the light, dark and high-contrast themes.
-- 42 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
+- 63 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
 - Every save is a version, and any two versions can be compared.
 - Releasing opens a pull request from your GitHub account, with the changed token files and a changeset.
 
@@ -61,26 +61,26 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | ---------------- | -------: | ------: |
 | `Stack`          |    208 B |   250 B |
 | `TextField`      |    423 B |   500 B |
-| `Switch`         |    540 B |   600 B |
-| `Button`         |    541 B |   650 B |
+| `Switch`         |    541 B |   600 B |
+| `Button`         |    621 B |   650 B |
 | `ThemeProvider`  |    630 B |   700 B |
-| `Checkbox`       |    713 B |   800 B |
-| `Accordion`      |    856 B |   950 B |
-| `Pagination`     |    937 B |  1.1 kB |
-| `Tabs`           |  1.14 kB |  1.3 kB |
+| `Checkbox`       |    714 B |   800 B |
+| `Accordion`      |    854 B |   950 B |
+| `Pagination`     |    938 B |  1.1 kB |
+| `Tabs`           |  1.13 kB |  1.3 kB |
 | `RadioGroup`     |  1.14 kB |  1.3 kB |
-| `Toast`          |  1.64 kB |  1.8 kB |
 | `Table`          |  1.88 kB |  2.1 kB |
-| `Dialog`         |  2.54 kB |  2.8 kB |
-| `Calendar`       |  2.66 kB |    3 kB |
-| `Tooltip`        |  8.34 kB |  9.1 kB |
-| `Popover`        |  9.36 kB | 10.3 kB |
-| `Select`         |  9.67 kB | 10.6 kB |
-| `Combobox`       | 10.26 kB | 11.2 kB |
-| `DropdownMenu`   | 10.38 kB | 11.3 kB |
-| `DatePicker`     | 11.46 kB | 12.5 kB |
-| Everything       | 24.45 kB | 26.7 kB |
-| Component styles |  5.01 kB |  5.5 kB |
+| `Toast`          |  2.41 kB |  2.5 kB |
+| `Calendar`       |  3.18 kB |  3.3 kB |
+| `Dialog`         |  3.46 kB |  3.5 kB |
+| `Tooltip`        |  9.04 kB |  9.1 kB |
+| `Select`         | 10.04 kB | 10.6 kB |
+| `Popover`        | 10.42 kB | 10.5 kB |
+| `Combobox`       | 10.51 kB | 11.2 kB |
+| `DropdownMenu`   | 10.64 kB | 11.3 kB |
+| `DatePicker`     | 12.99 kB |   13 kB |
+| Everything       | 27.05 kB | 27.1 kB |
+| Component styles |  4.83 kB |  5.5 kB |
 
 ## Development
 

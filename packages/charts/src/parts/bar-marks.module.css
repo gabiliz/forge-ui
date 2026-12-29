@@ -43,8 +43,14 @@
     transform: scaleX(-1);
   }
 
+  /*
+   * Every series color has 3:1 against `bg.surface`, and not against `bg.subtle`. The line is there
+   * because the surface is close to the canvas, and the same in high contrast.
+   */
   .band {
-    fill: var(--forge-color-bg-subtle);
+    fill: var(--forge-color-bg-surface);
+    stroke: var(--forge-color-border-default);
+    stroke-width: 1px;
   }
 
   .active {

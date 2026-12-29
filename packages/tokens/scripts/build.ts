@@ -1,7 +1,7 @@
 /**
  * Compiles the DTCG token source into:
  *   dist/css/core.css            primitives (palette, space, radius, type, shadow, motion) on :root
- *   dist/css/themes/<name>.css   semantic color tokens for one theme
+ *   dist/css/themes/<name>.css   semantic and series color tokens for one theme
  *   dist/css/tokens.css          everything above in one file (the default `@gabiliz/forge-tokens/css` entry)
  *   dist/js/*                    TS constants: raw core values + `vars` (CSS variable references)
  */
@@ -19,6 +19,11 @@ const dist = (path: string) => join(root, 'dist', path);
 
 const PREFIX = 'forge';
 const CORE_SOURCE = [src('core/**/*.json')];
+/** The series colors are in their own files, because the Token Studio does not edit them (ADR 0010). */
+const themeSource = (name: string) => [
+  src(`themes/${name}.json`),
+  src(`themes/series/${name}.json`),
+];
 const isSemantic = (token: TransformedToken) => token.filePath.includes('/themes/');
 
 /** A CSS block for one theme: `color-scheme` + semantic variables, optionally inside a media query. */
@@ -105,7 +110,7 @@ async function buildCore() {
 
 async function buildTheme(theme: ThemeConfig) {
   const sd = new StyleDictionary({
-    source: [...CORE_SOURCE, src(`themes/${theme.source}.json`)],
+    source: [...CORE_SOURCE, ...themeSource(theme.source)],
     // Theme files intentionally reference primitives that live in core.css, so the
     // "filtered out token references" warning is expected here.
     log: { verbosity: 'default', warnings: 'disabled' },
@@ -131,7 +136,7 @@ async function buildTheme(theme: ThemeConfig) {
 /** Every token (core + semantic) has the same name in every theme, so one theme is enough for `vars`. */
 async function buildVars() {
   const sd = new StyleDictionary({
-    source: [...CORE_SOURCE, src('themes/light.json')],
+    source: [...CORE_SOURCE, ...themeSource('light')],
     log: { verbosity: 'default' },
     platforms: {
       js: {

@@ -7,6 +7,39 @@ const animation = (page: Page, selector: string) =>
     .first()
     .evaluate((element) => getComputedStyle(element).animationName);
 
+/** Changes the args of the open story. The URL only takes those the story starts with. */
+const setArgs = (page: Page, storyId: string, updatedArgs: Record<string, unknown>) =>
+  page.evaluate(
+    (data) => {
+      const { __STORYBOOK_ADDONS_CHANNEL__: channel } = globalThis as unknown as {
+        __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: object) => void };
+      };
+      channel.emit('updateStoryArgs', data);
+    },
+    { storyId, updatedArgs },
+  );
+/** As `setArgs`, and mounts again, for the args that only count at the start. */
+const openWith = async (page: Page, storyId: string, args: Record<string, unknown>) => {
+  await open(page, storyId);
+  // Args sent while the story is still rendering can be lost.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (globalThis as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } })
+            .__STORYBOOK_PREVIEW__?.currentRender?.phase,
+      ),
+    )
+    .toBe('finished');
+  await setArgs(page, storyId, args);
+  await page.evaluate((id) => {
+    const { __STORYBOOK_ADDONS_CHANNEL__: channel } = globalThis as unknown as {
+      __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: object) => void };
+    };
+    channel.emit('forceRemount', { storyId: id });
+  }, storyId);
+};
+
 test.describe('Slider', () => {
   test('takes a press on 24px, shows its focus and works with the keyboard', async ({ page }) => {
     await open(page, 'components-slider--default');
@@ -47,29 +80,18 @@ test.describe('Slider', () => {
       }),
     ).toBe(expected);
   };
-  const setArgs = (page: Page, updatedArgs: Record<string, unknown>) =>
-    page.evaluate((args) => {
-      const { __STORYBOOK_ADDONS_CHANNEL__: channel } = globalThis as unknown as {
-        __STORYBOOK_ADDONS_CHANNEL__: { emit: (event: string, data: object) => void };
-      };
-      channel.emit('updateStoryArgs', {
-        storyId: 'components-slider--formatted',
-        updatedArgs: args,
-      });
-    }, updatedArgs);
-
   for (const [args, expected] of [
-    ['max:0.3;step:0.1;defaultValue:0.3', '0.3'],
-    ['max:0.6;step:0.1;defaultValue:0.6', '0.6'],
-    ['max:0.7;step:0.1;defaultValue:0.7', '0.7'],
-    ['max:1;step:0.1;defaultValue:0.35', '0.4'],
-    ['min:-10;max:10;step:3;defaultValue:100', '8'],
-    ['min:0.5;max:2;step:0.4;defaultValue:2', '1.7'],
-    ['max:1;step:any;defaultValue:0.256', '0.256'],
-    ['min:5;max:1;defaultValue:4', '5'],
+    [{ max: 0.3, step: 0.1, defaultValue: 0.3 }, '0.3'],
+    [{ max: 0.6, step: 0.1, defaultValue: 0.6 }, '0.6'],
+    [{ max: 0.7, step: 0.1, defaultValue: 0.7 }, '0.7'],
+    [{ max: 1, step: 0.1, defaultValue: 0.35 }, '0.4'],
+    [{ min: -10, max: 10, step: 3, defaultValue: 100 }, '8'],
+    [{ min: 0.5, max: 2, step: 0.4, defaultValue: 2 }, '1.7'],
+    [{ max: 1, step: 'any', defaultValue: 0.256 }, '0.256'],
+    [{ min: 5, max: 1, defaultValue: 4 }, '5'],
   ] as const) {
-    test(`text and input agree with ${args}`, async ({ page }) => {
-      await open(page, `components-slider--formatted&args=${args}`);
+    test(`text and input agree with ${JSON.stringify(args)}`, async ({ page }) => {
+      await openWith(page, 'components-slider--formatted', args);
       await agrees(page, expected);
     });
   }
@@ -85,7 +107,7 @@ test.describe('Slider', () => {
       [{ min: 0, step: 'any' }, '75'],
       [{ step: 1, max: 50 }, '50'],
     ] as const) {
-      await setArgs(page, args);
+      await setArgs(page, 'components-slider--formatted', args);
       await agrees(page, expected);
     }
     await page.getByRole('slider').press('ArrowLeft');
@@ -117,11 +139,13 @@ for (const fieldSizing of ['content', 'fixed']) {
   test(`rows is the least height of an autoGrow Textarea (field-sizing: ${fieldSizing})`, async ({
     page,
   }) => {
-    await open(page, 'components-textarea--default&args=rows:10');
     const textarea = page.getByRole('textbox');
     const height = async () => (await textarea.boundingBox())?.height ?? 0;
+    await openWith(page, 'components-textarea--default', { rows: 10 });
+    await expect(textarea).toHaveAttribute('rows', '10');
     const plain = await height();
-    await open(page, 'components-textarea--default&args=rows:10;autoGrow:!true');
+    await setArgs(page, 'components-textarea--default', { autoGrow: true });
+    await expect(textarea).toHaveAttribute('data-auto-grow');
     // `fixed` is what a browser without field-sizing does.
     await page.addStyleTag({ content: `textarea { field-sizing: ${fieldSizing} !important }` });
     await expect.poll(height).toBeCloseTo(plain, 0);

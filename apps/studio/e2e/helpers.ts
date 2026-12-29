@@ -9,7 +9,8 @@ import {
 } from '@playwright/test';
 
 interface TestFixtures {
-  allowedErrors: RegExp;
+  /** Null allows none. */
+  allowedErrors: RegExp | null;
 }
 
 interface WorkerFixtures {
@@ -82,16 +83,22 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     page.on('pageerror', (error) => errors.push(error.message));
     await use(page);
-    expect(errors.filter((text) => !allowedErrors.test(text))).toEqual([]);
+    expect(errors.filter((text) => !allowedErrors?.test(text))).toEqual([]);
   },
 });
 
-/** `exclude` is only for samples that show failing contrast on purpose. */
-export async function expectNoViolations(page: Page, { exclude = [] as string[] } = {}) {
+/**
+ * `exclude` is only for samples that show failing contrast on purpose. `preload: false` is for a page
+ * with a stylesheet from Google: axe would fetch it itself, which the security policy refuses.
+ */
+export async function expectNoViolations(
+  page: Page,
+  { exclude = [] as string[], preload = true } = {},
+) {
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   const builder = exclude.reduce(
     (axe, selector) => axe.exclude(selector),
-    new AxeBuilder({ page }),
+    new AxeBuilder({ page }).options({ preload }),
   );
   const { violations } = await builder.analyze();
   expect(

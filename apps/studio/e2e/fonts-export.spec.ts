@@ -2,16 +2,17 @@ import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
+import { expect, type Locator, type Page } from '@playwright/test';
 import {
-  type BrowserContext,
-  test as base,
-  expect,
-  type Locator,
-  type Page,
-} from '@playwright/test';
-
-type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
+  expectNoViolations as expectNoViolationsIn,
+  field,
+  mainButton,
+  openGroup,
+  openShared,
+  openTab,
+  overflowing,
+  test,
+} from './helpers.ts';
 
 const require = createRequire(import.meta.url);
 /** Real fonts from the Studio's dependencies, so nothing is downloaded. The second one is variable. */
@@ -22,83 +23,9 @@ const VARIABLE_FONT = readFileSync(
   require.resolve('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'),
 );
 
-/** What the server answered when the editor loaded, by URL. */
-type Answers = Map<string, { status: number; headers: Record<string, string>; body: Buffer }>;
-interface Shared {
-  session: Session;
-  setUrl: string;
-  answers: Answers;
-}
-
-/**
- * One sign-in and one token set for the whole file. Every spec shares one user and one address, and
- * the API limits both: 20 sign-ins and 300 requests per minute, and 20 sets per user. So the page and
- * its data are recorded once, from the real server and with its headers, and replayed to each test.
- * Unsaved edits stay in the browser, and each test has a browser of its own, so each one starts from
- * the same set. A test also fails when the page logs an error or breaks the content security policy.
- */
-const test = base.extend<{ allowedErrors: RegExp | null }, { shared: Shared }>({
-  shared: [
-    async ({ browser }, use, workerInfo) => {
-      const context = await browser.newContext({ baseURL: workerInfo.project.use.baseURL ?? '' });
-      const page = await context.newPage();
-      await page.goto('/');
-      await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
-      await expect(page.getByRole('heading', { name: 'Token sets' })).toBeVisible();
-      await page.getByLabel('Name').fill('Fonts and export');
-      await page.getByRole('button', { name: 'Create' }).click();
-      const heading = page.getByRole('heading', { level: 1, name: /^Fonts and export/ });
-      await expect(heading).toBeVisible();
-      const setUrl = page.url();
-
-      // A page of its own, so that no answer to the page before it is read after it is gone.
-      await page.close();
-      const recorder = await context.newPage();
-      const answers: Answers = new Map();
-      const recording: Promise<void>[] = [];
-      recorder.on('response', (response) => {
-        if (response.url().includes('/assets/')) return;
-        recording.push(
-          response.body().then((body) => {
-            answers.set(response.url(), {
-              status: response.status(),
-              headers: response.headers(),
-              body,
-            });
-          }),
-        );
-      });
-      await recorder.goto(setUrl);
-      await expect(
-        recorder.getByRole('heading', { level: 1, name: /^Fonts and export/ }),
-      ).toBeVisible();
-      await recorder.waitForLoadState('networkidle');
-      await Promise.all(recording);
-      const session = await context.storageState();
-      await context.close();
-      await use({ session, setUrl, answers });
-    },
-    { scope: 'worker' },
-  ],
-  storageState: async ({ shared }, use) => use(shared.session),
-  allowedErrors: [null, { option: true }],
-  page: async ({ page, allowedErrors, shared }, use) => {
-    const errors: string[] = [];
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.route(
-      (url) => shared.answers.has(url.href),
-      (route) => route.fulfill(shared.answers.get(route.request().url()) ?? {}),
-    );
-    await page.goto(shared.setUrl);
-    await expect(page.getByRole('heading', { level: 1, name: /^Fonts and export/ })).toBeVisible();
-    await use(page);
-    expect(errors.filter((text) => !allowedErrors?.test(text))).toEqual([]);
-  },
-});
-
-// In order and in one worker, so the file signs in once.
-test.describe.configure({ mode: 'default' });
+// Nobody signs in here, so no error is expected.
+test.use({ allowedErrors: null });
+test.beforeEach(({ page, sharedSet }) => openShared(page, sharedSet));
 
 /** Answers as Google Fonts would, and returns what was asked for. `Missing Font` does not exist. */
 async function fakeGoogle(page: Page) {
@@ -123,14 +50,7 @@ async function fakeGoogle(page: Page) {
   return requests;
 }
 
-async function expectNoViolations(page: Page) {
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
-  // With `preload`, axe fetches the stylesheets of other hosts itself, which the policy refuses.
-  const { violations } = await new AxeBuilder({ page }).options({ preload: false }).analyze();
-  expect(
-    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
-  ).toEqual([]);
-}
+const expectNoViolations = (page: Page) => expectNoViolationsIn(page, { preload: false });
 
 const panelOf = (page: Page) => page.getByRole('region', { name: 'Font', exact: true });
 const section = (panel: Locator, name: 'Google Fonts' | 'Your own file') =>
@@ -154,8 +74,9 @@ async function addFile(panel: Locator, fileName: string, buffer?: Buffer) {
 
 /** Types a font by hand, the way the token list allows. */
 async function typeFamily(page: Page, value: string) {
-  await page.getByLabel('Group').selectOption('Typography');
-  await page.getByRole('textbox', { name: 'font.family.sans', exact: true }).fill(value);
+  await openGroup(page, 'Typography');
+  await field(page, 'font.family.sans').fill(value);
+  await openTab(page, 'Font');
 }
 
 const openExport = (page: Page) => page.getByRole('button', { name: 'Use in a project' }).click();
@@ -165,7 +86,7 @@ test('one brand color themes the preview, and a project that loads the exported 
   page,
   context,
 }) => {
-  const solid = page.getByTestId('preview').getByRole('button', { name: 'Solid' });
+  const solid = mainButton(page);
   const main = page.getByRole('textbox', { name: 'Main color' });
 
   // A name is converted when the field loses focus.
@@ -179,7 +100,10 @@ test('one brand color themes the preview, and a project that loads the exported 
   await expect(main).toHaveValue('#e5ae00');
   // Dark text, because white is not readable on gold.
   await expect(solid).toHaveCSS('color', 'rgb(15, 17, 21)');
+  await openTab(page, 'Advanced');
   await expect(page.getByText('All 63 pairs pass')).toBeVisible();
+  await openTab(page, 'Colors');
+  await page.getByRole('button', { name: 'Pick Main color' }).click();
 
   const area = page.getByRole('slider', { name: 'Saturation and brightness' });
   await area.press('ArrowDown');
@@ -223,7 +147,7 @@ test('one brand color themes the preview, and a project that loads the exported 
   expect(await color('--forge-color-bg-canvas')).toBe('#0f1115');
   await app.close();
 
-  await page.getByRole('button', { name: 'Reset style' }).click();
+  await page.getByRole('button', { name: 'Reset your colors' }).click();
   await expect(main).toHaveValue('#2557d6');
   await expect(page.getByText('Unsaved changes')).toBeHidden();
 });
@@ -245,8 +169,8 @@ test('the export says when no theme is needed, and why a look is blocked', async
   expect(await page.evaluate(() => String(window.getSelection()))).toContain('npm install');
   await page.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByLabel('Group').selectOption('Palette');
-  await page.getByRole('textbox', { name: 'gray.600', exact: true }).fill('#cccccc');
+  await openGroup(page, 'Palette');
+  await field(page, 'gray.600').fill('#cccccc');
   await openExport(page);
   // Three backgrounds fail for one color: each is listed, and the reason is given once.
   await expect(dialog(page).getByText(/^In the light theme: Muted text/)).toHaveCount(3);
@@ -255,7 +179,7 @@ test('the export says when no theme is needed, and why a look is blocked', async
     await expect(
       dialog(page).getByText(new RegExp(`the ${background} background.*needs 4.5`)),
     ).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(dialog(page).getByRole('tab')).toHaveCount(0);
   await expectNoViolations(page);
   await page.getByRole('button', { name: 'Back to the editor' }).click();
   await expect(page.getByRole('button', { name: 'Use in a project' })).toBeFocused();
@@ -268,6 +192,7 @@ test.describe('Google Fonts', () => {
   test('loads only when asked, and shows what failed next to the request', async ({ page }) => {
     const requests = await fakeGoogle(page);
     const panel = panelOf(page);
+    await openTab(page, 'Font');
     await expect(linkField(panel)).toBeHidden();
     await summary(panel, 'Google Fonts').press('Enter');
     await expect(linkField(panel)).toBeVisible();
@@ -310,6 +235,7 @@ test.describe('Google Fonts', () => {
 
     // It comes back after a reload.
     await page.reload();
+    await openTab(page, 'Font');
     await expect(panel.getByRole('radio', { name: 'Lora' })).toBeChecked();
     await expect
       .poll(() =>
@@ -337,6 +263,7 @@ test.describe('Google Fonts', () => {
       localStorage.setItem('forge-studio-fonts', '{"Missing Font":{"source":"google"}}'),
     );
     await page.reload();
+    await openTab(page, 'Font');
     await expect(panel.getByText('Missing Font did not load from Google Fonts')).toBeVisible();
     await panel.getByRole('button', { name: 'Try again' }).click();
     await expect(panel.getByRole('alert')).toContainText('Could not load');
@@ -353,6 +280,7 @@ test.describe('Google Fonts', () => {
 test('your own file is named, kept, replaced and exported', async ({ page }) => {
   const panel = panelOf(page);
   const input = panel.getByLabel('Choose a font file');
+  await openTab(page, 'Font');
   await expect(input).toBeHidden();
   await summary(panel, 'Your own file').press('Enter');
   await input.setInputFiles(fontFile('broken.woff2', Buffer.from('not a font')));
@@ -383,6 +311,7 @@ test('your own file is named, kept, replaced and exported', async ({ page }) => 
   await expectNoViolations(page);
 
   await page.reload();
+  await openTab(page, 'Font');
   await expect(panel.getByRole('radio', { name: 'Brand Sans' })).toBeChecked();
   await expect.poll(weight).toBe('1 1000');
   // Read from the restored bytes, for the project that copies the CSS.
@@ -452,6 +381,7 @@ test('a file can be dropped, and full storage does not stop it', async ({ page }
     };
   });
   await page.reload();
+  await openTab(page, 'Font');
   const panel = panelOf(page);
   const data = await page.evaluateHandle(
     (bytes) => {
@@ -477,19 +407,130 @@ test('fits a narrow screen with everything open', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await fakeGoogle(page);
   const panel = panelOf(page);
+  await openTab(page, 'Font');
   await addFile(panel, 'A_rather_long_name_for_a_brand_font.woff2');
   await summary(panel, 'Google Fonts').click();
-  const overflow = () =>
-    page.evaluate(() => {
-      const inside = document.querySelector('[role=dialog]');
-      return [
-        document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        inside ? inside.scrollWidth - inside.clientWidth : 0,
-      ];
-    });
-  expect(await overflow()).toEqual([0, 0]);
+  const expectNoOverflow = async () => {
+    expect(await overflowing(page)).toEqual([]);
+    const inside = () => dialog(page).evaluate((box) => box.scrollWidth - box.clientWidth);
+    if (await dialog(page).isVisible()) expect(await inside()).toBe(0);
+  };
+  await expectNoOverflow();
   await openExport(page);
-  expect(await overflow()).toEqual([0, 0]);
+  await expect(dialog(page)).toBeVisible();
+  await expectNoOverflow();
   await page.getByRole('tab', { name: 'For your AI agent' }).click();
-  expect(await overflow()).toEqual([0, 0]);
+  await expectNoOverflow();
+});
+
+for (const width of [1440, 320])
+  test(`"Fix the contrast" leads from the dialog to the problems at ${width}px`, async ({
+    page,
+  }) => {
+    await openGroup(page, 'Palette');
+    await field(page, 'gray.600').fill('#cccccc');
+    await page.setViewportSize({ width, height: 800 });
+    // The problems are among the controls, which a narrow screen hides while it shows the preview.
+    if (width === 320) await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    const heading = page.getByRole('heading', { name: '1 contrast problem' });
+    const fix = dialog(page).getByRole('button', { name: 'Fix the contrast' });
+    await openExport(page);
+    await fix.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+
+    // Again, with the problems already open.
+    await openExport(page);
+    await fix.press('Enter');
+    await expect(dialog(page)).toBeHidden();
+    await expect(heading).toBeFocused();
+
+    await page.getByRole('button', { name: /^Fix this: / }).click();
+    await openExport(page);
+    await expect(dialog(page).getByRole('tab', { name: 'Set it up yourself' })).toBeVisible();
+  });
+
+test('Undo and Redo keep the font, its panel and the preview together', async ({ page }) => {
+  await fakeGoogle(page);
+  const panel = panelOf(page);
+  const status = (text: string) => panel.getByRole('status').filter({ hasText: text });
+  const undo = page.getByRole('button', { name: 'Undo font' });
+  const redo = page.getByRole('button', { name: 'Redo font' });
+  const expectFont = async (name: string) => {
+    await expect(panel.getByText(`In use: ${name}`, { exact: true })).toBeVisible();
+    await expect(page.getByTestId('preview')).toHaveCSS('font-family', new RegExp(`^"?${name}"?,`));
+  };
+  await openTab(page, 'Font');
+  await expect(page.getByRole('heading', { name: 'Font', exact: true })).toHaveCount(1);
+
+  await summary(panel, 'Google Fonts').click();
+  await linkField(panel).fill('Lora');
+  await linkField(panel).press('Enter');
+  await expectFont('Lora');
+  await addFile(panel, 'Brand_Sans.woff2');
+  await expectFont('Brand Sans');
+
+  await undo.click();
+  await expectFont('Lora');
+  await expect(panel.getByRole('radio', { name: 'Lora' })).toBeChecked();
+  // It was about the font that Undo took away.
+  await expect(status('Brand Sans')).toHaveCount(0);
+  await undo.click();
+  await expectFont('Inter');
+  await expect(panel.getByRole('radio', { name: 'Inter' })).toBeChecked();
+  await redo.click();
+  await redo.click();
+  await expectFont('Brand Sans');
+  await expect(panel.getByRole('radio', { name: 'Brand Sans' })).toBeChecked();
+
+  // Removing a font takes it from this browser, not from the set or its steps.
+  const missing = panel.getByText(/This browser does not have/);
+  for (const name of ['Brand Sans', 'Lora']) {
+    await expect(missing).toHaveCount(0);
+    await panel.getByRole('button', { name: `Remove ${name}` }).click();
+    await expectFont(name);
+    await expect(missing).toHaveText(`This browser does not have ${name}`);
+    await undo.click();
+  }
+  await expectFont('Inter');
+  await expect(missing).toHaveCount(0);
+  await redo.click();
+  await expectFont('Lora');
+  await expect(missing).toHaveText('This browser does not have Lora');
+
+  await panel.getByRole('button', { name: 'Reset font' }).click();
+  await expectFont('Inter');
+  await expect(panel.getByRole('heading', { name: 'Font', exact: true })).toBeFocused();
+});
+
+test('Undo wins over a font that is still loading', async ({ page }) => {
+  await fakeGoogle(page);
+  let answer = () => {};
+  const asked = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    await asked;
+    await route.fallback();
+  });
+  const panel = panelOf(page);
+  await openTab(page, 'Font');
+  await panel.getByRole('radio', { name: 'Nunito' }).check();
+  await summary(panel, 'Google Fonts').click();
+  await linkField(panel).fill('Lora');
+  await linkField(panel).press('Enter');
+  await expect(panel.getByRole('status').filter({ hasText: 'Loading Lora' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo font' }).click();
+  await expect(panel.getByRole('button', { name: 'Load font' })).toBeVisible();
+  answer();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.fonts].some((f) => f.family.includes('Lora') && f.status === 'loaded'),
+      ),
+    )
+    .toBe(true);
+  await expect(panel.getByText('In use: Inter', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('radio', { name: 'Inter' })).toBeChecked();
 });

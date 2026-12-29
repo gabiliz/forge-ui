@@ -319,7 +319,7 @@ ${[
     }[part.language];
     const after = {
       js: '',
-      html: 'Keep the family name as it is, because the theme refers to it. If the stylesheet answers 400, the font has none of those weights: remove `:wght@…` from the URL. If the project has a content security policy, allow `fonts.googleapis.com` in `style-src` and `fonts.gstatic.com` in `font-src`.',
+      html: 'Keep the family name as it is, because the theme refers to it. If the stylesheet answers 400, Google has no font with that name, or the font has none of those weights: say so and ask which font or weights to use. If the project has a content security policy, allow `fonts.googleapis.com` in `style-src` and `fonts.gstatic.com` in `font-src`.',
       css: `${part.note} You do not have this file, so ask for it. Do not download a font with a similar name.`,
       sh: '',
     }[part.language];

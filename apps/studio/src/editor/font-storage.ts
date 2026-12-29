@@ -4,10 +4,12 @@
  * Studio keeps working from memory when it does.
  */
 import {
+  builtInFont,
   checkFontName,
   FONT_FORMATS,
   type FontFormat,
   type FontStyle,
+  isSameFont,
 } from '@gabiliz/forge-shared';
 
 export interface FontMemo {
@@ -27,6 +29,17 @@ const DATABASE = 'forge-studio-fonts';
 const STORE = 'files';
 const STYLES: readonly FontStyle[] = ['sans', 'serif', 'mono', 'display'];
 
+/** The name of a file being looked at, before the person says what to call it. */
+export const PREVIEW_FONT = 'Forge font preview';
+/** The fonts of the Studio itself, as `main.tsx` loads them. */
+const STUDIO_FONTS = ['DM Mono', 'Bricolage Grotesque Variable', PREVIEW_FONT];
+
+/** A file with one of these names would replace that font everywhere in the Studio. */
+export const isReservedForStudio = (family: string) =>
+  STUDIO_FONTS.some((name) => isSameFont(name, family));
+
+const isFreeForFile = (family: string) => !builtInFont(family) && !isReservedForStudio(family);
+
 const isFormat = (value: unknown): value is FontFormat =>
   typeof value === 'string' && Object.hasOwn(FONT_FORMATS, value);
 
@@ -39,6 +52,7 @@ export function readMemos(): Map<string, FontMemo> {
     for (const [family, value] of Object.entries(stored)) {
       const { source, style } = (value ?? {}) as Partial<FontMemo>;
       if (checkFontName(family) || (source !== 'google' && !isFormat(source))) continue;
+      if (source !== 'google' && !isFreeForFile(family)) continue;
       memos.set(family, { source, ...(style && STYLES.includes(style) && { style }) });
     }
   } catch {
@@ -90,6 +104,7 @@ export async function readFiles(): Promise<StoredFile[]> {
     ({ family, format, bytes }) =>
       typeof family === 'string' &&
       !checkFontName(family) &&
+      isFreeForFile(family) &&
       isFormat(format) &&
       bytes instanceof ArrayBuffer,
   );

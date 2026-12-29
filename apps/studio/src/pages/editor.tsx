@@ -380,7 +380,7 @@ function Editor({ set }: { set: TokenSet }) {
                 </Tab>
               ))}
             </TabList>
-            {/* Kept, so generated palettes are still there after a look at another tab. */}
+            {/* These two are kept: one for its generated palettes, one for a font that is loading. */}
             <TabPanel value="colors" keepMounted>
               <ColorsTab
                 document={document}
@@ -395,8 +395,9 @@ function Editor({ set }: { set: TokenSet }) {
                 }}
               />
             </TabPanel>
-            <TabPanel value="font">
+            <TabPanel value="font" keepMounted>
               <FontPanel
+                active={tab === 'font'}
                 document={document}
                 changed={changedIds.some(isFont)}
                 onChange={(values) => change(values, { label: 'font' })}

@@ -45,7 +45,8 @@ async function save(page: Page, message: string) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 }
 
-test('a request that is still running is not sent twice', async ({ page }) => {
+/** Creates a set while pressing the button again, which must not send the request twice. */
+async function createSetOnce(page: Page, setName: string) {
   await signIn(page);
   let requests = 0;
   let answer = () => {};
@@ -60,7 +61,7 @@ test('a request that is still running is not sent twice', async ({ page }) => {
   });
 
   const name = page.getByLabel('Name');
-  await name.fill('Only one');
+  await name.fill(setName);
   await name.press('Enter');
   const button = page.getByRole('button', { name: 'Creating…' });
   await expect(button).toHaveAttribute('aria-busy', 'true');
@@ -69,12 +70,13 @@ test('a request that is still running is not sent twice', async ({ page }) => {
   await button.press('Enter');
   await expect(button).toBeFocused();
   answer();
-  await expect(page.getByRole('heading', { level: 1, name: 'Only one' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: setName })).toBeVisible();
   expect(requests).toBe(1);
-});
+}
 
 test('edit, preview, save, compare and release', async ({ page }) => {
-  await createSet(page, 'Brand refresh');
+  // The tests are close to the 20 sign-ins per minute that the API allows, so this shares one.
+  await createSetOnce(page, 'Brand refresh');
   const saveButton = page.getByRole('button', { name: 'Save version' });
   await expect(saveButton).toBeDisabled();
 

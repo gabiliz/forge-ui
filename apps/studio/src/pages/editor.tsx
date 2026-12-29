@@ -110,7 +110,7 @@ function Editor({ set }: { set: TokenSet }) {
   const [announcement, setAnnouncement] = useState('');
   const pending = useRef('');
   const problemsBefore = useRef(problems.length);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `document` runs this after each change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `edits` runs this after each change, even one that leaves every token as it was.
   useEffect(() => {
     const messages = [pending.current];
     if (problems.length !== problemsBefore.current)
@@ -122,7 +122,7 @@ function Editor({ set }: { set: TokenSet }) {
     const text = messages.filter(Boolean).join(' ');
     // The same text twice in a row is not a change, so it would not be read.
     if (text) setAnnouncement((before) => (before === text ? `${text}\u00a0` : text));
-  }, [document, problems.length]);
+  }, [edits, problems.length]);
 
   const change = (values: Edits, options: ChangeOptions, say = '') => {
     pending.current = say;
@@ -318,7 +318,7 @@ function Editor({ set }: { set: TokenSet }) {
                 message,
                 document,
               });
-              removeSaved(edits, palette);
+              removeSaved(edits, palette, set.version.document);
               // What was discarded while this ran can still come back.
               if (undo === undoToast.current) dismissUndo();
               return version;
@@ -329,6 +329,9 @@ function Editor({ set }: { set: TokenSet }) {
               queryClient.invalidateQueries({ queryKey: queries.sets.queryKey, exact: true });
               setStatus({ text: `Version ${version.number} saved.`, saved: true });
             }}
+            onFailedWhileClosed={() =>
+              setStatus({ text: 'The version was not saved. Try again.', saved: false })
+            }
             onStale={() => {
               queryClient.invalidateQueries({ queryKey: queries.set(set.id).queryKey });
               setStatus({

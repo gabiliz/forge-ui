@@ -40,6 +40,8 @@ interface SaveDialogProps extends Required<Omit<ChangesToDescribe, 'defaults'>> 
   onSaved: (version: Version) => void;
   /** A newer version exists. The edits stay and now apply to it. */
   onStale: () => void;
+  /** The dialog, which shows any other error, was closed before the save failed. */
+  onFailedWhileClosed: () => void;
 }
 
 export function SaveDialog({
@@ -51,8 +53,12 @@ export function SaveDialog({
   save,
   onSaved,
   onStale,
+  onFailedWhileClosed,
 }: SaveDialogProps) {
   const [open, setOpen] = useState(false);
+  // For the end of a save, which can come after the dialog was closed.
+  const isOpen = useRef(open);
+  isOpen.current = open;
   /** What the person typed. Null while the message is still the suggested one. */
   const [typed, setTyped] = useState<string | null>(null);
   const { before: oldPalette, after: palette } = palettes;
@@ -88,9 +94,10 @@ export function SaveDialog({
       onSaved(version);
     },
     onError: (error) => {
-      if (!(error instanceof RequestError) || error.code !== 'stale_version') return;
-      setOpen(false);
-      onStale();
+      if (error instanceof RequestError && error.code === 'stale_version') {
+        setOpen(false);
+        onStale();
+      } else if (!isOpen.current) onFailedWhileClosed();
     },
   });
   const submit = (event: FormEvent) => {
@@ -126,11 +133,13 @@ export function SaveDialog({
         // What was typed for the version before is not about this one.
         if (next && mutation.isSuccess) setTyped(null);
         selectOnFocus.current = next && (typed === null || mutation.isSuccess);
-        mutation.reset();
+        // A save that is still running stays, so the button below can say so.
+        if (!saving.current) mutation.reset();
       }}
     >
-      <DialogTrigger disabled={disabled} aria-describedby={reasonId}>
-        Save version
+      {/* One save at a time: a second one would start from a version that is about to be old. */}
+      <DialogTrigger disabled={disabled} loading={mutation.isPending} aria-describedby={reasonId}>
+        {mutation.isPending ? 'Saving…' : 'Save version'}
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Save version</DialogTitle>

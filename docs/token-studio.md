@@ -10,7 +10,7 @@ This starts Postgres in Docker, then the API and the Studio. Open http://localho
 
 ## The editor
 
-Every choice goes into the unsaved edits and shows in the preview right away. Nothing reaches the API until a version is saved. Undo and Redo cover the whole editor, one choice at a time, and saving clears them.
+Every choice goes into the unsaved edits and shows in the preview right away. Nothing reaches the API until a version is saved. Undo and Redo cover the whole editor, one choice at a time, and saving clears them. What you undo, reset or discard while a save runs stays that way, as an unsaved edit of the new version.
 
 Unsaved edits and the chosen palette stay in this browser (`localStorage`), so they survive a reload but do not follow you to another device. The tokens only store two colors of a palette, the main color and the tint of the grays. The others are there to pick from.
 
@@ -21,7 +21,7 @@ A version with failing contrast cannot be saved. The toolbar opens the list of p
 The main font of a set is one of the ready fonts, one from Google Fonts, or a file of your own. A token holds only the name, so each browser remembers where the other fonts come from (ADR 0011).
 
 - **Google Fonts:** paste a link or snippet from fonts.google.com, or type a name. Nothing is asked of Google until you load a font. After that, your browser contacts Google again when you come back, which sees your IP address.
-- **Your own file:** `woff2`, `woff`, `ttf` or `otf`, up to 5 MB. It stays in IndexedDB and is never sent to the server. On another device, or after clearing the browser data, add it again.
+- **Your own file:** `woff2`, `woff`, `ttf` or `otf`, up to 5 MB. It stays in IndexedDB and is never sent to the server. On another device, or after clearing the browser data, add it again. It cannot have the name of a ready font or of a font the Studio uses for its own text.
 - **Undo:** it changes the font of the set, not the fonts of this browser. Undo does not bring back a font that was removed.
 - **A missing font:** the Studio warns when a set uses a font that this browser has no copy of and the computer does not have installed.
 

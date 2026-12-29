@@ -118,8 +118,11 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
 export function PopoverContent(props: PopoverContentProps) {
   const { open } = usePopoverContext('PopoverContent');
   const contentRef = useRef<HTMLDivElement>(null);
+  const leaving = useLeaving();
   const shown = usePresence(open, contentRef, props);
-  return shown && <PopoverContentImpl {...shown} contentRef={contentRef} />;
+  // A leaving Dialog or Popover has a transform, which would move the popups in it across the page.
+  if (!shown || leaving) return null;
+  return <PopoverContentImpl {...shown} contentRef={contentRef} />;
 }
 
 function PopoverContentImpl({

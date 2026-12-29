@@ -94,6 +94,27 @@ describe('Toast', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
 
+  it('gives the focus back when the app dismisses it', () => {
+    setup();
+    act(() => screen.getByRole('button', { name: 'Save' }).focus());
+    let id = 0;
+    act(() => {
+      id = api.toast({ title: 'Uploading', action: { label: 'Cancel', onClick: () => {} } });
+    });
+    show({ title: 'Other', duration: null });
+    act(() => screen.getByRole('button', { name: 'Cancel' }).focus());
+    act(() => api.dismiss(id));
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+
+    // One without the focus leaves it alone.
+    const other = screen.getByRole('button', { name: 'Dismiss' });
+    show({ title: 'Third', duration: 1000 });
+    act(() => other.focus());
+    act(() => api.dismiss(id + 2));
+    expect(screen.queryByText('Third')).toBeNull();
+    expect(other).toHaveFocus();
+  });
+
   it('stays reachable while a dialog is open', () => {
     render(
       <ToastProvider>

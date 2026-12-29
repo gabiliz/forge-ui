@@ -138,8 +138,12 @@ describe('content that is leaving', () => {
     expect(document.querySelector('[role="listbox"]')).not.toBeNull();
 
     fireEvent.click(screen.getByText('Time is up'));
-    expect(document.querySelectorAll('[role="dialog"][data-state="closed"]')).toHaveLength(3);
-    // No animation for lists.
+    // The popover is inside the outer one, whose transform would move it.
+    const leaving = document.querySelectorAll('[role="dialog"]');
+    expect(Array.from(leaving, (element) => element.querySelector('h2')?.textContent)).toEqual([
+      'Outer',
+      'Inner',
+    ]);
     expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(screen.getByText('Time is up').closest('[inert]')).toBeNull();
     expect(document.body.style.overflow).toBe('');
@@ -164,6 +168,32 @@ describe('Toast that is leaving', () => {
     Array.from(document.querySelectorAll<HTMLElement>('[data-tone]')).map(
       (toast) => `${toast.textContent} ${toast.dataset.state}`,
     );
+
+  it('takes the tooltip of its text with it', () => {
+    render(
+      <ToastProvider>
+        <Capture />
+      </ToastProvider>,
+    );
+    let id = 0;
+    act(() => {
+      id = api.toast({
+        title: (
+          <Tooltip content="report.pdf" delayMs={0}>
+            <button type="button">1 file</button>
+          </Tooltip>
+        ),
+        duration: null,
+      });
+    });
+    vi.useFakeTimers();
+    fireEvent.pointerEnter(screen.getByText('1 file'), { pointerType: 'mouse' });
+    act(() => vi.advanceTimersByTime(0));
+    expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
+    act(() => api.dismiss(id));
+    expect(screen.getByText('1 file')).toBeInTheDocument();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
 
   it('makes room for the next one and is not announced again', async () => {
     render(

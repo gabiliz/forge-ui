@@ -13,7 +13,7 @@ import {
   useState,
 } from 'react';
 import { Portal } from '../../primitives/portal.js';
-import { presenceProps, useExit } from '../../primitives/presence.js';
+import { LeavingContext, presenceProps, useExit } from '../../primitives/presence.js';
 import motion from '../../primitives/presence.module.css';
 import { useDocumentHidden } from '../../primitives/use-environment.js';
 import { Button } from '../button/button.js';
@@ -197,6 +197,7 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
                 entry={entry}
                 paused={paused || documentHidden}
                 dismissLabel={labels?.dismiss ?? 'Dismiss'}
+                returnFocus={returnFocus}
                 onClose={() => close(entry.id)}
                 onTimeout={() => dismiss(entry.id)}
                 onExited={() => remove(entry.id)}
@@ -213,18 +214,31 @@ interface ToastItemProps {
   entry: ToastEntry;
   paused: boolean;
   dismissLabel: string;
+  returnFocus: RefObject<HTMLElement | null>;
   onClose: () => void;
   onTimeout: () => void;
   onExited: () => void;
 }
 
-function Toast({ entry, paused, dismissLabel, onClose, onTimeout, onExited }: ToastItemProps) {
+function Toast({
+  entry,
+  paused,
+  dismissLabel,
+  returnFocus,
+  onClose,
+  onTimeout,
+  onExited,
+}: ToastItemProps) {
   const { title, description, tone = 'default', action, leaving = false } = entry;
   const duration = entry.duration === undefined ? (action ? null : 5000) : entry.duration;
   const remaining = useRef(duration);
   const latestTimeout = useRef(onTimeout);
   latestTimeout.current = onTimeout;
   const ref = useRef<HTMLDivElement>(null);
+  // Before the exit, which may remove it at once.
+  useLayoutEffect(() => {
+    if (leaving && ref.current?.contains(document.activeElement)) returnFocus.current?.focus();
+  }, [leaving, returnFocus]);
   useExit(leaving, ref, onExited);
 
   useEffect(() => {
@@ -245,8 +259,10 @@ function Toast({ entry, paused, dismissLabel, onClose, onTimeout, onExited }: To
       data-tone={tone}
     >
       <div className={styles.text}>
-        <p className={styles.title}>{title}</p>
-        {description && <p className={styles.description}>{description}</p>}
+        <LeavingContext value={leaving}>
+          <p className={styles.title}>{title}</p>
+          {description && <p className={styles.description}>{description}</p>}
+        </LeavingContext>
       </div>
       {action && (
         <Button

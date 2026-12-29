@@ -30,6 +30,8 @@
 
   .popup {
     z-index: 1100;
+    /* The maximum height, set inline, includes the padding. */
+    box-sizing: border-box;
     overflow: auto;
     padding: var(--forge-space-3);
     border: 1px solid var(--forge-color-border-default);

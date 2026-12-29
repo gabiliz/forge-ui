@@ -8,6 +8,22 @@ pnpm dev:studio
 
 This starts Postgres in Docker, then the API and the Studio. Open http://localhost:5173. Signing in uses a fake GitHub that runs next to the API, and releases open fake pull requests in memory. The API reference is at http://localhost:4000/api/docs.
 
+## Fonts
+
+The main font of a set is one of the ready fonts, one from Google Fonts, or a file of your own. A token holds only the name, so each browser remembers where the other fonts come from (ADR 0011).
+
+- **Google Fonts:** paste a link or snippet from fonts.google.com, or type a name. Nothing is asked of Google until you load a font. After that, your browser contacts Google again when you come back, which sees your IP address.
+- **Your own file:** `woff2`, `woff`, `ttf` or `otf`, up to 5 MB. It stays in IndexedDB and is never sent to the server. On another device, or after clearing the browser data, add it again.
+- **A missing font:** the Studio warns when a set uses a font that this browser has no copy of and the computer does not have installed.
+
+The content security policy allows `fonts.googleapis.com` for styles and `fonts.gstatic.com` for fonts, and no other outside host.
+
+## Use in a project
+
+**Set it up yourself** lists what to install, import and save, each part with its own Copy button. **For your AI agent** has the same as instructions for a coding agent. Without changes there is no theme file, only the installation. A set with failing contrast or invalid values cannot be exported, and the dialog says why.
+
+A font file of your own is not part of the export. The instructions say which name to give it in the project. For a variable font, add its range of weights to the exported `@font-face`, as the comment there says, or bold text is faked.
+
 ## With the real GitHub
 
 1. [Register a GitHub App](https://github.com/settings/apps/new) for the account that owns the repository:

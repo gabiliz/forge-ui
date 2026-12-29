@@ -45,7 +45,8 @@ async function save(page: Page, message: string) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 }
 
-test('a request that is still running is not sent twice', async ({ page }) => {
+/** Creates a set while pressing the button again, which must not send the request twice. */
+async function createSetOnce(page: Page, setName: string) {
   await signIn(page);
   let requests = 0;
   let answer = () => {};
@@ -60,7 +61,7 @@ test('a request that is still running is not sent twice', async ({ page }) => {
   });
 
   const name = page.getByLabel('Name');
-  await name.fill('Only one');
+  await name.fill(setName);
   await name.press('Enter');
   const button = page.getByRole('button', { name: 'Creating…' });
   await expect(button).toHaveAttribute('aria-busy', 'true');
@@ -69,12 +70,13 @@ test('a request that is still running is not sent twice', async ({ page }) => {
   await button.press('Enter');
   await expect(button).toBeFocused();
   answer();
-  await expect(page.getByRole('heading', { level: 1, name: 'Only one' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: setName })).toBeVisible();
   expect(requests).toBe(1);
-});
+}
 
 test('edit, preview, save, compare and release', async ({ page }) => {
-  await createSet(page, 'Brand refresh');
+  // The tests are close to the 20 sign-ins per minute that the API allows, so this shares one.
+  await createSetOnce(page, 'Brand refresh');
   const saveButton = page.getByRole('button', { name: 'Save version' });
   await expect(saveButton).toBeDisabled();
 
@@ -390,6 +392,9 @@ test('focus moves to the heading of a new page, and only then', async ({ page })
   await openGroup(page, 'Palette');
   await field(page, 'brand.600').fill('#0b5cad');
   await save(page, 'Accent');
+  // The button that opened the dialog is disabled now.
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
   await page.getByRole('link', { name: 'History and releases' }).click();
   await expect(heading(page, /Focus ?: history and releases/)).toBeFocused();
 
@@ -473,6 +478,15 @@ test('discarded changes can be restored without losing newer ones', async ({ pag
   await expect(red).toHaveValue('#90');
   await expect(page.getByText('Kept your newer edit to 1 token.')).toBeVisible();
 
+  // A new discard replaces the Undo of the one before, so it is the newest edits that come back.
+  await discard.click();
+  await brand.fill('#7a1fa2');
+  await discard.click();
+  await expect(undo).toHaveCount(1);
+  await undo.click();
+  await expect(brand).toHaveValue('#7a1fa2');
+  await expect(green).toHaveValue(green0);
+
   // Saving ends the chance to undo, which would otherwise change what was just saved.
   await discard.click();
   await expect(green).toHaveValue(green0);
@@ -481,6 +495,54 @@ test('discarded changes can be restored without losing newer ones', async ({ pag
   await save(page, 'Accent');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
   await expect(undo).toBeHidden();
+});
+
+test.describe('Undo while a save runs', () => {
+  test.use({ allowedErrors: /status of (401|500)/ });
+
+  test('keeps the restored edits, whether the save fails or works', async ({ page }) => {
+    let fails = true;
+    let answer = () => {};
+    await page.route('**/api/token-sets/*', async (route) => {
+      if (route.request().method() !== 'PUT') return route.continue();
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return fails ? route.fulfill({ status: 500, json: {} }) : route.continue();
+    });
+    await createSet(page, 'Undo and save');
+    await openGroup(page, 'Palette');
+    const brand = field(page, 'brand.600');
+    const green = field(page, 'green.700');
+    const saving = page.getByRole('button', { name: 'Saving…' });
+
+    for (fails of [true, false]) {
+      await brand.fill('#0b5cad');
+      await page.getByRole('button', { name: 'Discard changes' }).click();
+      await green.fill('#0f4d26');
+      await save(page, 'Green');
+      await expect(saving).toBeVisible();
+      await page
+        .locator('[data-state="open"]')
+        .getByRole('button', { name: 'Undo', exact: true })
+        .click();
+      await expect(page.getByText('Unsaved changes: 2.')).toBeAttached();
+      answer();
+
+      if (fails) {
+        await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+      } else {
+        await expect(page.getByText('Version 2 saved. Unsaved changes: 1.')).toBeVisible();
+      }
+      await expect(green).toHaveValue('#0f4d26');
+      await expect(brand).toHaveValue('#0b5cad');
+    }
+    await page.reload();
+    await openGroup(page, 'Palette');
+    await expect(brand).toHaveValue('#0b5cad');
+  });
 });
 
 test.describe('a session that ended', () => {

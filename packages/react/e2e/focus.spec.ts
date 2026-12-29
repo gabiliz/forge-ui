@@ -92,6 +92,28 @@ test('the month buttons keep the focus at the last month', async ({ page }) => {
   await expect(next).toBeFocused();
 });
 
+test('the date popup stays inside a short window, and its last button can be reached', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 400 });
+  await open(page, 'components-datepicker--open');
+  const popup = page.getByRole('dialog', { name: 'Choose date' });
+  await expect(popup.locator(':focus')).toBeVisible();
+  const box = await popup.boundingBox();
+  if (!box) throw new Error('Not visible.');
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(400);
+  // The vertical scroll does not make it scroll sideways too.
+  expect(await popup.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+
+  await page.keyboard.press('Tab');
+  await expect(button(page, 'Clear')).toBeFocused();
+  await expect(button(page, 'Clear')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(popup).toHaveCount(0);
+  await expect(button(page, 'Due date Select a date')).toBeFocused();
+});
+
 test('required fields stop the form one by one and take the focus', async ({ page }) => {
   await open(page, 'components-datepicker--required-in-form');
   const form = page.getByRole('form', { name: 'Trip' });

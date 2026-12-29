@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Button } from '../button/button.js';
+import { Popover, PopoverContent, PopoverTrigger } from '../popover/popover.js';
 import { TextField } from '../text-field/text-field.js';
+import { Tooltip } from '../tooltip/tooltip.js';
 import {
   Dialog,
   DialogClose,
@@ -98,6 +100,29 @@ export const Nested: Story = {
         </Dialog>
         <div style={footer}>
           <DialogClose>Done</DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
+/** They go at once with the dialog, which would otherwise carry them along as it shrinks. */
+export const WithPopups: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger>Edit image</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Edit image</DialogTitle>
+        <div style={footer}>
+          <Popover>
+            <PopoverTrigger variant="outline">Size</PopoverTrigger>
+            <PopoverContent aria-label="Size">
+              <TextField label="Width" />
+            </PopoverContent>
+          </Popover>
+          <Tooltip content="Without saving">
+            <DialogClose>Close</DialogClose>
+          </Tooltip>
         </div>
       </DialogContent>
     </Dialog>

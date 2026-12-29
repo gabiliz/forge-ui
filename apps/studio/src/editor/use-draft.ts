@@ -28,6 +28,8 @@ function writeEdits(setId: string, edits: Edits) {
   }
 }
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * Unsaved edits, stored as `token id -> value` on top of the latest version. They survive a reload or
  * signing in again, and when someone else saves first they simply apply to the newer version.
@@ -57,6 +59,7 @@ export function useDraft(setId: string, saved: TokenDocument) {
   );
 
   return {
+    edits,
     document,
     changes,
     setValue: useCallback(
@@ -87,15 +90,24 @@ export function useDraft(setId: string, saved: TokenDocument) {
     restore: useCallback(
       (discarded: Edits) => {
         const kept = Object.keys(discarded).filter(
-          (id) =>
-            id in latest.current &&
-            JSON.stringify(latest.current[id]) !== JSON.stringify(discarded[id]),
+          (id) => id in latest.current && !isSame(latest.current[id], discarded[id]),
         );
         update((current) => ({ ...discarded, ...current }));
         return kept;
       },
       [update],
     ),
-    clear: useCallback(() => update(() => ({})), [update]),
+    /** Drops the edits that a save sent. The ones made or restored while it ran stay. */
+    removeSaved: useCallback(
+      (sent: Edits) =>
+        update((current) =>
+          Object.fromEntries(
+            Object.entries(current).filter(
+              ([id, value]) => !(id in sent && isSame(value, sent[id])),
+            ),
+          ),
+        ),
+      [update],
+    ),
   };
 }

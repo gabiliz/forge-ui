@@ -367,7 +367,7 @@ export function Combobox({
           </svg>
         </button>
       </div>
-      {name && <input type="hidden" name={name} value={value ?? ''} />}
+      {name && <input type="hidden" name={name} value={value ?? ''} disabled={disabled} />}
 
       {(showListbox || message) && (
         <div ref={setPopup} style={popupStyle} className={styles.popup}>

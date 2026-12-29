@@ -166,6 +166,30 @@ test.describe('Dialog', () => {
   });
 });
 
+test('popups inside a dialog go at once when it closes', async ({ page }) => {
+  await open(page, 'components-dialog--with-popups');
+  await button(page, 'Edit image').click();
+  await expect(button(page, 'Size')).toBeFocused();
+  await finish(page);
+  await button(page, 'Size').click();
+  await expect(page.getByRole('textbox', { name: 'Width' })).toBeFocused();
+  await finish(page);
+  await page.getByTestId('dialog-overlay').click({ position: { x: 5, y: 5 } });
+  await expect(leaving(page, 'dialog')).toHaveAccessibleName('Edit image');
+  await expect(dialogs(page)).toHaveCount(1);
+  await finish(page);
+
+  await button(page, 'Edit image').click();
+  await expect(button(page, 'Size')).toBeFocused();
+  await finish(page);
+  await button(page, 'Close').hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await finish(page);
+  await button(page, 'Close').click();
+  await expect(leaving(page, 'dialog')).toHaveCount(1);
+  await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+});
+
 test.describe('Popover', () => {
   /** Where it grows from, and the middle of its trigger, both from the corner of the popover. */
   const origin = async (page: Page, trigger: string) => {

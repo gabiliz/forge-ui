@@ -56,7 +56,8 @@ export interface TooltipProps {
 export function Tooltip({ content, children, placement = 'top', delayMs = 500 }: TooltipProps) {
   const id = useId();
   const [isOpen, setOpen] = useState(false);
-  const open = !useLeaving() && isOpen;
+  const leaving = useLeaving();
+  const open = !leaving && isOpen;
   /** It opened without animation, and closes the same way. */
   const [instant, setInstant] = useState(false);
   const popupRef = useRef<HTMLSpanElement>(null);
@@ -168,7 +169,8 @@ export function Tooltip({ content, children, placement = 'top', delayMs = 500 }:
       >
         {cloneElement(children, { 'aria-describedby': describedBy || undefined })}
       </Slot>
-      {shown && (
+      {/* A leaving Dialog or Popover has a transform, which would move this across the page. */}
+      {shown && !leaving && (
         <span
           {...presenceProps(open)}
           ref={composedRef}

@@ -259,7 +259,14 @@ export function DatePicker({
       labels={calendarProps.labels}
       onClear={() => setValue(null)}
       hiddenInputs={
-        name && <input type="hidden" name={name} value={value ? toISODate(value) : ''} />
+        name && (
+          <input
+            type="hidden"
+            name={name}
+            value={value ? toISODate(value) : ''}
+            disabled={disabled}
+          />
+        )
       }
     >
       {(close) => (
@@ -326,10 +333,20 @@ export function DateRangePicker({
       hiddenInputs={
         <>
           {startName && (
-            <input type="hidden" name={startName} value={value ? toISODate(value.start) : ''} />
+            <input
+              type="hidden"
+              name={startName}
+              value={value ? toISODate(value.start) : ''}
+              disabled={disabled}
+            />
           )}
           {endName && (
-            <input type="hidden" name={endName} value={value ? toISODate(value.end) : ''} />
+            <input
+              type="hidden"
+              name={endName}
+              value={value ? toISODate(value.end) : ''}
+              disabled={disabled}
+            />
           )}
         </>
       }

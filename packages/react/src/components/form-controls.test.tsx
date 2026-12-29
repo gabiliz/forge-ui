@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.js';
 import { Checkbox } from './checkbox/checkbox.js';
+import { Combobox } from './combobox/combobox.js';
+import { DatePicker, DateRangePicker } from './date-picker/date-picker.js';
 import { Dialog, DialogContent, DialogTitle } from './dialog/dialog.js';
 import { Radio, RadioGroup } from './radio-group/radio-group.js';
 import { Select, type SelectItem } from './select/select.js';
@@ -199,5 +201,30 @@ describe('Select', () => {
     );
     await userEvent.click(screen.getByRole('combobox'));
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('disabled fields', () => {
+  it('do not submit their value', () => {
+    const day = { year: 2027, month: 3, day: 1 };
+    const items = [{ value: 'apple', label: 'Apple' }];
+    const fields = (disabled: boolean) => (
+      <form>
+        <Select label="Fruit" name="fruit" items={items} defaultValue="apple" disabled={disabled} />
+        <Combobox label="Also" name="also" items={items} defaultValue="apple" disabled={disabled} />
+        <DatePicker label="Day" name="day" defaultValue={day} disabled={disabled} />
+        <DateRangePicker
+          label="Stay"
+          startName="from"
+          endName="to"
+          defaultValue={{ start: day, end: day }}
+          disabled={disabled}
+        />
+      </form>
+    );
+    const { container, rerender } = render(fields(false));
+    expect(Object.keys(formValues(container))).toEqual(['fruit', 'also', 'day', 'from', 'to']);
+    rerender(fields(true));
+    expect(formValues(container)).toEqual({});
   });
 });

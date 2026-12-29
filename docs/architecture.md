@@ -6,6 +6,8 @@
 flowchart LR
   tokens["tokens<br/>DTCG JSON → CSS + TS"] --> react["react<br/>components, themes"]
   hooks["hooks<br/>headless logic"] --> react
+  tokens --> charts["charts (private for now)<br/>accessible SVG charts"]
+  hooks --> charts
   react --> docs["apps/docs<br/>Next.js"]
   react --> studio["apps/studio<br/>Vite"]
   shared["shared (private)<br/>token rules, API schemas"] --> studio
@@ -13,7 +15,7 @@ flowchart LR
   shared -. tests .-> tokens
 ```
 
-`tokens`, `hooks` and `react` are published to npm. The rest is private.
+`tokens`, `hooks` and `react` are published to npm. The rest is private. `charts` is ready to publish, but a new package needs a first manual release ([ADR 0010](adr/0010-charts.md)).
 
 ## From an edit to npm
 

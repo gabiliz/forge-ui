@@ -9,6 +9,7 @@ flowchart LR
   tokens --> charts["charts (private for now)<br/>accessible SVG charts"]
   hooks --> charts
   react --> docs["apps/docs<br/>Next.js"]
+  charts --> docs
   react --> studio["apps/studio<br/>Vite"]
   shared["shared (private)<br/>token rules, API schemas"] --> studio
   shared --> api["apps/api<br/>Fastify"]

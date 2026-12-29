@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -280,6 +280,59 @@ function LiveTrap() {
   );
 }
 
+function Confirm({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} tabIndex={-1}>
+      <button type="button" onClick={onClose}>
+        confirm
+      </button>
+    </div>
+  );
+}
+
+function NestedTraps() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [item, setItem] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  useFocusTrap(ref);
+  return (
+    <>
+      <div ref={ref} tabIndex={-1} data-testid="outer">
+        <button type="button">first</button>
+        {item && (
+          <button type="button" onClick={() => setConfirming(true)}>
+            delete
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={() => setItem(false)}>
+        remove
+      </button>
+      {confirming && <Confirm onClose={() => setConfirming(false)} />}
+    </>
+  );
+}
+
+function Wizard({ hide }: { hide: (step: HTMLElement) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFocusTrap(ref);
+  return (
+    <div ref={ref} tabIndex={-1} data-testid="trap">
+      <details open>
+        <summary>step</summary>
+        <button
+          type="button"
+          onClick={(event) => hide(event.currentTarget.parentElement as HTMLElement)}
+        >
+          next
+        </button>
+      </details>
+    </div>
+  );
+}
+
 describe('useFocusTrap with notifications and lost focus', () => {
   it('includes live regions in the Tab cycle, after the container', async () => {
     const user = userEvent.setup();
@@ -303,5 +356,32 @@ describe('useFocusTrap with notifications and lost focus', () => {
     render(<LiveTrap />);
     await userEvent.click(screen.getByRole('button', { name: 'save' }));
     await waitFor(() => expect(screen.getByTestId('trap')).toHaveFocus());
+  });
+
+  it('gives the focus to the trap around it when the trigger is gone', async () => {
+    render(<NestedTraps />);
+    await userEvent.click(screen.getByRole('button', { name: 'delete' }));
+    expect(screen.getByRole('button', { name: 'confirm' })).toHaveFocus();
+    // The request ends first, and the outer trap does nothing while the inner one is open.
+    fireEvent.click(screen.getByText('remove'));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+    expect(screen.getByTestId('outer')).toHaveFocus();
+  });
+
+  it.each<[string, (step: HTMLElement) => void]>([
+    ['a style', (step) => step.style.setProperty('display', 'none')],
+    ['a class', (step) => step.classList.add('gone')],
+    ['a closed <details>', (step) => step.removeAttribute('open')],
+  ])('takes the focus back when %s hides the focused element', async (_, hide) => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '.gone { visibility: hidden }';
+    document.head.append(sheet);
+    render(<Wizard hide={hide} />);
+    const next = screen.getByRole('button', { name: 'next' });
+    act(() => next.focus());
+    fireEvent.click(next);
+    await waitFor(() => expect(screen.getByTestId('trap')).toHaveFocus());
+    sheet.remove();
   });
 });

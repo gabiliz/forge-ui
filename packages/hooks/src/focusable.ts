@@ -33,7 +33,7 @@ function hasHiddenAncestor(element: HTMLElement): boolean {
 }
 
 /** `hidden`, `inert`, and CSS on the element or an ancestor all remove it from the tab order. */
-function isHidden(element: HTMLElement): boolean {
+export function isHidden(element: HTMLElement): boolean {
   // The attributes are checked apart because jsdom has no layout and does not implement `inert`.
   if (element.closest('[hidden], [inert]')) return true;
   if (!element.checkVisibility) return hasHiddenAncestor(element);

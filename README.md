@@ -64,16 +64,16 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | `Stack`          |    208 B |   250 B |
 | `Skeleton`       |    236 B |   290 B |
 | `Progress`       |    271 B |   330 B |
-| `TextField`      |    475 B |   530 B |
+| `TextField`      |    484 B |   530 B |
 | `Switch`         |    545 B |   600 B |
-| `Textarea`       |    546 B |   600 B |
+| `Textarea`       |    578 B |   600 B |
 | `Button`         |    621 B |   650 B |
 | `ThemeProvider`  |    630 B |   700 B |
 | `Checkbox`       |    716 B |   800 B |
 | `Alert`          |    763 B |   850 B |
 | `Accordion`      |    854 B |   950 B |
 | `Pagination`     |    938 B |  1.1 kB |
-| `Slider`         |  1.02 kB |  1.1 kB |
+| `Slider`         |  1.12 kB | 1.18 kB |
 | `Tabs`           |  1.13 kB |  1.3 kB |
 | `RadioGroup`     |  1.15 kB |  1.3 kB |
 | `Table`          |  1.88 kB |  2.1 kB |
@@ -86,8 +86,8 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | `Combobox`       | 10.51 kB | 11.2 kB |
 | `DropdownMenu`   | 10.64 kB | 11.3 kB |
 | `DatePicker`     | 13.02 kB | 13.1 kB |
-| Everything       | 28.61 kB | 29.2 kB |
-| Component styles |  6.05 kB |  6.2 kB |
+| Everything       | 28.73 kB | 29.2 kB |
+| Component styles |  6.08 kB |  6.2 kB |
 
 ## Development
 

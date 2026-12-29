@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@gabiliz/forge-react/dialog';
-import { TextField } from '@gabiliz/forge-react/text-field';
+import { Textarea } from '@gabiliz/forge-react/textarea';
 import {
   type ChangesToDescribe,
   type DescribedChange,
@@ -16,10 +16,21 @@ import {
   type Version,
 } from '@gabiliz/forge-shared';
 import { useMutation } from '@tanstack/react-query';
-import { type FormEvent, useId, useMemo, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { RequestError } from '../api.ts';
 import { ErrorMessage } from '../pages/messages.tsx';
 import { DEFAULTS } from './defaults.ts';
+
+/** Other pages show the message in one line, such as the options for comparing versions. */
+const toOneLine = (text: string) => text.replace(/\s*[\r\n]+\s*/g, ' ');
 
 interface SaveDialogProps extends Required<Omit<ChangesToDescribe, 'defaults'>> {
   disabled: boolean;
@@ -65,8 +76,13 @@ export function SaveDialog({
   const selectOnFocus = useRef(false);
   const listTitle = useId();
 
+  /** `isPending` comes a moment later, and a second Enter can be faster. */
+  const saving = useRef(false);
   const mutation = useMutation({
     mutationFn: save,
+    onSettled: () => {
+      saving.current = false;
+    },
     onSuccess: (version) => {
       setOpen(false);
       onSaved(version);
@@ -79,7 +95,27 @@ export function SaveDialog({
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (saving.current) return;
+    saving.current = true;
     mutation.mutate(message);
+  };
+  const edit = ({ currentTarget: field }: ChangeEvent<HTMLTextAreaElement>) => {
+    const text = toOneLine(field.value);
+    if (text !== field.value) {
+      // Changed here and not only in the state, which would move the cursor to the end.
+      const cursor = toOneLine(field.value.slice(0, field.selectionStart)).length;
+      field.value = text;
+      field.setSelectionRange(cursor, cursor);
+    }
+    setTyped(text);
+  };
+  const saveOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter') return;
+    // That Enter accepts the text of an input method. Safari only says so with the old key code.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    // A key held down since the button that opened the dialog must not save.
+    if (!event.repeat) event.currentTarget.form?.requestSubmit();
   };
 
   return (
@@ -108,23 +144,22 @@ export function SaveDialog({
               ))}
             </ul>
           </div>
-          <TextField
+          <Textarea
+            className="save-message"
             label="What changed?"
-            description="Suggested from the list above. You can change it."
+            description="Suggested from the list above. You can change it. Press Enter to save."
             required
+            autoGrow
+            rows={5}
             maxLength={MAX_MESSAGE_LENGTH}
+            enterKeyHint="done"
             value={message}
-            onChange={(event) => setTyped(event.target.value)}
+            onChange={edit}
+            onKeyDown={saveOnEnter}
             onFocus={(event) => {
               // Only as the dialog opens, so typing replaces the suggestion.
-              if (!selectOnFocus.current) return;
+              if (selectOnFocus.current) event.currentTarget.select();
               selectOnFocus.current = false;
-              const input = event.currentTarget;
-              input.select();
-              // The browser scrolls to the end of the selection. A long suggestion shows its start.
-              requestAnimationFrame(() => {
-                input.scrollLeft = 0;
-              });
             }}
           />
           {mutation.isError && <ErrorMessage error={mutation.error} />}

@@ -544,6 +544,15 @@
   font-weight: var(--forge-font-weight-medium);
 }
 
+/* Browsers that cannot grow the field with its text get room for the longest message. */
+@supports not (field-sizing: content) {
+  @media (max-width: 32rem) {
+    .save-message textarea {
+      min-block-size: 16rem;
+    }
+  }
+}
+
 /* Shape */
 .shape {
   display: grid;

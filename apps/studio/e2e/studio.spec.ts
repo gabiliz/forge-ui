@@ -157,6 +157,62 @@ test('corners, font, spacing and text size are one choice each', async ({ page, 
   await expect(page.getByText('Unsaved changes')).toBeHidden();
 });
 
+test('the longest message is fully visible, and Enter saves it in one line', async ({ page }) => {
+  await newSet(page, 'Message');
+  await openTab(page, 'Shape');
+  for (const name of ['Round', 'Compact', 'Larger'])
+    await page.getByRole('radio', { name }).check();
+  const dialog = page.getByRole('dialog');
+  const message = dialog.getByLabel('What changed?');
+  const open = () => page.getByRole('button', { name: 'Save version' }).click();
+  const longest = 'Warmer brown main color with a wide menu, '.repeat(5).slice(0, 200).trimEnd();
+  await open();
+  await message.fill(longest);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await message.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
+    await expect(message).toBeInViewport({ ratio: 1 });
+    expect(await overflowing(page)).toEqual([]);
+  }
+  // As small as a phone on its side, or a zoomed page: the dialog scrolls to its buttons.
+  await page.setViewportSize({ width: 320, height: 256 });
+  await message.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+
+  // Line breaks become spaces, and the cursor stays after what was pasted.
+  await message.fill('Start end');
+  await message.evaluate((e: HTMLTextAreaElement) => e.setSelectionRange(6, 6));
+  await page.evaluate(() => document.execCommand('insertText', false, 'one\r\n  two\n\nthree '));
+  await page.keyboard.type('and ');
+  await expect(message).toHaveValue('Start one two three and end');
+
+  // Enter that accepts text of an input method, or that is still held down, does not save.
+  await message.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await message.dispatchEvent('keydown', { key: 'Enter', keyCode: 229 });
+  await message.dispatchEvent('keydown', { key: 'Enter', repeat: true });
+  await message.fill('');
+  await message.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+  await expect(message).toHaveValue('');
+
+  let requests = 0;
+  await page.route('**/api/token-sets/*', (route) => {
+    if (route.request().method() === 'PUT') requests++;
+    return route.fallback();
+  });
+  await message.fill(longest);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  expect(requests).toBe(1);
+  await page.getByRole('link', { name: 'History and releases' }).click();
+  await expect(page.getByText(`2. ${longest}`, { exact: true }).first()).toBeVisible();
+});
+
 test('low contrast and invalid values block saving', async ({ page, sharedSet }) => {
   await openShared(page, sharedSet);
   const saveButton = page.getByRole('button', { name: 'Save version' });

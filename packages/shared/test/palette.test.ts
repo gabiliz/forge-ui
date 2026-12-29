@@ -5,6 +5,7 @@ import {
   checkDocument,
   contrastRatio,
   currentBrand,
+  currentColors,
   currentTint,
   defaultPaletteValues,
   harmonies,
@@ -182,5 +183,41 @@ describe('harmonies', () => {
       expect(colors).toContain(roles.tint);
       expectUsable(apply(defaults, roles), name);
     }
+  });
+});
+
+describe('a main color that is not a solid color', () => {
+  const ACCENT = 'themes/light.json#color.accent.default';
+  const BRAND = 'core/color.json#color.brand.600';
+  const harbor = PALETTES.find(({ name }) => name === 'Harbor');
+
+  it.each([
+    [BRAND, '#2557d'],
+    [BRAND, '#2557d680'],
+    [BRAND, ''],
+    [BRAND, 12],
+    [BRAND, null],
+    [ACCENT, '{color.brand.999}'],
+    [ACCENT, 'nope'],
+    [ACCENT, null],
+  ])('is null with %s as %j', (id, value) => {
+    const document = setTokenValue(defaults, id, value);
+    expect(currentBrand(document)).toBeNull();
+    const colors = currentColors(document, defaults, harbor ?? null);
+    // The palette stays, to pick a new main color from.
+    expect(colors).toEqual({ main: null, tint: null, palette: harbor, inUse: false });
+  });
+
+  it.each(['nope', '#11223380', 12])('is not one with a gray that is %j', (value) => {
+    const document = setTokenValue(defaults, 'core/color.json#color.gray.600', value);
+    expect(currentColors(document, defaults, null)).toMatchObject({
+      main: '#2557d6',
+      tint: undefined,
+    });
+  });
+
+  it('can be corrected by any palette', () => {
+    const broken = setTokenValues(defaults, { [BRAND]: '#2557d', [ACCENT]: 'nope' });
+    expectUsable(apply(broken, { main: '#0b5cad', tint: null }), 'corrected');
   });
 });

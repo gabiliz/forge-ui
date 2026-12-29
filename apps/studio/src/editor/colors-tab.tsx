@@ -179,11 +179,17 @@ function FromColor({
   onPick,
 }: {
   document: TokenDocument;
-  main: string;
+  main: string | null;
   onPick: (palette: Palette) => void;
 }) {
-  const palettes = useMemo(() => harmonies(main), [main]);
+  const palettes = useMemo(() => (main === null ? [] : harmonies(main)), [main]);
   const active = useMemo(() => activePalette(document, DEFAULTS, palettes), [document, palettes]);
+  if (main === null)
+    return (
+      <p className="hint">
+        The main color is not a solid color now. Correct it above to see palettes built around it.
+      </p>
+    );
   return (
     <>
       <p className="hint">

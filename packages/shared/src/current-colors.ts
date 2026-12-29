@@ -1,11 +1,12 @@
-import { brandScale, currentBrand } from './brand.ts';
+import { brandScale, currentBrand, hasBrandPalette } from './brand.ts';
 import { parseColor, toHex } from './color.ts';
 import { listTokens, type TokenDocument } from './document.ts';
 import { activePalette, currentTint, PALETTES, type Palette, tintColor } from './palette.ts';
 
 /** The two colors a palette sets, as the document has them now. */
 export interface ColorRoles {
-  main: string;
+  /** Always opaque. Null while the document has another value there, such as a half-typed one. */
+  main: string | null;
   /** Null for the default grays, undefined for grays edited by hand. */
   tint: string | null | undefined;
 }
@@ -36,10 +37,13 @@ export function currentColors(
   defaults: TokenDocument,
   chosen: Palette | null,
 ): CurrentColors | null {
+  if (!hasBrandPalette(document)) return null;
   const main = currentBrand(document);
-  if (main === null) return null;
+  // Without a main color, the palette chosen last still has colors to pick a new one from.
   const palette =
-    chosen?.roles.main === main ? chosen : (activePalette(document, defaults, PALETTES) ?? null);
+    main === null || chosen?.roles.main === main
+      ? chosen
+      : (activePalette(document, defaults, PALETTES) ?? null);
   const hue = currentTint(document, defaults);
   // The grays only keep the hue. The palette knows which color it came from.
   const source =
@@ -53,6 +57,7 @@ export function currentColors(
     .map(({ value }) => String(value));
   const colors = palette?.colors ?? [];
   const inUse =
+    main !== null &&
     colors.includes(main) &&
     (tint === null || (tint !== undefined && colors.includes(tint))) &&
     brandScale(main).colors.join() === shades.join();

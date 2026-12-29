@@ -196,7 +196,7 @@ export function currentTint(
 /**
  * Everything a palette changes, as `token id -> value`. The tint goes first, because `brandValues`
  * chooses the steps that are readable on the grays. Like `brandValues`, it needs a set with a brand
- * palette (`currentBrand` is not null).
+ * palette (`hasBrandPalette`).
  */
 export function paletteValues(
   document: TokenDocument,

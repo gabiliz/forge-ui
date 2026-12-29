@@ -6,6 +6,7 @@ export * from './contrast-fix.ts';
 export type { ColorRole, ContrastProblem } from './contrast-text.ts';
 export * from './css.ts';
 export * from './document.ts';
+export * from './palette.ts';
 export * from './serialize.ts';
 export * from './style.ts';
 export * from './themes.ts';

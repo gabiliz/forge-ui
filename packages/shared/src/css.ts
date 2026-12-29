@@ -21,7 +21,8 @@ function colorValue(value: string): string {
 export function cssValue({ type, value }: Pick<Token, 'type' | 'value'>): string {
   if (type === 'color' && typeof value === 'string') return colorValue(value);
   if (type === 'fontFamily' && Array.isArray(value))
-    return value.map((name) => (/\s/.test(name) ? `'${name}'` : name)).join(', ');
+    // A name such as `0xProto` starts with a digit, which CSS only allows in quotes.
+    return value.map((name) => (/^-?[a-z_][\w-]*$/i.test(name) ? name : `'${name}'`)).join(', ');
   if (type === 'shadow' && value && typeof value === 'object') {
     const { offsetX, offsetY, blur, spread, color } = value as Record<string, string>;
     return `${offsetX} ${offsetY} ${blur} ${spread} ${colorValue(color ?? '')}`;

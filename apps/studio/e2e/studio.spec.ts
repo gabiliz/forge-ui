@@ -683,6 +683,9 @@ test('forced colors keep colors and show what is selected', async ({ page, share
   const background = await style(square, 'background-color');
   await page.getByRole('radio', { name: 'Square' }).check();
   await expect(square).not.toHaveCSS('background-color', background);
+  // Also with the pointer on it, as here: the same as a chosen card without the pointer.
+  const spacing = page.getByRole('group', { name: 'Spacing' }).locator('.choice:has(:checked)');
+  expect(await style(square, 'background-color')).toBe(await style(spacing, 'background-color'));
   // The mark is as clear as the name next to it.
   const mark = square
     .locator('.choice-name')

@@ -374,7 +374,8 @@
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
+/* Not in forced colors, where it would cover the highlight of a chosen one. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   :is(.choice, .segment, .toggle:not([aria-pressed="true"])):hover {
     background: var(--forge-color-bg-subtle);
   }

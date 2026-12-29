@@ -81,10 +81,11 @@
   display: grid;
   gap: var(--forge-space-4);
   margin: 0;
-  padding-inline-start: var(--forge-space-5);
+  padding: 0;
+  list-style: none;
 }
 
-.export-reasons li > * {
+.export-reasons > li > :is(strong, span) {
   display: block;
   overflow-wrap: anywhere;
 }
@@ -92,6 +93,15 @@
 .export-reasons span {
   color: var(--forge-color-fg-muted);
   font-size: var(--forge-font-size-sm);
+}
+
+.export-reasons ul {
+  display: grid;
+  gap: var(--forge-space-1);
+  margin: var(--forge-space-2) 0 0;
+  padding-inline-start: var(--forge-space-5);
+  font-size: var(--forge-font-size-sm);
+  overflow-wrap: anywhere;
 }
 
 /* Stays in view, so what was copied can be read next to the button that was pressed. */

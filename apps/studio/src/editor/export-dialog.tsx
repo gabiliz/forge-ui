@@ -24,6 +24,8 @@ import './export-dialog.css';
 
 const AGENT_FILE = 'forge-ui-setup.md';
 
+type ContrastBlocker = Extract<ExportBlocker, { kind: 'contrast' }>;
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 type Ready = Extract<ProjectExport, { parts: ExportPart[] }>;
 /** Copies `text`. `name` says which part it is, and `box` holds it, to select if copying is blocked. */
 type Copy = (text: string, name: string, box: HTMLElement | null) => void;
@@ -142,7 +144,14 @@ function Blocked({
   reasons: ExportBlocker[];
   onFix: (() => void) | undefined;
 }) {
-  const contrast = reasons.some(({ kind }) => kind === 'contrast');
+  const byColor = new Map<string, [ContrastBlocker, ...ContrastBlocker[]]>();
+  for (const reason of reasons) {
+    if (reason.kind !== 'contrast') continue;
+    const group = byColor.get(reason.result.foreground);
+    if (group) group.push(reason);
+    else byColor.set(reason.result.foreground, [reason]);
+  }
+  const contrast = byColor.size > 0;
   return (
     <>
       <Alert tone="warning" title="This look cannot be used in a project yet">
@@ -151,21 +160,27 @@ function Blocked({
           : 'Some values are not valid. Fix them, then come back here.'}
       </Alert>
       <ul className="export-reasons">
-        {reasons.map((reason) => (
-          <li key={reason.message}>
-            {reason.kind === 'contrast' ? (
-              <>
-                <strong>{reason.message}</strong>
-                <span>{explainContrast(reason.result).why}</span>
-              </>
-            ) : (
-              <>
-                <strong>A value in the token list is not valid.</strong>
-                <span>{reason.message}</span>
-              </>
-            )}
+        {[...byColor].map(([color, failures]) => (
+          // The reason depends only on the color in front, so it is said once for all of them.
+          <li key={color}>
+            <strong>{capitalize(explainContrast(failures[0].result).foregroundName)}</strong>
+            <span>{explainContrast(failures[0].result).why}</span>
+            <ul>
+              {failures.map((failure) => (
+                <li key={failure.message}>{failure.message}</li>
+              ))}
+            </ul>
           </li>
         ))}
+        {reasons.map(
+          (reason) =>
+            reason.kind === 'value' && (
+              <li key={reason.message}>
+                <strong>A value in the token list is not valid.</strong>
+                <span>{reason.message}</span>
+              </li>
+            ),
+        )}
       </ul>
       {contrast && onFix && (
         <div className="export-actions">

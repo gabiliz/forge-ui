@@ -6,6 +6,8 @@ import { CartesianChart, type CartesianChartProps } from '../../parts/cartesian-
 
 export interface BarChartProps<Row>
   extends Omit<CartesianChartProps<Row, string>, 'xFormat' | 'timeZone'> {
+  /** The category of a row. The bars keep the order of the data. */
+  x: (row: Row) => string;
   /** Puts the series on top of each other, for parts of a whole. The default is side by side. */
   stacked?: boolean;
   /** Changes how a category is written. */

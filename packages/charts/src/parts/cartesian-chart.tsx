@@ -33,14 +33,15 @@ export interface CartesianChartProps<Row, X extends XValue = XValue> {
    * scale, and a string for categories, which keep the order of the data.
    */
   x: (row: Row) => X;
+  /** The lines or bars, each with the value it takes from a row. */
   series: readonly ChartSeries<Row>[];
   /** Title of the x axis, and header of the first column of the table. */
   xLabel?: string;
   /** Title of the y axis. A good place for the unit. */
   yLabel?: string;
-  /** Height of the plot in pixels, without the axis and the legend. The width is the one of the container. */
+  /** Height of the plot in pixels, without the axis and the legend. Defaults to 280. The width is the one of the container. */
   height?: number;
-  /** Lines across the plot at each tick of the y axis. */
+  /** Lines across the plot at each tick of the y axis. Defaults to true. */
   grid?: boolean;
   /** Defaults to true when there is more than one series. */
   legend?: boolean;

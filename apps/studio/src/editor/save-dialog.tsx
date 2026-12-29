@@ -16,6 +16,8 @@ import { ErrorMessage } from '../pages/messages.tsx';
 
 interface SaveDialogProps {
   disabled: boolean;
+  /** Id of the text that says why it is disabled. */
+  reasonId: string | undefined;
   changeCount: number;
   save: (message: string) => Promise<Version>;
   onSaved: (version: Version) => void;
@@ -23,7 +25,14 @@ interface SaveDialogProps {
   onStale: () => void;
 }
 
-export function SaveDialog({ disabled, changeCount, save, onSaved, onStale }: SaveDialogProps) {
+export function SaveDialog({
+  disabled,
+  reasonId,
+  changeCount,
+  save,
+  onSaved,
+  onStale,
+}: SaveDialogProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const mutation = useMutation({
@@ -52,7 +61,9 @@ export function SaveDialog({ disabled, changeCount, save, onSaved, onStale }: Sa
         mutation.reset();
       }}
     >
-      <DialogTrigger disabled={disabled}>Save version</DialogTrigger>
+      <DialogTrigger disabled={disabled} aria-describedby={reasonId}>
+        Save version
+      </DialogTrigger>
       <DialogContent>
         <DialogTitle>Save version</DialogTitle>
         <DialogDescription>

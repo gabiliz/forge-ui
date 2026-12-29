@@ -14,6 +14,7 @@ import {
   type TokenDocument,
 } from '@gabiliz/forge-shared';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { isVariableFont } from './font-detect.ts';
 import {
   deleteFile,
   type FontMemo,
@@ -77,9 +78,13 @@ export function rememberStyle(family: string, style: FontStyle) {
   if (memo) remember(family, { ...memo, style });
 }
 
-/** A face made from bytes downloads nothing, so it needs no exception in the security policy. */
+/**
+ * A face made from bytes downloads nothing, so it needs no exception in the security policy. Without
+ * a range of weights, a variable font shows medium text as regular and fakes its bold.
+ */
 export async function createFace(family: string, bytes: ArrayBuffer): Promise<FontFace> {
-  return new FontFace(family, bytes).load();
+  const descriptors = isVariableFont(bytes) ? { weight: '1 1000' } : {};
+  return new FontFace(family, bytes, descriptors).load();
 }
 
 function setFace(family: string, face: FontFace | null) {

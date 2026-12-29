@@ -28,6 +28,7 @@ import {
   useState,
 } from 'react';
 import { Select } from '../select.tsx';
+import { isInstalled } from './font-detect.ts';
 import {
   addFile,
   addGoogle,
@@ -56,6 +57,14 @@ const familyList = (families: readonly string[]) =>
 
 const cardFamily = (family: string) => familyList(builtInFont(family)?.families ?? [family]);
 
+/** What went wrong, and where the person asked for it, so that it shows next to that. */
+interface Failure {
+  text: string;
+  key: number;
+  /** The link field, the notice about the font in use, or the name on an added card. */
+  where: 'link' | 'notice' | (string & {});
+}
+
 export interface FontPanelProps {
   document: TokenDocument;
   onChange: (values: Record<string, unknown>) => void;
@@ -66,13 +75,18 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
   const fonts = useFonts(document);
   const { family, fallback } = mainFont(document);
   const [status, setStatus] = useState('');
-  const [error, setError] = useState<{ text: string; key: number } | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
   const [link, setLink] = useState('');
-  const [linkError, setLinkError] = useState<string>();
+  /** The font whose notice asked Google again, so the notice stays while it loads. */
+  const [retrying, setRetrying] = useState('');
   const [choices, setChoices] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const files = useRef<AddFontFileHandle>(null);
+  const linkSection = useRef<HTMLDetailsElement>(null);
+  const notices = useRef<HTMLDivElement>(null);
+  const choiceList = useRef<HTMLFieldSetElement>(null);
+  const failures = useRef(0);
   /** The latest thing the person asked for. A slow font must not replace a later choice. */
   const request = useRef(0);
   const group = useId();
@@ -97,50 +111,65 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
 
   const styleOf = (name: string) => fonts.memos.get(name)?.style ?? guessFontStyle(name);
 
-  const fail = (text: string) => {
+  const fail = (text: string, where: Failure['where']) => {
     setStatus('');
-    setError({ text, key: request.current });
+    setError({ text, where, key: ++failures.current });
+    // It may have been closed while the font was loading.
+    if (where === 'link' && linkSection.current) linkSection.current.open = true;
+  };
+
+  /** Call before removing what may hold the focus, such as a notice that no longer applies. */
+  const keepFocus = () => {
+    const active = window.document.activeElement;
+    if (notices.current?.contains(active) || choiceList.current?.contains(active))
+      title.current?.focus();
   };
 
   const apply = (name: string, style = styleOf(name), message = `The font is now ${name}.`) => {
     request.current++;
     setBusy(false);
     setError(null);
+    keepFocus();
     const builtIn = builtInFont(name);
     onChange(builtIn ? { [SANS_FONT]: builtIn.families } : fontValues(name, style));
     setStatus(message);
   };
 
-  const chooseGoogle = async (name: string) => {
+  const chooseGoogle = async (name: string, where: Failure['where']) => {
     setError(null);
-    setLinkError(undefined);
     if (builtInFont(name)) {
       apply(name, undefined, `${name} is one of the ready fonts, so Google was not contacted.`);
       return;
     }
     if (fonts.files.has(name)) {
       request.current++;
-      fail(`You already have your own file called ${name}. Remove it to use the one from Google.`);
+      fail(
+        `You already have your own file called ${name}. Remove it to use the one from Google.`,
+        where,
+      );
       return;
     }
     const id = ++request.current;
     setBusy(true);
+    setRetrying(where === 'notice' ? name : '');
     setStatus(`Loading ${name} from Google Fonts…`);
     const loaded = await loadGoogle(name, fontWeights(document));
     if (id !== request.current) return;
     setBusy(false);
+    setRetrying('');
     if (!loaded) {
       fail(
         navigator.onLine
           ? `Could not load "${name}" from Google Fonts. Check the spelling and capital letters on fonts.google.com. If they are right, your network or a blocker may be stopping Google.`
           : `You are offline, so "${name}" could not be loaded from Google Fonts.`,
+        where,
       );
       return;
     }
     const style = styleOf(name);
     addGoogle(name, style);
     apply(name, style);
-    setLink('');
+    if (where === 'link') setLink('');
     setChoices([]);
   };
 
@@ -152,21 +181,20 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
     setError(null);
     setStatus('');
     if (result.error !== null) {
-      setLinkError(result.error);
+      fail(result.error, 'link');
       return;
     }
-    setLinkError(undefined);
     const [first, ...others] = result.value;
     if (others.length > 0) {
       setChoices(result.value);
       setStatus(`This link has ${result.value.length} fonts. Choose one below.`);
-    } else if (first) void chooseGoogle(first);
+    } else if (first) void chooseGoogle(first, 'link');
   };
 
   const choose = (name: string) => {
     if (builtInFont(name)) apply(name);
     else if (fonts.files.has(name)) apply(name);
-    else if (fonts.memos.get(name)?.source === 'google') void chooseGoogle(name);
+    else if (fonts.memos.get(name)?.source === 'google') void chooseGoogle(name, name);
     else files.current?.pick(name);
   };
 
@@ -197,8 +225,12 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
     family !== '' &&
     !fonts.files.has(family) &&
     memo?.source !== 'google' &&
-    (memo ? !builtInFont(family) : origin === 'unknown');
-  const googleFailed = memo?.source === 'google' && fonts.google.get(family) === 'failed';
+    (memo ? !builtInFont(family) : origin === 'unknown') &&
+    !isInstalled(family);
+  const googleFailed =
+    memo?.source === 'google' &&
+    (fonts.google.get(family) === 'failed' ||
+      (retrying === family && fonts.google.get(family) === 'loading'));
   const currentStyle: FontStyle =
     fallback.at(-1) === 'serif'
       ? 'serif'
@@ -237,45 +269,51 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
         )}
       </div>
 
-      {missing && (
-        <Alert
-          tone="warning"
-          title={`This browser does not have ${family}`}
-          action={
-            checkFontName(family) ? undefined : (
-              <div className="font-actions">
-                <Button size="sm" variant="outline" onClick={() => files.current?.pick(family)}>
-                  Add the font file
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => void chooseGoogle(family)}>
-                  Get it from Google Fonts
-                </Button>
-              </div>
-            )
-          }
-        >
-          This set uses it, but Token Studio has no copy of it here, so the preview may show another
-          font.
-        </Alert>
-      )}
-      {googleFailed && (
-        <Alert
-          tone="warning"
-          title={`${family} did not load from Google Fonts`}
-          action={
-            <Button size="sm" variant="outline" onClick={() => void chooseGoogle(family)}>
-              Try again
-            </Button>
-          }
-        >
-          The preview shows a similar font for now.
-        </Alert>
-      )}
-      {error && (
-        <Alert key={error.key} tone="danger" announce="assertive">
-          {error.text}
-        </Alert>
-      )}
+      <div ref={notices} className="font-notices">
+        {missing && (
+          <Alert
+            tone="warning"
+            title={`This browser does not have ${family}`}
+            action={
+              checkFontName(family) ? undefined : (
+                <div className="font-actions">
+                  <Button size="sm" variant="outline" onClick={() => files.current?.pick(family)}>
+                    Add the font file
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void chooseGoogle(family, 'notice')}
+                  >
+                    Get it from Google Fonts
+                  </Button>
+                </div>
+              )
+            }
+          >
+            This set uses it, but Token Studio has no copy of it here, so the preview may show
+            another font.
+          </Alert>
+        )}
+        {googleFailed && (
+          <Alert
+            tone="warning"
+            title={`${family} did not load from Google Fonts`}
+            action={
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void chooseGoogle(family, 'notice')}
+              >
+                Try again
+              </Button>
+            }
+          >
+            The preview shows a similar font for now.
+          </Alert>
+        )}
+        {error?.where === 'notice' && <FailureAlert key={error.key} text={error.text} />}
+      </div>
       <p role="status" className="font-status">
         {status}
       </p>
@@ -309,11 +347,14 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
                 family={cardFamily(name)}
                 checked={name === family}
                 onChoose={() => choose(name)}
+                failure={error?.where === name ? error : null}
                 note={
                   !file
                     ? loading
                       ? 'Google Fonts · loading…'
-                      : 'Google Fonts'
+                      : fonts.google.get(name) === 'failed'
+                        ? 'Google Fonts · did not load'
+                        : 'Google Fonts'
                     : absent
                       ? 'Your file · not in this browser'
                       : 'Your file'
@@ -343,39 +384,59 @@ export function FontPanel({ document, onChange }: FontPanelProps) {
         </fieldset>
       )}
 
-      <form className="font-section" onSubmit={submitLink} noValidate>
-        <h4>Google Fonts</h4>
-        <TextField
-          label="Link or name of a font"
-          description="Paste a link from fonts.google.com, or type a name such as Lora. When you load it, your browser contacts Google, which sees your IP address."
-          error={linkError}
-          value={link}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) => {
-            setLink(event.target.value);
-            setLinkError(undefined);
-          }}
-        />
-        <Button type="submit" variant="outline" loading={busy}>
-          {busy ? 'Loading…' : 'Load font'}
-        </Button>
-        {choices.length > 0 && (
-          <fieldset className="font-choices">
-            <legend>Which font?</legend>
-            {choices.map((name) => (
-              <Button
-                key={name}
-                size="sm"
-                variant="outline"
-                onClick={() => void chooseGoogle(name)}
-              >
-                Use {name}
-              </Button>
-            ))}
-          </fieldset>
-        )}
-      </form>
+      <details
+        ref={linkSection}
+        className="font-disclosure"
+        onToggle={(event) => {
+          if (event.currentTarget.open) return;
+          // Closing puts away what was open there, so nothing is left unseen.
+          setChoices([]);
+          setError((current) => (current?.where === 'link' ? null : current));
+        }}
+      >
+        <summary>
+          <h4>Google Fonts</h4>
+        </summary>
+        <form className="font-section" onSubmit={submitLink} noValidate>
+          <TextField
+            label="Link or name of a font"
+            description="Paste a link from fonts.google.com, or type a name such as Lora. When you load it, your browser contacts Google, which sees your IP address."
+            error={
+              error?.where === 'link' ? (
+                // Appears with its text, so it is read once, and stays as the field's description.
+                <span key={error.key} role="alert">
+                  {error.text}
+                </span>
+              ) : undefined
+            }
+            value={link}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => {
+              setLink(event.target.value);
+              setError((current) => (current?.where === 'link' ? null : current));
+            }}
+          />
+          <Button type="submit" variant="outline" loading={busy}>
+            {busy ? 'Loading…' : 'Load font'}
+          </Button>
+          {choices.length > 0 && (
+            <fieldset ref={choiceList} className="font-choices">
+              <legend>Which font?</legend>
+              {choices.map((name) => (
+                <Button
+                  key={name}
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void chooseGoogle(name, 'link')}
+                >
+                  Use {name}
+                </Button>
+              ))}
+            </fieldset>
+          )}
+        </form>
+      </details>
 
       <AddFontFile
         ref={files}
@@ -392,6 +453,7 @@ function FontCard({
   family,
   checked,
   note,
+  failure,
   onChoose,
   children,
 }: {
@@ -400,6 +462,7 @@ function FontCard({
   family: string;
   checked: boolean;
   note?: string;
+  failure?: Failure | null;
   onChoose: () => void;
   children?: ReactNode;
 }) {
@@ -427,8 +490,17 @@ function FontCard({
           </span>
         )}
       </label>
+      {failure && <FailureAlert key={failure.key} text={failure.text} />}
       {children && <div className="font-actions">{children}</div>}
     </div>
+  );
+}
+
+function FailureAlert({ text }: { text: string }) {
+  return (
+    <Alert tone="danger" announce="assertive">
+      {text}
+    </Alert>
   );
 }
 
@@ -467,6 +539,7 @@ function AddFontFile({
   const [warning, setWarning] = useState('');
   const [status, setStatus] = useState('');
   const [over, setOver] = useState(false);
+  const section = useRef<HTMLDetailsElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   /** The name asked for when the chooser was opened from a font that exists. */
@@ -479,6 +552,8 @@ function AddFontFile({
     () => ({
       pick: (family) => {
         wanted.current = family;
+        // Open first: nothing in a closed section can take the focus.
+        if (section.current) section.current.open = true;
         input.current?.focus();
         input.current?.click();
       },
@@ -497,8 +572,14 @@ function AddFontFile({
     return () => element?.removeEventListener('cancel', forget);
   }, []);
 
+  // A file can finish loading, or fail, after the section was closed.
+  useEffect(() => {
+    if ((pending || error) && section.current) section.current.open = true;
+  }, [pending, error]);
+
   useEffect(() => {
     if (!pending) return;
+    if (section.current) section.current.open = true;
     document.fonts.add(pending.face);
     nameInput.current?.focus();
     return () => void document.fonts.delete(pending.face);
@@ -564,6 +645,8 @@ function AddFontFile({
     const style = fonts.memos.get(family)?.style ?? guessFontStyle(family);
     try {
       const { kept } = await addFile(family, pending.format, pending.bytes, style);
+      // The button that was pressed is about to go away.
+      input.current?.focus();
       setPending(null);
       if (!kept)
         setWarning(
@@ -583,46 +666,106 @@ function AddFontFile({
 
   return (
     <div className="font-section">
-      <h4>Your own file</h4>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is extra. The input inside does the same with the keyboard. */}
-      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the same. */}
-      <div
-        className="font-drop"
-        data-over={over || undefined}
-        onDragEnter={drag}
-        onDragOver={drag}
-        onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: opening for a dragged file is extra. The summary does it with the keyboard. */}
+      <details
+        ref={section}
+        className="font-disclosure"
+        onDragEnter={(event) => {
+          if (event.dataTransfer.types.includes('Files')) event.currentTarget.open = true;
         }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setOver(false);
-          void read(event.dataTransfer.files[0]);
+        onToggle={(event) => {
+          if (event.currentTarget.open) return;
+          // Closing puts away what was open there, so nothing is left unseen.
+          if (pending) setStatus('The file was not added.');
+          setPending(null);
+          setError(null);
+          setNameError(undefined);
         }}
       >
-        <label htmlFor={`${id}-file`}>Choose a font file, or drop it here</label>
-        <input
-          ref={input}
-          id={`${id}-file`}
-          type="file"
-          accept={ACCEPT}
-          aria-describedby={`${id}-help`}
-          onChange={(event) => {
-            void read(event.target.files?.[0]);
-            // So the same file can be chosen again.
-            event.target.value = '';
-          }}
-        />
-        <p id={`${id}-help`} className="font-note">
-          woff2, woff, ttf or otf, up to {MAX_MEGABYTES} MB. The file stays in this browser and is
-          never sent anywhere. On another device you need to add it again.
-        </p>
-      </div>
-      {error && (
-        <Alert key={error.key} tone="danger" announce="assertive">
-          {error.text}
-        </Alert>
-      )}
+        <summary>
+          <h4>Your own file</h4>
+        </summary>
+        <div className="font-section">
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping is extra. The input inside does the same with the keyboard. */}
+          {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the same. */}
+          <div
+            className="font-drop"
+            data-over={over || undefined}
+            onDragEnter={drag}
+            onDragOver={drag}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setOver(false);
+              void read(event.dataTransfer.files[0]);
+            }}
+          >
+            <label htmlFor={`${id}-file`}>Choose a font file, or drop it here</label>
+            <input
+              ref={input}
+              id={`${id}-file`}
+              type="file"
+              accept={ACCEPT}
+              aria-describedby={`${id}-help`}
+              onChange={(event) => {
+                void read(event.target.files?.[0]);
+                // So the same file can be chosen again.
+                event.target.value = '';
+              }}
+            />
+            <p id={`${id}-help`} className="font-note">
+              woff2, woff, ttf or otf, up to {MAX_MEGABYTES} MB. The file stays in this browser and
+              is never sent anywhere. On another device you need to add it again.
+            </p>
+          </div>
+          {error && (
+            <Alert key={error.key} tone="danger" announce="assertive">
+              {error.text}
+            </Alert>
+          )}
+          {pending && (
+            <form className="font-pending" onSubmit={submit} noValidate>
+              <p
+                className="font-specimen"
+                aria-hidden="true"
+                style={{ fontFamily: `"${PREVIEW}", sans-serif` }}
+              >
+                {SAMPLE_TEXT}
+              </p>
+              <TextField
+                ref={nameInput}
+                label="Name of this font"
+                description={`From ${pending.fileName}.`}
+                error={nameError}
+                value={name}
+                autoComplete="off"
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setNameError(undefined);
+                }}
+              />
+              <div className="font-actions">
+                <Button type="submit">
+                  {fonts.files.has(name.trim()) ? 'Replace and use' : 'Use this font'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    input.current?.focus();
+                    setPending(null);
+                    setNameError(undefined);
+                    setStatus('The file was not added.');
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </details>
       {warning && (
         <Alert tone="warning" announce="polite">
           {warning}
@@ -631,45 +774,6 @@ function AddFontFile({
       <p role="status" className="font-status">
         {status}
       </p>
-      {pending && (
-        <form className="font-pending" onSubmit={submit} noValidate>
-          <p
-            className="font-specimen"
-            aria-hidden="true"
-            style={{ fontFamily: `"${PREVIEW}", sans-serif` }}
-          >
-            {SAMPLE_TEXT}
-          </p>
-          <TextField
-            ref={nameInput}
-            label="Name of this font"
-            description={`From ${pending.fileName}.`}
-            error={nameError}
-            value={name}
-            autoComplete="off"
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-          />
-          <div className="font-actions">
-            <Button type="submit">
-              {fonts.files.has(name.trim()) ? 'Replace and use' : 'Use this font'}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                input.current?.focus();
-                setPending(null);
-                setNameError(undefined);
-                setStatus('The file was not added.');
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
     </div>
   );
 }

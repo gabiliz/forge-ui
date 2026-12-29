@@ -20,13 +20,41 @@
 }
 
 .font-panel h4 {
+  display: inline;
   font-size: var(--forge-font-size-sm);
+}
+
+.font-notices {
+  display: grid;
+  gap: var(--forge-space-3);
+}
+
+.font-notices:empty {
+  display: none;
+}
+
+.font-disclosure {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--forge-color-border-default);
+}
+
+.font-disclosure > summary {
+  padding-block: var(--forge-space-3);
+  cursor: pointer;
+}
+
+.font-disclosure > summary:focus-visible {
+  outline: 2px solid var(--forge-color-border-focus);
+  /* Inside, so a container that clips does not cut it. */
+  outline-offset: -2px;
+}
+
+.font-card > [data-tone] {
+  margin: 0 var(--forge-space-2) var(--forge-space-2);
 }
 
 .font-section {
   justify-items: start;
-  padding-block-start: var(--forge-space-4);
-  border-block-start: 1px solid var(--forge-color-border-default);
 }
 
 .font-section > * {

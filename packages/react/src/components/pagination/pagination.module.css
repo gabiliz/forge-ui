@@ -31,8 +31,10 @@
     cursor: pointer;
   }
 
-  .control:hover {
-    background-color: var(--forge-color-bg-subtle);
+  @media (hover: hover) and (pointer: fine) {
+    .control:hover {
+      background-color: var(--forge-color-bg-subtle);
+    }
   }
 
   .control:focus-visible {

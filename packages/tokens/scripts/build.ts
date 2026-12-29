@@ -1,6 +1,6 @@
 /**
  * Compiles the DTCG token source into:
- *   dist/css/core.css            primitives (palette, space, radius, type, shadow) on :root
+ *   dist/css/core.css            primitives (palette, space, radius, type, shadow, motion) on :root
  *   dist/css/themes/<name>.css   semantic color tokens for one theme
  *   dist/css/tokens.css          everything above in one file (the default `@gabiliz/forge-tokens/css` entry)
  *   dist/js/*                    TS constants: raw core values + `vars` (CSS variable references)

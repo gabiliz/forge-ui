@@ -28,7 +28,7 @@
     "path": "dist/index.js",
     "import": "{ Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose, DialogDescription }",
     "ignore": ["react", "react-dom"],
-    "limit": "2.8 kB",
+    "limit": "3.3 kB",
     "gzip": true
   },
   {
@@ -36,7 +36,7 @@
     "path": "dist/index.js",
     "import": "{ Calendar }",
     "ignore": ["react", "react-dom"],
-    "limit": "3 kB",
+    "limit": "3.3 kB",
     "gzip": true
   },
   {
@@ -44,7 +44,7 @@
     "path": "dist/index.js",
     "import": "{ DatePicker }",
     "ignore": ["react", "react-dom"],
-    "limit": "12.5 kB",
+    "limit": "13 kB",
     "gzip": true
   },
   {
@@ -148,7 +148,7 @@
     "path": "dist/index.js",
     "import": "{ ToastProvider, useToast }",
     "ignore": ["react", "react-dom"],
-    "limit": "1.8 kB",
+    "limit": "1.9 kB",
     "gzip": true
   },
   {

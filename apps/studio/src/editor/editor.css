@@ -509,6 +509,41 @@
   }
 }
 
+/* Save dialog */
+.save-changes {
+  display: grid;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+}
+
+.save-changes h3 {
+  margin: 0;
+  font-size: var(--forge-font-size-sm);
+}
+
+.save-changes ul {
+  display: grid;
+  gap: var(--forge-space-1);
+  margin: 0;
+  padding-inline-start: var(--forge-space-5);
+  font-size: var(--forge-font-size-sm);
+}
+
+.save-changes li {
+  overflow-wrap: anywhere;
+}
+
+.save-changes .swatch {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--forge-space-1);
+  vertical-align: -0.125em;
+}
+
+.save-change-name {
+  font-weight: var(--forge-font-weight-medium);
+}
+
 /* Shape */
 .shape {
   display: grid;

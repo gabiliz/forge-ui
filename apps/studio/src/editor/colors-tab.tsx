@@ -4,6 +4,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@gabiliz/forge-react/tabs';
 import { Textarea } from '@gabiliz/forge-react/textarea';
 import {
   activePalette,
+  currentColors,
   defaultPaletteValues,
   harmonies,
   PALETTES,
@@ -20,7 +21,7 @@ import { DEFAULTS } from './defaults.ts';
 import { Generator } from './generator.tsx';
 import { Group } from './group.tsx';
 import type { ChangeOptions } from './use-draft.ts';
-import { currentRoles, isInUse, isOffered, YourColors } from './your-colors.tsx';
+import { YourColors } from './your-colors.tsx';
 
 interface ColorsTabProps {
   document: TokenDocument;
@@ -42,10 +43,7 @@ export function ColorsTab({
   onOpenAdvanced,
 }: ColorsTabProps) {
   const suggested = useMemo(() => activePalette(document, DEFAULTS, PALETTES), [document]);
-  const chosenRoles = currentRoles(document, chosen);
-  const offered = chosen && chosenRoles && isOffered(chosen, chosenRoles) ? chosen : null;
-  const palette = offered ?? suggested ?? null;
-  const roles = currentRoles(document, palette);
+  const colors = useMemo(() => currentColors(document, DEFAULTS, chosen), [document, chosen]);
 
   const choose = (next: Palette, say?: string) =>
     onChange(
@@ -54,7 +52,7 @@ export function ColorsTab({
       say,
     );
 
-  if (!roles) {
+  if (!colors) {
     return (
       <Alert
         title="This set cannot use palettes"
@@ -69,19 +67,20 @@ export function ColorsTab({
     );
   }
 
+  const { palette, inUse } = colors;
   return (
     <>
       <Group
         title="Your colors"
         hint={
           palette?.name
-            ? `${isInUse(palette, roles, document) ? 'From' : 'Changed from'} ${palette.name}. Pick another of its colors for each use, or type your own.`
+            ? `${inUse ? 'From' : 'Changed from'} ${palette.name}. Pick another of its colors for each use, or type your own.`
             : undefined
         }
         changed={changed}
         onReset={onReset}
       >
-        <YourColors document={document} roles={roles} palette={palette} onChange={onChange} />
+        <YourColors document={document} roles={colors} palette={palette} onChange={onChange} />
       </Group>
 
       <section aria-labelledby="palettes-title" className="group">
@@ -119,14 +118,10 @@ export function ColorsTab({
           </TabPanel>
           {/* Kept, so the earlier results and the pasted text are there after a look at another tab. */}
           <TabPanel value="generate" keepMounted>
-            <Generator
-              inUse={palette && isInUse(palette, roles, document) ? palette : null}
-              roles={roles}
-              onUse={choose}
-            />
+            <Generator inUse={inUse ? palette : null} roles={colors} onUse={choose} />
           </TabPanel>
           <TabPanel value="color">
-            <FromColor document={document} main={roles.main} onPick={choose} />
+            <FromColor document={document} main={colors.main} onPick={choose} />
           </TabPanel>
           <TabPanel value="paste" keepMounted>
             <Paste onUse={choose} />

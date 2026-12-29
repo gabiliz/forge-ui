@@ -54,7 +54,37 @@ test('edit, preview, save, compare and release', async ({ page }) => {
   await expect(mainButton(page)).toHaveCSS('background-color', 'rgb(11, 92, 173)');
   await expect(saveButton).toHaveCSS('background-color', 'rgb(229, 174, 0)');
 
-  await save(page, 'Calmer accent');
+  await saveButton.click();
+  const dialog = page.getByRole('dialog');
+  const message = dialog.getByLabel('What changed?');
+  const list = dialog.getByRole('list', { name: 'Compared with the saved version' });
+  await expect(list).toHaveText('Main color: #2557d6 to #0b5cad');
+  await expect(message).toBeFocused();
+  await expect(message).toHaveValue('Main color #0b5cad');
+  await expect(message).toHaveAccessibleDescription(/You can change it/);
+  // The list is not part of what is read as the dialog opens.
+  await expect(dialog).toHaveAccessibleDescription(
+    'Your changes become a new version of this set.',
+  );
+
+  // The suggestion follows the changes, and is selected, so typing replaces it.
+  await page.keyboard.press('Escape');
+  await openTab(page, 'Shape');
+  await page.getByRole('radio', { name: 'Round' }).check();
+  await saveButton.click();
+  await expect(message).toHaveValue('Main color #0b5cad, round corners');
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(message).toBeFocused();
+  await page.keyboard.type('Calmer accent');
+  await expect(message).toHaveValue('Calmer accent');
+
+  // What was typed is never replaced.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Reset corners' }).click();
+  await saveButton.click();
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(message).toHaveValue('Calmer accent');
+  await message.press('Enter');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
   await expect(saveButton).toBeDisabled();
   await page.getByRole('link', { name: 'Release it' }).click();

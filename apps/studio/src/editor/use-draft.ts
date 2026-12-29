@@ -39,7 +39,7 @@ interface Snapshot {
   edits: Edits;
   /**
    * The palette chosen last. The tokens only hold two of its colors, so the others live here. Other
-   * edits can change the tokens after it, so `isOffered` and `isInUse` say if it still applies.
+   * edits can change the tokens after it, so `currentColors` says if it still applies.
    */
   palette: Palette | null;
 }
@@ -86,7 +86,7 @@ export function useDraft(setId: string, saved: TokenDocument) {
       changedAt: 0,
     };
   });
-  const { edits, palette, past, future } = state;
+  const { edits, palette, savedPalette, past, future } = state;
   // For callbacks that outlive the render that made them, such as the Undo of a toast.
   const latest = useRef<Snapshot>(state);
   latest.current = state;
@@ -145,6 +145,7 @@ export function useDraft(setId: string, saved: TokenDocument) {
     document,
     changes,
     palette,
+    savedPalette,
     setValues: useCallback(
       (values: Edits, { palette: chosen, ...options }: ChangeOptions) =>
         commit(

@@ -53,7 +53,8 @@ export function EditorPage() {
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
   const draft = useDraft(set.id, set.version.document);
-  const { edits, palette, document, changes, reset, discard, restore, removeSaved } = draft;
+  const { edits, palette, savedPalette, document, changes, reset, discard, restore, removeSaved } =
+    draft;
   const { toast, dismiss } = useToast();
   /** One at a time: with two, using the older one first would lose the newer edits. */
   const undoToast = useRef<number>(undefined);
@@ -305,6 +306,9 @@ function Editor({ set }: { set: TokenSet }) {
           )}
           <ExportDialog document={document} onFix={openProblems} />
           <SaveDialog
+            before={set.version.document}
+            after={document}
+            palettes={{ before: savedPalette, after: palette }}
             disabled={!valid || changes.length === 0}
             reasonId={reasonId}
             save={async (message) => {

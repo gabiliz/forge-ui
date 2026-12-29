@@ -298,8 +298,22 @@ test('the chosen palette is kept after a reload, a save and Undo', async ({ page
   await expect(yourColors(page).locator('.hint').first()).toHaveText(name ?? '');
   await expect(tint(page)).toHaveValue('#f3e0ec');
 
-  await save(page, 'Pasted');
+  // Saved with the suggested message, as it is.
+  await button(page, 'Save version').click();
+  const message = page.getByLabel('What changed?');
+  await expect(message).toHaveValue(/ palette$/);
+  const suggested = await message.inputValue();
+  expect(name).toContain(suggested.replace(/ palette$/, ''));
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(2);
+  await button(page, 'Save').click();
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  // The next version starts with a message of its own.
+  await openTab(page, 'Font');
+  await page.getByRole('radio', { name: 'Nunito' }).check();
+  await button(page, 'Save version').click();
+  await expect(message).toHaveValue('Font Nunito');
+  await page.keyboard.press('Escape');
+  await button(page, 'Undo font').click();
   await page.reload();
   await expect(alternatives.getByRole('button')).toHaveCount(4);
 

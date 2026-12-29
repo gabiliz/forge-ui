@@ -1,6 +1,7 @@
 import { Badge } from '@gabiliz/forge-react/badge';
 import { Button } from '@gabiliz/forge-react/button';
 import {
+  type ColorRoles,
   colorName,
   generatePalette,
   PALETTE_MOODS,
@@ -11,7 +12,6 @@ import {
 import { useMemo, useState } from 'react';
 import { Select } from '../select.tsx';
 import { LockIcon } from './icons.tsx';
-import type { CurrentRoles } from './your-colors.tsx';
 
 /** What `generatePalette` needs to give the same result again, for going back. */
 interface Result {
@@ -35,7 +35,7 @@ const describe = ({ name, mood, colors }: Palette) =>
 interface GeneratorProps {
   /** The palette chosen last, here or in another tab. */
   inUse: Palette | null;
-  roles: CurrentRoles;
+  roles: ColorRoles;
   onUse: (palette: Palette, say: string) => void;
 }
 

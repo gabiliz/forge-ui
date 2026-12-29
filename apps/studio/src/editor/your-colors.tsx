@@ -1,16 +1,13 @@
 import {
-  brandScale,
   brandValues,
+  type ColorRoles,
   colorName,
-  currentBrand,
-  currentTint,
   listTokens,
+  normalizeColor,
   type Palette,
   paletteValues,
   parseColor,
   type TokenDocument,
-  tintColor,
-  toHex,
 } from '@gabiliz/forge-shared';
 import { type ReactNode, useState } from 'react';
 import { ColorInput, type ColorSuggestion, SwatchButton } from './color-picker.tsx';
@@ -32,62 +29,9 @@ const SUGGESTIONS: ColorSuggestion[] = [
 
 const isSolid = (color: string) => parseColor(color)?.a === 1;
 
-/** The two colors a palette sets, as the document has them now. */
-export interface CurrentRoles {
-  main: string;
-  /** Null for the default grays, undefined for grays edited by hand. */
-  tint: string | null | undefined;
-}
-
-/** One spelling per color, so colors can be compared. */
-const normalize = (color: string) => {
-  const parsed = parseColor(color);
-  return parsed ? toHex(parsed) : color;
-};
-
-/**
- * True while the main color still comes from the palette or was chosen next to it. Its other colors
- * are only worth offering then: tokens also change by hand, by Undo or by someone else's version.
- */
-export const isOffered = (palette: Palette, roles: CurrentRoles): boolean =>
-  palette.roles.main === roles.main;
-
-/**
- * True when both colors in use are colors of the palette and no shade was edited by hand, so it can
- * be called the current one.
- */
-export const isInUse = (
-  { colors }: Palette,
-  { main, tint }: CurrentRoles,
-  document: TokenDocument,
-): boolean =>
-  colors.includes(main) &&
-  (tint === null || (tint !== undefined && colors.includes(tint))) &&
-  brandScale(main).colors.join() ===
-    scale(document, 'brand')
-      .map(({ color }) => color)
-      .join();
-
-/** Null for sets created before the brand palette existed. */
-export function currentRoles(
-  document: TokenDocument,
-  palette: Palette | null,
-): CurrentRoles | null {
-  const main = currentBrand(document);
-  if (main === null) return null;
-  const tint = currentTint(document, DEFAULTS);
-  // The grays only keep the hue. The palette knows which color it came from.
-  const source =
-    tint &&
-    [palette?.roles.tint, ...(palette?.colors ?? [])].find(
-      (color) => color && tintColor(color) === tint,
-    );
-  return { main, tint: source || tint };
-}
-
 interface YourColorsProps {
   document: TokenDocument;
-  roles: CurrentRoles;
+  roles: ColorRoles;
   palette: Palette | null;
   onChange: (values: Record<string, unknown>, options: ChangeOptions) => void;
 }
@@ -96,11 +40,11 @@ interface YourColorsProps {
 export function YourColors({ document, roles, palette, onChange }: YourColorsProps) {
   const { main, tint } = roles;
   const setRoles = (
-    { main: nextMain, tint: nextTint }: CurrentRoles,
+    { main: nextMain, tint: nextTint }: ColorRoles,
     label: string,
     key?: string,
   ) => {
-    const next = { main: normalize(nextMain), tint: nextTint && normalize(nextTint) };
+    const next = { main: normalizeColor(nextMain), tint: nextTint && normalizeColor(nextTint) };
     onChange(
       next.tint === undefined
         ? brandValues(document, next.main)

@@ -14,7 +14,7 @@ Every choice goes into the unsaved edits and shows in the preview right away. No
 
 Unsaved edits and the chosen palette stay in this browser (`localStorage`), so they survive a reload but do not follow you to another device. The tokens only store two colors of a palette, the main color and the tint of the grays. The others are there to pick from.
 
-A version with failing contrast cannot be saved. The toolbar opens the list of problems, each with a sample and, when there is one, a fix.
+A version with failing contrast cannot be saved. The toolbar opens the list of problems, each with a sample and, when there is one, a fix. The Save dialog lists what changed and suggests a message from it.
 
 ## Fonts
 

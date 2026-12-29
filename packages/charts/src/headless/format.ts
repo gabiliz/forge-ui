@@ -41,12 +41,18 @@ export function numberFormatters(
   // 12,500 becomes 12.5K, unless the ticks are so close that they would all read the same.
   const unit = 1000 ** Math.floor(Math.log10(Math.max(1, max)) / 3);
   const compact = max >= 10_000 && step / unit >= 0.01;
-  const axis = new Intl.NumberFormat(locale, {
-    ...(compact && { notation: 'compact' as const }),
-    minimumFractionDigits: 0,
-    maximumFractionDigits: compact ? 2 : digits,
-    ...format,
-  });
+  // `Intl` throws when the maximum is below the minimum, so the automatic one gives way.
+  const most = Math.max(compact ? 2 : digits, format?.minimumFractionDigits ?? 0);
+  // `roundingIncrement` only works with the digits that it was given with.
+  const automatic: Intl.NumberFormatOptions =
+    (format?.roundingIncrement ?? 1) !== 1
+      ? {}
+      : {
+          ...(compact && { notation: 'compact' }),
+          minimumFractionDigits: 0,
+          maximumFractionDigits: most,
+        };
+  const axis = new Intl.NumberFormat(locale, { ...automatic, ...format });
   // The default is at most 3 decimals, which would show a small value as 0.
   const value = new Intl.NumberFormat(
     locale,

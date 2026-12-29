@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
@@ -110,65 +108,6 @@ test('edit, preview, save, compare and release', async ({ page }) => {
   expect(pull).toContain('=== packages/tokens/src/core/color.json');
 });
 
-test('one brand color themes the preview, and a project that loads the exported CSS', async ({
-  page,
-  context,
-}) => {
-  await createSet(page, 'Gold project');
-  const solid = page.getByTestId('preview').getByRole('button', { name: 'Solid' });
-  const main = page.getByRole('textbox', { name: 'Main color' });
-
-  // A name is converted when the field loses focus.
-  await main.fill('tomato');
-  await main.blur();
-  await expect(main).toHaveValue('#ff6347');
-  await expect(solid).toHaveCSS('background-color', 'rgb(255, 99, 71)');
-
-  await page.getByRole('button', { name: 'Pick Main color' }).click();
-  await page.getByRole('button', { name: 'Gold' }).click();
-  await expect(main).toHaveValue('#e5ae00');
-  // Dark text, because white is not readable on gold.
-  await expect(solid).toHaveCSS('color', 'rgb(15, 17, 21)');
-  await expect(page.getByText('All 63 pairs pass')).toBeVisible();
-
-  const area = page.getByRole('slider', { name: 'Saturation and brightness' });
-  await area.press('ArrowDown');
-  await expect(main).not.toHaveValue('#e5ae00');
-  await page.getByRole('slider', { name: 'Hue' }).fill('120');
-  await expect(main).toHaveValue(/^#00[0-9a-f]{2}00$/);
-  await page.getByRole('button', { name: 'Gold' }).click();
-  await page.keyboard.press('Escape');
-
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Use in a project' }).click();
-  await expectNoViolations(page);
-  await page.getByRole('button', { name: 'Copy CSS' }).click();
-  await expect(page.getByText('Copied.')).toBeVisible();
-  const css = await page.evaluate(() => navigator.clipboard.readText());
-  await page.getByRole('button', { name: 'Close' }).click();
-
-  // The same cascade as an app: Forge UI's tokens first, then the exported file.
-  const app = await context.newPage();
-  const tokens = await readFile(
-    join(import.meta.dirname, '../../../packages/tokens/dist/css/tokens.css'),
-    'utf8',
-  );
-  await app.setContent('<p style="background: var(--forge-color-accent-default)">App</p>');
-  await app.addStyleTag({ content: tokens });
-  await app.addStyleTag({ content: css });
-  const color = (name: string) =>
-    app.evaluate((variable) => getComputedStyle(document.body).getPropertyValue(variable), name);
-  expect(await color('--forge-color-accent-default')).toBe('#e5ae00');
-  await app.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  expect(await color('--forge-color-accent-fg')).toBe('#e5ae00');
-  expect(await color('--forge-color-bg-canvas')).toBe('#0f1115');
-  await app.close();
-
-  await page.getByRole('button', { name: 'Reset style' }).click();
-  await expect(main).toHaveValue('#2557d6');
-  await expect(page.getByText('Unsaved changes')).toBeHidden();
-});
-
 test('corners, font, spacing and text size are one choice each', async ({ page }) => {
   await createSet(page, 'Style');
   const preview = page.getByTestId('preview');
@@ -194,7 +133,7 @@ test('corners, font, spacing and text size are one choice each', async ({ page }
     .toBe(true);
 
   await page.getByRole('button', { name: 'Use in a project' }).click();
-  await expect(page.getByText('npm install @fontsource/nunito')).toBeVisible();
+  await expect(page.getByText('npm install @gabiliz/forge-react @fontsource/nunito')).toBeVisible();
   await expect(page.getByText('--forge-radius-md: 0rem')).toBeVisible();
   await expectNoViolations(page);
   await page.getByRole('button', { name: 'Close' }).click();

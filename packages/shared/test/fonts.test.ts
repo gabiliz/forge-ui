@@ -189,7 +189,18 @@ describe('fontOrigin', () => {
     expect(fontOrigin(family, sources)).toEqual(origin);
   });
 
+  it('says whether an own file is variable, when the source says', () => {
+    expect(fontOrigin('Lora', { Lora: { format: 'ttf', variable: true } })).toEqual({
+      kind: 'file',
+      format: 'ttf',
+      variable: true,
+    });
+  });
+
   it('ignores values it does not know, because they come from browser storage', () => {
+    expect(fontOrigin('Lora', { Lora: { format: 'exe' } } as unknown as FontSources)).toEqual({
+      kind: 'unknown',
+    });
     expect(fontOrigin('Lora', { Lora: 'exe' } as unknown as FontSources)).toEqual({
       kind: 'unknown',
     });

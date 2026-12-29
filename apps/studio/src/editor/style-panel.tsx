@@ -5,14 +5,14 @@ import {
   currentBrand,
   listTokens,
   parseColor,
-  SANS_FONT,
   type StyleOption,
   type TokenChange,
   type TokenDocument,
 } from '@gabiliz/forge-shared';
-import { type CSSProperties, type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 import { ColorInput, type ColorSuggestion } from './color-picker.tsx';
 import { STYLE } from './defaults.ts';
+import { FontPanel } from './font-panel.tsx';
 
 const SUGGESTIONS: ColorSuggestion[] = [
   { name: 'Red', color: '#dc2626' },
@@ -68,12 +68,7 @@ export function StylePanel({ document, changes, onChange, onReset }: StylePanelP
           />
         )}
       />
-      <OptionPicker
-        {...picker}
-        legend="Font"
-        options={STYLE.font}
-        optionStyle={({ values }) => ({ fontFamily: (values[SANS_FONT] as string[]).join(', ') })}
-      />
+      <FontPanel document={document} onChange={onChange} />
       <OptionPicker {...picker} legend="Spacing" options={STYLE.spacing} />
       <OptionPicker {...picker} legend="Text size" options={STYLE.textSize} />
       {changed.length > 0 && (
@@ -131,12 +126,10 @@ function OptionPicker({
   legend,
   options,
   sample,
-  optionStyle,
 }: FieldProps & {
   legend: string;
   options: readonly StyleOption[];
   sample?: (option: StyleOption) => ReactNode;
-  optionStyle?: (option: StyleOption) => CSSProperties;
 }) {
   const name = useId();
   const active = activeOption(document, options);
@@ -147,7 +140,7 @@ function OptionPicker({
         {!active && <span className="muted"> (custom)</span>}
       </legend>
       {options.map((option) => (
-        <label key={option.name} className="option" style={optionStyle?.(option)}>
+        <label key={option.name} className="option">
           <input
             type="radio"
             name={name}

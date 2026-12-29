@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { keepFocus } from '../../primitives/keep-focus.js';
 import { isPrintable, nextEnabled, useTypeahead } from '../../primitives/list-navigation.js';
+import { useLeaving } from '../../primitives/presence.js';
 import { RequiredInput } from '../../primitives/required-input.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import fieldStyles from '../text-field/text-field.module.css';
@@ -83,7 +84,8 @@ export function Select({
   });
   const selectedIndex = items.findIndex((item) => item.value === value);
 
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = !useLeaving() && isOpen;
   const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);

@@ -2,6 +2,7 @@
 
 import { useControllableState, useFocusTrap, useOutsidePointerDown } from '@gabiliz/forge-hooks';
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
+import { useLeaving } from '../../primitives/presence.js';
 import { RequiredInput } from '../../primitives/required-input.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import { useLocale } from '../../primitives/use-environment.js';
@@ -76,7 +77,8 @@ function PickerField({
   const errorId = error ? `${id}-error` : undefined;
   // `aria-required` is not allowed on a button, so the description says it.
   const requiredId = required ? `${id}-required` : undefined;
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = !useLeaving() && isOpen;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const { setAnchor, setPopup, popupStyle } = useAnchoredPosition({ open });

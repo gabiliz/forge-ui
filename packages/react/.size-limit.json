@@ -4,7 +4,7 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "26.7 kB",
+    "limit": "27.1 kB",
     "gzip": true
   },
   {
@@ -28,7 +28,7 @@
     "path": "dist/index.js",
     "import": "{ Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose, DialogDescription }",
     "ignore": ["react", "react-dom"],
-    "limit": "3.3 kB",
+    "limit": "3.5 kB",
     "gzip": true
   },
   {
@@ -92,7 +92,7 @@
     "path": "dist/index.js",
     "import": "{ Popover, PopoverTrigger, PopoverContent, PopoverClose }",
     "ignore": ["react", "react-dom"],
-    "limit": "10.3 kB",
+    "limit": "10.5 kB",
     "gzip": true
   },
   {
@@ -148,7 +148,7 @@
     "path": "dist/index.js",
     "import": "{ ToastProvider, useToast }",
     "ignore": ["react", "react-dom"],
-    "limit": "1.9 kB",
+    "limit": "2.5 kB",
     "gzip": true
   },
   {

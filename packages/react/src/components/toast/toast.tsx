@@ -3,14 +3,18 @@
 import {
   createContext,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { Portal } from '../../primitives/portal.js';
+import { presenceProps, useExit } from '../../primitives/presence.js';
+import motion from '../../primitives/presence.module.css';
 import { useDocumentHidden } from '../../primitives/use-environment.js';
 import { Button } from '../button/button.js';
 import styles from './toast.module.css';
@@ -31,6 +35,59 @@ export interface ToastOptions {
 
 interface ToastEntry extends ToastOptions {
   id: number;
+  /** Dismissed, and still fading. */
+  leaving?: boolean;
+}
+
+/** Puts on screen the first `limit` toasts, and the ones that are leaving, which do not count. */
+function getVisible(toasts: ToastEntry[], limit: number) {
+  let count = 0;
+  return toasts.filter((entry) => entry.leaving || count++ < limit);
+}
+
+/** From the bottom of the region, which does not move, to the bottom of the toast. */
+const getPlace = (toast: HTMLElement) => {
+  const region = toast.offsetParent as HTMLElement | null;
+  return (region?.offsetHeight ?? 0) - toast.offsetTop - toast.offsetHeight;
+};
+
+/**
+ * Lets the toasts that stay glide to their new place. Call `before` ahead of a change of the list.
+ * Each change adds an animation on top of the ones that run, so nothing jumps when several follow.
+ */
+function useGlide(listRef: RefObject<HTMLElement | null>) {
+  const places = useRef(new Map<HTMLElement, number>());
+
+  useLayoutEffect(() => {
+    if (!listRef.current || !places.current.size) return;
+    // The list only has a transition to tell the duration and the curve. It has none with reduced
+    // motion.
+    const { transitionDuration, transitionTimingFunction: easing } = getComputedStyle(
+      listRef.current,
+    );
+    const duration = Number.parseFloat(transitionDuration) * 1000;
+    for (const [toast, place] of places.current) {
+      // It is out of the flow now, so it needs to be told where it was.
+      if (toast.dataset.state === 'closed') toast.style.insetBlockEnd = `${place}px`;
+      else {
+        const distance = getPlace(toast) - place;
+        if (distance && duration) {
+          toast.animate(
+            { transform: [`translateY(${distance}px)`, 'none'] },
+            { duration, easing, composite: 'add' },
+          );
+        }
+      }
+    }
+    places.current.clear();
+  });
+
+  return useCallback(() => {
+    for (const toast of listRef.current?.querySelectorAll<HTMLElement>(':scope > :not([inert])') ??
+      []) {
+      places.current.set(toast, getPlace(toast));
+    }
+  }, [listRef]);
 }
 
 export interface ToastApi {
@@ -70,19 +127,35 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
   /** What had the focus before it moved into the toasts. */
   const returnFocus = useRef<HTMLElement | null>(null);
 
-  const dismiss = useCallback((id: number) => {
-    setToasts((current) => current.filter((entry) => entry.id !== id));
-  }, []);
+  const listRef = useRef<HTMLDivElement>(null);
+  const beforeChange = useGlide(listRef);
+
+  const dismiss = useCallback(
+    (id: number) => {
+      beforeChange();
+      setToasts((current) => {
+        const visible = getVisible(current, limit);
+        return current.flatMap((entry) => {
+          if (entry.id !== id) return entry;
+          // One that still waits in the queue has nothing to fade.
+          return visible.includes(entry) ? { ...entry, leaving: true } : [];
+        });
+      });
+    },
+    [beforeChange, limit],
+  );
+  const remove = (id: number) => setToasts((current) => current.filter((entry) => entry.id !== id));
   const api = useMemo<ToastApi>(
     () => ({
       toast: (options) => {
         const id = nextId.current++;
+        beforeChange();
         setToasts((current) => [...current, { ...options, id }]);
         return id;
       },
       dismiss,
     }),
-    [dismiss],
+    [beforeChange, dismiss],
   );
 
   const close = (id: number) => {
@@ -117,8 +190,8 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
           }}
         >
           {/* Always in the page: screen readers only announce changes to regions they already know. */}
-          <div aria-live="polite" aria-relevant="additions" className={styles.list}>
-            {toasts.slice(0, limit).map((entry) => (
+          <div ref={listRef} aria-live="polite" aria-relevant="additions" className={styles.list}>
+            {getVisible(toasts, limit).map((entry) => (
               <Toast
                 key={entry.id}
                 entry={entry}
@@ -126,6 +199,7 @@ export function ToastProvider({ children, limit = 3, labels }: ToastProviderProp
                 dismissLabel={labels?.dismiss ?? 'Dismiss'}
                 onClose={() => close(entry.id)}
                 onTimeout={() => dismiss(entry.id)}
+                onExited={() => remove(entry.id)}
               />
             ))}
           </div>
@@ -141,27 +215,35 @@ interface ToastItemProps {
   dismissLabel: string;
   onClose: () => void;
   onTimeout: () => void;
+  onExited: () => void;
 }
 
-function Toast({ entry, paused, dismissLabel, onClose, onTimeout }: ToastItemProps) {
-  const { title, description, tone = 'default', action } = entry;
+function Toast({ entry, paused, dismissLabel, onClose, onTimeout, onExited }: ToastItemProps) {
+  const { title, description, tone = 'default', action, leaving = false } = entry;
   const duration = entry.duration === undefined ? (action ? null : 5000) : entry.duration;
   const remaining = useRef(duration);
   const latestTimeout = useRef(onTimeout);
   latestTimeout.current = onTimeout;
+  const ref = useRef<HTMLDivElement>(null);
+  useExit(leaving, ref, onExited);
 
   useEffect(() => {
-    if (paused || remaining.current === null) return;
+    if (paused || leaving || remaining.current === null) return;
     const start = Date.now();
     const timer = setTimeout(() => latestTimeout.current(), remaining.current);
     return () => {
       clearTimeout(timer);
       if (remaining.current !== null) remaining.current -= Date.now() - start;
     };
-  }, [paused]);
+  }, [paused, leaving]);
 
   return (
-    <div className={styles.toast} data-tone={tone}>
+    <div
+      {...presenceProps(!leaving)}
+      ref={ref}
+      className={`${motion.presence} ${styles.toast}`}
+      data-tone={tone}
+    >
       <div className={styles.text}>
         <p className={styles.title}>{title}</p>
         {description && <p className={styles.description}>{description}</p>}

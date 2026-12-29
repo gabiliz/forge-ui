@@ -1,0 +1,39 @@
+@layer forge.components {
+  /* Without specificity, so each component can set its own. They are declared on the element, or a
+     popover inside a dialog would inherit the values of the dialog. */
+  :where(.presence) {
+    --_enter: var(--forge-motion-duration-popup-enter);
+    --_exit: var(--forge-motion-duration-popup-exit);
+    --_from: scale(0.97);
+  }
+
+  .presence {
+    transition:
+      opacity var(--_enter) var(--forge-motion-easing-enter-exit),
+      transform var(--_enter) var(--forge-motion-easing-enter-exit);
+  }
+
+  .presence[data-state="closed"] {
+    opacity: 0;
+    transition-duration: var(--_exit);
+  }
+
+  @starting-style {
+    .presence {
+      opacity: 0;
+    }
+  }
+
+  /* No transform at rest: it would make this the containing block of the popups inside it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .presence[data-state="closed"] {
+      transform: var(--_from);
+    }
+
+    @starting-style {
+      .presence {
+        transform: var(--_from);
+      }
+    }
+  }
+}

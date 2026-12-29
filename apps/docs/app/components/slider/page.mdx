@@ -1,0 +1,40 @@
+# Slider
+
+Picks one number from a range by dragging a thumb or with the keyboard.
+
+<Example name="slider-basic" />
+
+It is a native `<input type="range">`, so keyboard, touch, forms and right-to-left come from the browser. It follows the [APG slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) with one thumb. Use `value` with `onValueChange` to control it, or `defaultValue`.
+
+Pair it with a number field when people need an exact value from a large range.
+
+## The value
+
+The value shows next to the label. `formatValue` writes it with its unit, and the same text goes to `aria-valuetext`, so screen readers say "40%" and not "40".
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Arrow Right, Arrow Up | One step up. In right-to-left text, Arrow Left goes up. |
+| Arrow Left, Arrow Down | One step down |
+| Page Up, Page Down | A larger step |
+| Home, End | The smallest and largest values |
+
+## Track and thumb
+
+Set `--slider-track` and `--slider-thumb` on the slider or any element around it to paint them with another color or gradient:
+
+```css
+.hue {
+  --slider-track: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+```
+
+A background of your own needs 3:1 contrast with the page. In forced colors, system colors replace it.
+
+## Props
+
+Other props, including `ref`, go to the `<input>`. `className` goes to the element around the whole field.
+
+<PropsTable of="Slider" />

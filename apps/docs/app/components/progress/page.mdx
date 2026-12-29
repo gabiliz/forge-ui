@@ -1,0 +1,19 @@
+# Progress
+
+A bar that shows how far a task has got, or that it is still running.
+
+<Example name="progress-basic" />
+
+It is a native `<progress>`, which has the ARIA [`progressbar` role](https://www.w3.org/TR/wai-aria-1.2/#progressbar) and needs no attributes to report its value. A `<div role="progressbar">` would be easier to style, but would have to repeat what the element already does. The APG has no pattern for it.
+
+Leave out `value` when you don't know how much is left. The bar then shows moving stripes. With reduced motion the stripes stay still and fade slowly.
+
+## Name
+
+`label` is required: it says what is progressing. A value that changes is not announced on its own. When the task ends, say so in an [Alert](/components/alert) with `announce`, or in another status message.
+
+## Props
+
+Other props, including `ref`, go to the `<progress>`. `className` goes to the element around the label and the bar.
+
+<PropsTable of="Progress" />

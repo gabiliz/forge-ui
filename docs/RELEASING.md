@@ -26,7 +26,9 @@ npm only lets you configure trusted publishing on a package that already exists,
    git push --follow-tags
    ```
 
-4. On npmjs.com, open the settings of each of the three packages and add a trusted publisher: GitHub Actions, repository `gabiliz/forge-ui`, workflow `release.yml`.
+4. On npmjs.com, open the settings of each of the three packages and add a trusted publisher: GitHub Actions, repository `gabiliz/forge-ui`, workflow `release.yml`. Allow `npm publish`.
+
+   A new connection expires if nothing is published with it within 48 hours. When that happens, publishing that package fails with a 404. Add the connection again, then re-run the failed job of the release workflow: it skips the versions that are already on npm.
 5. On GitHub, under Settings → Actions → General, turn on "Allow GitHub Actions to create and approve pull requests".
 6. Turn the workflow on:
 

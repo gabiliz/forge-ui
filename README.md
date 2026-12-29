@@ -59,28 +59,32 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 
 | Import           |     Size |  Budget |
 | ---------------- | -------: | ------: |
+| `Badge`          |    142 B |   200 B |
+| `Card`           |    166 B |   220 B |
 | `Stack`          |    208 B |   250 B |
-| `TextField`      |    423 B |   500 B |
-| `Switch`         |    541 B |   600 B |
+| `TextField`      |    475 B |   530 B |
+| `Switch`         |    545 B |   600 B |
+| `Textarea`       |    546 B |   600 B |
 | `Button`         |    621 B |   650 B |
 | `ThemeProvider`  |    630 B |   700 B |
-| `Checkbox`       |    714 B |   800 B |
+| `Checkbox`       |    716 B |   800 B |
+| `Alert`          |    761 B |   850 B |
 | `Accordion`      |    854 B |   950 B |
 | `Pagination`     |    938 B |  1.1 kB |
 | `Tabs`           |  1.13 kB |  1.3 kB |
-| `RadioGroup`     |  1.14 kB |  1.3 kB |
+| `RadioGroup`     |  1.15 kB |  1.3 kB |
 | `Table`          |  1.88 kB |  2.1 kB |
 | `Toast`          |  2.45 kB |  2.5 kB |
-| `Calendar`       |  3.18 kB |  3.3 kB |
+| `Calendar`       |  3.19 kB |  3.3 kB |
 | `Dialog`         |   3.5 kB |  3.6 kB |
 | `Tooltip`        |  9.04 kB |  9.1 kB |
-| `Select`         | 10.04 kB | 10.6 kB |
+| `Select`         | 10.03 kB | 10.6 kB |
 | `Popover`        | 10.46 kB | 10.5 kB |
 | `Combobox`       | 10.51 kB | 11.2 kB |
 | `DropdownMenu`   | 10.64 kB | 11.3 kB |
 | `DatePicker`     | 13.02 kB | 13.1 kB |
-| Everything       | 27.17 kB | 27.2 kB |
-| Component styles |  4.83 kB |  5.5 kB |
+| Everything       | 27.87 kB |   28 kB |
+| Component styles |  5.25 kB |  5.5 kB |
 
 ## Development
 

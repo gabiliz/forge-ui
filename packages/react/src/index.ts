@@ -6,6 +6,8 @@ export {
   type AccordionItemProps,
   type AccordionProps,
 } from './components/accordion/accordion.js';
+export { Alert, type AlertLabels, type AlertProps } from './components/alert/alert.js';
+export { Badge, type BadgeProps } from './components/badge/badge.js';
 export { Button, type ButtonProps } from './components/button/button.js';
 export {
   Calendar,
@@ -20,6 +22,7 @@ export {
   today,
   toISODate,
 } from './components/calendar/index.js';
+export { Card, type CardOwnProps, type CardProps } from './components/card/card.js';
 export { Checkbox, type CheckboxProps } from './components/checkbox/checkbox.js';
 export {
   Combobox,
@@ -105,6 +108,7 @@ export {
   type TabsProps,
 } from './components/tabs/tabs.js';
 export { TextField, type TextFieldProps } from './components/text-field/text-field.js';
+export { Textarea, type TextareaProps } from './components/textarea/textarea.js';
 export {
   type ToastApi,
   type ToastOptions,
@@ -119,5 +123,6 @@ export { Portal, type PortalProps } from './primitives/portal.js';
 export { mergeProps, Slot, type SlotProps } from './primitives/slot.js';
 export { Stack, type StackOwnProps, type StackProps } from './primitives/stack.js';
 export { Text, type TextOwnProps, type TextProps } from './primitives/text.js';
+export type { Tone } from './primitives/tone.js';
 export { VisuallyHidden, type VisuallyHiddenProps } from './primitives/visually-hidden.js';
 export * from './theme/index.js';

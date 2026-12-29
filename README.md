@@ -70,16 +70,16 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | `Tabs`           |  1.13 kB |  1.3 kB |
 | `RadioGroup`     |  1.14 kB |  1.3 kB |
 | `Table`          |  1.88 kB |  2.1 kB |
-| `Toast`          |  2.41 kB |  2.5 kB |
+| `Toast`          |  2.45 kB |  2.5 kB |
 | `Calendar`       |  3.18 kB |  3.3 kB |
-| `Dialog`         |  3.46 kB |  3.5 kB |
+| `Dialog`         |   3.5 kB |  3.5 kB |
 | `Tooltip`        |  9.04 kB |  9.1 kB |
 | `Select`         | 10.04 kB | 10.6 kB |
-| `Popover`        | 10.42 kB | 10.5 kB |
+| `Popover`        | 10.46 kB | 10.5 kB |
 | `Combobox`       | 10.51 kB | 11.2 kB |
 | `DropdownMenu`   | 10.64 kB | 11.3 kB |
-| `DatePicker`     | 12.99 kB |   13 kB |
-| Everything       | 27.05 kB | 27.1 kB |
+| `DatePicker`     | 13.02 kB | 13.1 kB |
+| Everything       | 27.17 kB | 27.2 kB |
 | Component styles |  4.83 kB |  5.5 kB |
 
 ## Development

@@ -72,7 +72,8 @@ export function useFocusTrap(
       // An element that was just disabled is still the active one until the next frame.
       if (!active || active === document.body || losesFocus(active)) restoreFocus();
     };
-    trapStack.push({ container, recoverFocus });
+    const trap = { container, recoverFocus };
+    trapStack.push(trap);
 
     const active = document.activeElement as HTMLElement | null;
     if (!initialFocus?.current && active && container.contains(active)) {
@@ -132,10 +133,7 @@ export function useFocusTrap(
       observer.disconnect();
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('focusin', onFocusIn);
-      trapStack.splice(
-        trapStack.findIndex((trap) => trap.recoverFocus === recoverFocus),
-        1,
-      );
+      trapStack.splice(trapStack.indexOf(trap), 1);
       lastFocused.current = null;
       if (returnFocus && previouslyFocused?.isConnected) previouslyFocused.focus();
       // The trigger may be gone by now. The trap around this one was not watching while it was open.

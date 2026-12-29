@@ -2,6 +2,7 @@ import { useControllableState, useOutsidePointerDown } from '@gabiliz/forge-hook
 import {
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type RefObject,
   useEffect,
@@ -31,6 +32,8 @@ export type SeriesAt = (
 export interface UseChartPointOptions {
   model: ChartModel;
   plotRef: RefObject<HTMLElement | null>;
+  /** Under the plot, with the same pointer handlers. */
+  axisRef: RefObject<HTMLElement | null>;
   tooltipRef: RefObject<HTMLElement | null>;
   seriesAt: SeriesAt;
   activePoint?: ActivePoint | null | undefined;
@@ -49,6 +52,7 @@ const isRtl = (element: Element) => getComputedStyle(element).direction === 'rtl
 export function useChartPoint({
   model,
   plotRef,
+  axisRef,
   tooltipRef,
   seriesAt,
   activePoint,
@@ -109,6 +113,8 @@ export function useChartPoint({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const open = active !== null;
+  /** Without a handler, an app that sets the active point keeps the tooltip open. */
+  const closable = activePoint === undefined || onActivePointChange !== undefined;
   const dismiss = useRef(() => {});
   dismiss.current = () => {
     clearTimeout(timer.current);
@@ -116,19 +122,22 @@ export function useChartPoint({
     setActive(null);
   };
   useEffect(() => {
-    if (!open) return;
+    if (!open || !closable) return;
+    let tried = false;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      // The app was asked to close the tooltip and did not, so the key is for something else.
+      if (event.key !== 'Escape' || tried) return;
+      tried = true;
       // Escape hides only the tooltip, not a Dialog around the chart.
       event.stopPropagation();
       dismiss.current();
     };
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [open]);
+  }, [open, closable]);
 
   useOutsidePointerDown(
-    [plotRef, tooltipRef],
+    [plotRef, axisRef, tooltipRef],
     () => {
       if (!focused.current) setActive(null);
     },
@@ -155,15 +164,18 @@ export function useChartPoint({
     setActive(next);
     return next;
   };
+  /** Read when the timer fires, because the keyboard can move in the meantime. */
+  const onLeave = useRef(() => {});
+  onLeave.current = () => {
+    dismissed.current = null;
+    setActive(focused.current ? cursor : null);
+  };
   /** The delay gives the pointer time to reach the tooltip (WCAG 1.4.13). */
   const leave = (event: PointerEvent) => {
     // A finger that lifts also leaves. The tooltip stays until the next tap somewhere else.
     if (event.pointerType === 'touch') return;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      dismissed.current = null;
-      setActive(focused.current ? cursor : null);
-    }, 100);
+    timer.current = setTimeout(() => onLeave.current(), 100);
   };
 
   return {
@@ -178,6 +190,10 @@ export function useChartPoint({
         const next = point(event);
         // The keyboard goes on from here.
         if (next) setCursorValue({ ...toPoint(next), slot: cursorValue.slot });
+      },
+      // A click would take the focus away from the plot, and hide the tooltip.
+      onMouseDown: (event: MouseEvent) => {
+        if (focused.current) event.preventDefault();
       },
       onPointerMove: point,
       onPointerLeave: leave,

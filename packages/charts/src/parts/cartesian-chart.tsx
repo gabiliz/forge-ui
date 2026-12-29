@@ -112,6 +112,7 @@ export function CartesianChart<Row, X extends XValue>({
   const instructionsId = `${id}-instructions`;
   const tableId = `${id}-table`;
   const plotRef = useRef<HTMLDivElement>(null);
+  const axisRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const locale = useLocale(localeProp);
   const width = useWidth(plotRef);
@@ -144,6 +145,7 @@ export function CartesianChart<Row, X extends XValue>({
     useChartPoint({
       model,
       plotRef,
+      axisRef,
       tooltipRef,
       seriesAt: kind.seriesAt,
       activePoint,
@@ -267,7 +269,7 @@ export function CartesianChart<Row, X extends XValue>({
                 />
               ))}
             </div>
-            <div className={styles.xAxis} aria-hidden="true" {...pointerProps}>
+            <div ref={axisRef} className={styles.xAxis} aria-hidden="true" {...pointerProps}>
               {xTicks.map(({ position, label, align }) => (
                 <span
                   key={position}

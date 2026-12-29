@@ -54,7 +54,7 @@ export function SetsPage() {
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <Button type="submit" disabled={create.isPending}>
+        <Button type="submit" loading={create.isPending}>
           {create.isPending ? 'Creating…' : 'Create'}
         </Button>
       </form>

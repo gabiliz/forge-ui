@@ -69,7 +69,7 @@ export function SaveDialog({ disabled, changeCount, save, onSaved, onStale }: Sa
           {mutation.isError && <ErrorMessage error={mutation.error} />}
           <div className="row end">
             <DialogClose>Cancel</DialogClose>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="submit" loading={mutation.isPending}>
               {mutation.isPending ? 'Saving…' : 'Save'}
             </Button>
           </div>

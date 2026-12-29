@@ -3,6 +3,7 @@
 import { useControllableState } from '@gabiliz/forge-hooks';
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useHydrated, useLocale } from '../../primitives/use-environment.js';
+import { VisuallyHidden } from '../../primitives/visually-hidden.js';
 import { Button } from '../button/button.js';
 import styles from './calendar.module.css';
 import {
@@ -14,6 +15,7 @@ import {
   type DateRange,
   endOfWeek,
   formatDate,
+  formatYears,
   isSameDay,
   isSameMonth,
   firstDayOfWeek as localeFirstDay,
@@ -22,6 +24,15 @@ import {
   today,
   toISODate,
 } from './date-utils.js';
+
+export interface CalendarLabels {
+  previousMonth?: string;
+  nextMonth?: string;
+  /** Name of the control that jumps to another year. */
+  year?: string;
+  /** RangeCalendar: announced after the start is chosen, with its full date. */
+  startSelected?: (date: string) => string;
+}
 
 export interface CalendarBaseProps {
   /** BCP 47 locale for month/weekday names and the first day of the week. Defaults to the runtime locale. */
@@ -33,8 +44,8 @@ export interface CalendarBaseProps {
   firstDayOfWeek?: number;
   /** Move focus to the focused day on mount (used by the pickers). */
   autoFocus?: boolean;
-  /** Labels for the month navigation buttons. */
-  labels?: { previousMonth?: string; nextMonth?: string };
+  /** Replaces the English text that screen readers announce. */
+  labels?: CalendarLabels;
   className?: string;
 }
 
@@ -58,6 +69,8 @@ interface GridProps extends CalendarBaseProps {
   onSelect: (date: CalendarDate) => void;
   /** Focus or pointer moved to a day (drives the range preview). */
   onDayHover?: (date: CalendarDate) => void;
+  /** Range only: the chosen start while the end is missing, otherwise null. */
+  pendingStart?: CalendarDate | null;
 }
 
 interface MonthGridProps extends GridProps {
@@ -66,6 +79,9 @@ interface MonthGridProps extends GridProps {
   concealed: boolean;
 }
 
+/** Years on each side of the current one when there is no `min` or `max`. Enough for a birth date. */
+const YEARS_AROUND = 100;
+
 /**
  * Month grid with roving focus. WAI-ARIA APG pattern: Date Picker Dialog, grid part
  * (https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/).
@@ -73,7 +89,9 @@ interface MonthGridProps extends GridProps {
  * which is why two Biome a11y rules are turned off for this file in biome.json.
  *
  * Arrows move by day/week (mirrored in RTL), Home/End go to the start/end of the week,
- * PageUp/PageDown change the month and Shift+PageUp/PageDown the year.
+ * PageUp/PageDown change the month and Shift+PageUp/PageDown the year. The title is also a native
+ * `<select>` of years: it reaches a distant year in two taps, and the browser provides the keyboard,
+ * typing to search and the touch picker.
  */
 function MonthGrid({
   locale,
@@ -91,6 +109,7 @@ function MonthGrid({
   rangeEdge,
   onSelect,
   onDayHover,
+  pendingStart,
 }: MonthGridProps) {
   const titleId = useId();
   const gridRef = useRef<HTMLTableElement>(null);
@@ -111,6 +130,18 @@ function MonthGrid({
       })),
     [weeks, locale],
   );
+
+  const firstYear = min?.year ?? Math.max(1, focused.year - YEARS_AROUND);
+  const lastYear = max?.year ?? focused.year + YEARS_AROUND;
+  // Rendered once per range, because most updates only move the focus by a day.
+  const yearOptions = useMemo(() => {
+    const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+    return formatYears(years, focused.month, locale).map(({ year, label }) => (
+      <option key={year} value={year}>
+        {label}
+      </option>
+    ));
+  }, [firstYear, lastYear, focused.month, locale]);
 
   useEffect(() => {
     if (!shouldFocus) return;
@@ -149,6 +180,8 @@ function MonthGrid({
     moveFocus(target());
   };
 
+  const atMin = min !== undefined && compare({ ...focused, day: 1 }, { ...min, day: 1 }) <= 0;
+  const atMax = max !== undefined && compare({ ...focused, day: 1 }, { ...max, day: 1 }) >= 0;
   const title = formatDate(focused, locale, { month: 'long', year: 'numeric' });
 
   return (
@@ -161,8 +194,9 @@ function MonthGrid({
           variant="ghost"
           size="sm"
           aria-label={labels?.previousMonth ?? 'Previous month'}
-          disabled={min !== undefined && compare({ ...focused, day: 1 }, { ...min, day: 1 }) <= 0}
-          onClick={() => moveFocus(addMonths(focused, -1), false)}
+          // Not `disabled`: reaching the first month with this button would drop the focus.
+          aria-disabled={atMin || undefined}
+          onClick={() => !atMin && moveFocus(addMonths(focused, -1), false)}
         >
           <svg
             aria-hidden="true"
@@ -174,15 +208,38 @@ function MonthGrid({
             <path d="M10 4l-4 4 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </Button>
-        <h2 id={titleId} className={styles.title} aria-live="polite">
-          {title}
-        </h2>
+        <div className={styles.heading}>
+          <h2 id={titleId} className={styles.title} aria-live="polite">
+            {title}
+          </h2>
+          {yearOptions.length > 1 && (
+            <>
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+              {/* Transparent and on top of the title, which already shows the year. */}
+              <select
+                aria-label={labels?.year ?? 'Year'}
+                className={styles.year}
+                value={focused.year}
+                onChange={(event) =>
+                  moveFocus(
+                    addMonths(focused, (Number(event.target.value) - focused.year) * 12),
+                    false,
+                  )
+                }
+              >
+                {yearOptions}
+              </select>
+            </>
+          )}
+        </div>
         <Button
           variant="ghost"
           size="sm"
           aria-label={labels?.nextMonth ?? 'Next month'}
-          disabled={max !== undefined && compare({ ...focused, day: 1 }, { ...max, day: 1 }) >= 0}
-          onClick={() => moveFocus(addMonths(focused, 1), false)}
+          aria-disabled={atMax || undefined}
+          onClick={() => !atMax && moveFocus(addMonths(focused, 1), false)}
         >
           <svg
             aria-hidden="true"
@@ -253,9 +310,19 @@ function MonthGrid({
           ))}
         </tbody>
       </table>
+      {pendingStart !== undefined && (
+        <VisuallyHidden role="status">
+          {pendingStart &&
+            (labels?.startSelected ?? announceStart)(
+              formatDate(pendingStart, locale, { dateStyle: 'full' }),
+            )}
+        </VisuallyHidden>
+      )}
     </div>
   );
 }
+
+const announceStart = (date: string) => `Start date: ${date}. Now choose the end date.`;
 
 /** Any fixed month works: it only reserves space until the real date is known. */
 const PLACEHOLDER: CalendarDate = { year: 2000, month: 1, day: 1 };
@@ -305,7 +372,8 @@ export function Calendar({
 
 /**
  * Range calendar: the first selection sets an anchor, the second completes the range
- * (in either order). The range previews while focus or the pointer moves.
+ * (in either order). The range previews while focus or the pointer moves, and a polite live region
+ * says that the end is still missing.
  */
 export function RangeCalendar({
   value: valueProp,
@@ -342,6 +410,7 @@ export function RangeCalendar({
       initialFocus={value?.start}
       isSelected={(date) => edge(date) !== null}
       rangeEdge={edge}
+      pendingStart={anchor}
       onDayHover={(date) => {
         if (anchor) setHovered(date);
       }}

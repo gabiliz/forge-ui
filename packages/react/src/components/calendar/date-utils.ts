@@ -95,6 +95,16 @@ export function formatDate(
   return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(toUTC(date));
 }
 
+/** The number of each year as the title of a month shows it. Some locales count from another year. */
+export function formatYears(
+  years: number[],
+  month: number,
+  locale: string | undefined,
+): { year: number; label: string }[] {
+  const formatter = new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' });
+  return years.map((year) => ({ year, label: formatter.format(toUTC({ year, month, day: 1 })) }));
+}
+
 export function formatRange(
   range: DateRange,
   locale: string | undefined,

@@ -39,6 +39,10 @@ export interface ChartModel {
   rows: number[];
   series: ModelSeries[];
   y: YScale;
+  /** Where each bar starts and ends, by series and column. Null where there is no value. */
+  spans?: (readonly [number, number] | null)[][];
+  /** The sum of each column, only when the series are stacked. */
+  totals?: (number | null)[];
   /** There is no value to show. */
   empty: boolean;
 }
@@ -52,7 +56,7 @@ export interface ModelOptions<Row> {
   yTickCount?: number;
 }
 
-function warn(message: string) {
+export function warn(message: string) {
   if (process.env.NODE_ENV !== 'production') console.warn(`[forge-ui] ${message}`);
 }
 

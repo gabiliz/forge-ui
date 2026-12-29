@@ -1,9 +1,9 @@
 import { memo, useMemo } from 'react';
-import { createLine, markerColumns } from '../headless/line.js';
-import type { ChartModel } from '../headless/model.js';
+import { createLine, markerColumns, nearestSeries } from '../headless/line.js';
+import { type ChartModel, createChartModel } from '../headless/model.js';
 import styles from './chart.module.css';
-import { Marker, percent, seriesProps } from './marker.js';
-import type { ChartView } from './types.js';
+import { Marker, percent, Swatch, seriesProps } from './marker.js';
+import type { ChartKind, ChartView } from './types.js';
 
 /** Closest two markers of a line can be, in pixels. */
 const MARKER_GAP = 16;
@@ -58,7 +58,7 @@ const Lines = memo(function Lines({ model, width }: { model: ChartModel; width: 
   );
 });
 
-export function LineMarks({ view: { model, width, active } }: { view: ChartView }) {
+function LineMarks({ view: { model, width, active } }: { view: ChartView }) {
   const at = active && percent(model.positions[active.column] ?? 0);
   return (
     <>
@@ -83,3 +83,20 @@ export function LineMarks({ view: { model, width, active } }: { view: ChartView 
     </>
   );
 }
+
+export const LINES: ChartKind = {
+  createModel: createChartModel,
+  Marks: LineMarks,
+  Swatch,
+  seriesAt: (model, column, { y }) => nearestSeries(model, column, y),
+  cursor: ({ positions, series, y }, point) => {
+    const value = series[point.series]?.values[point.column] ?? null;
+    return {
+      style: {
+        insetInlineStart: percent(positions[point.column] ?? 0),
+        // A gap has no height, so the mark sits on the axis.
+        insetBlockEnd: percent(value === null ? 0 : y.at(value)),
+      },
+    };
+  },
+};

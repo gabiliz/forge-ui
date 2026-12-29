@@ -1,3 +1,4 @@
+import type { ChartModel } from './model.js';
 import type { YScale } from './scales.js';
 
 const round = (value: number) => Number((value * 100).toFixed(3));
@@ -13,7 +14,7 @@ export interface LineShape {
 export function createLine(
   positions: readonly number[],
   values: readonly (number | null)[],
-  y: YScale,
+  y: Pick<YScale, 'at'>,
 ): LineShape {
   const isolated: number[] = [];
   let path = '';
@@ -42,4 +43,16 @@ export function markerColumns(positions: readonly number[], width: number, gap: 
     last = position;
   });
   return columns;
+}
+
+/** The series whose value in a column is closest to a height, from 0 to 1. */
+export function nearestSeries({ series, y }: ChartModel, column: number, height: number): number {
+  let closest = 0;
+  let distance = Number.POSITIVE_INFINITY;
+  series.forEach(({ values }, index) => {
+    const value = values[column] ?? null;
+    const away = value === null ? distance : Math.abs(y.at(value) - height);
+    if (away < distance) [closest, distance] = [index, away];
+  });
+  return closest;
 }

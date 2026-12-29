@@ -4,7 +4,15 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "20.3 kB",
+    "limit": "22.1 kB",
+    "gzip": true
+  },
+  {
+    "name": "BarChart",
+    "path": "dist/index.js",
+    "import": "{ BarChart }",
+    "ignore": ["react", "react-dom"],
+    "limit": "20.6 kB",
     "gzip": true
   },
   {
@@ -18,7 +26,7 @@
   {
     "name": "styles.css",
     "path": "dist/styles.css",
-    "limit": "2.1 kB",
+    "limit": "2.3 kB",
     "gzip": true,
     "rolldown": false
   }

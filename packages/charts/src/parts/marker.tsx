@@ -21,7 +21,7 @@ export const seriesProps = ({ color, repeated }: Pick<ModelSeries, 'color' | 're
 });
 
 export interface MarkerProps {
-  series: ModelSeries;
+  series: Pick<ModelSeries, 'color' | 'repeated'>;
   /** Fractions of the plot. */
   x: number;
   y: number;

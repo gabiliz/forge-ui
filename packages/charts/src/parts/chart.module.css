@@ -259,6 +259,12 @@
     font-weight: var(--forge-font-weight-bold);
   }
 
+  .tooltipRow[data-total] {
+    margin-block-start: var(--forge-space-1);
+    border-block-start: 1px solid var(--forge-color-border-default);
+    padding-block-start: var(--forge-space-1);
+  }
+
   .tableButton {
     display: inline-flex;
     align-items: center;

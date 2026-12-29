@@ -31,6 +31,8 @@ export interface DataTableProps {
 /** The same data as the chart, with the same formats. */
 export function DataTable({ view, id, captionId, xLabel }: DataTableProps) {
   const { model, formatX, formatY, labels } = view;
+  const cell = (value: number | null | undefined) =>
+    value == null ? labels.missing : formatY(value);
   const ref = useRef<HTMLElement>(null);
   const overflows = useOverflows(ref);
   return (
@@ -49,20 +51,23 @@ export function DataTable({ view, id, captionId, xLabel }: DataTableProps) {
                 {label}
               </th>
             ))}
+            {model.totals && (
+              <th scope="col" data-align="end">
+                {labels.total}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
           {model.rows.map((row, column) => (
             <tr key={row}>
               <th scope="row">{formatX(column)}</th>
-              {model.series.map(({ id: key, values }) => {
-                const value = values[column] ?? null;
-                return (
-                  <td key={key} data-align="end">
-                    {value === null ? labels.missing : formatY(value)}
-                  </td>
-                );
-              })}
+              {model.series.map(({ id: key, values }) => (
+                <td key={key} data-align="end">
+                  {cell(values[column])}
+                </td>
+              ))}
+              {model.totals && <td data-align="end">{cell(model.totals[column])}</td>}
             </tr>
           ))}
         </tbody>

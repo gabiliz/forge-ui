@@ -20,10 +20,19 @@ export interface ActivePoint {
   index: number;
 }
 
+/** Which series is under the pointer, in a column. */
+export type SeriesAt = (
+  model: ChartModel,
+  column: number,
+  /** Fractions of the plot, from the start and from the bottom, and the width in pixels. */
+  pointer: { x: number; y: number; width: number },
+) => number;
+
 export interface UseChartPointOptions {
   model: ChartModel;
   plotRef: RefObject<HTMLElement | null>;
   tooltipRef: RefObject<HTMLElement | null>;
+  seriesAt: SeriesAt;
   activePoint?: ActivePoint | null | undefined;
   defaultActivePoint?: ActivePoint | null | undefined;
   onActivePointChange?: ((point: ActivePoint | null) => void) | undefined;
@@ -41,6 +50,7 @@ export function useChartPoint({
   model,
   plotRef,
   tooltipRef,
+  seriesAt,
   activePoint,
   defaultActivePoint = null,
   onActivePointChange,
@@ -130,17 +140,11 @@ export function useChartPoint({
     if (!plot || model.empty) return null;
     const box = plot.getBoundingClientRect();
     if (box.width === 0) return null;
-    const x = (event.clientX - box.left) / box.width;
-    const column = nearest(model.positions, isRtl(plot) ? 1 - x : x);
-    const height = 1 - (event.clientY - box.top) / box.height;
-    let series = 0;
-    let distance = Number.POSITIVE_INFINITY;
-    model.series.forEach(({ values }, index) => {
-      const value = values[column] ?? null;
-      const away = value === null ? distance : Math.abs(model.y.at(value) - height);
-      if (away < distance) [series, distance] = [index, away];
-    });
-    return { series, column };
+    const left = (event.clientX - box.left) / box.width;
+    const x = isRtl(plot) ? 1 - left : left;
+    const y = 1 - (event.clientY - box.top) / box.height;
+    const column = nearest(model.positions, x);
+    return { series: seriesAt(model, column, { x, y, width: box.width }), column };
   };
   const point = (event: PointerEvent) => {
     clearTimeout(timer.current);
@@ -199,6 +203,7 @@ export function useChartPoint({
           series: model.series.length,
           columns: model.xs.length,
           rtl: isRtl(event.currentTarget),
+          upwards: model.totals !== undefined,
         });
         if (!next) return;
         event.preventDefault();

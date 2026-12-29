@@ -10,7 +10,11 @@ const externals = [
 ];
 
 /** Keep in sync with `exports` in package.json (checked by src/test/package-exports.test.ts). */
-const entries = ['index.ts', 'components/line-chart/line-chart.tsx'];
+const entries = [
+  'index.ts',
+  'components/bar-chart/bar-chart.tsx',
+  'components/line-chart/line-chart.tsx',
+];
 
 export default defineConfig({
   plugins: [react()],

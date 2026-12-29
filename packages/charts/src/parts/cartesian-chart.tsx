@@ -1,23 +1,23 @@
 'use client';
 
 import { useControllableState } from '@gabiliz/forge-hooks';
-import { type ComponentType, type ReactNode, useId, useMemo, useRef } from 'react';
+import { type ReactNode, useId, useMemo, useRef } from 'react';
 import {
   type NumberFormat,
   numberFormatters,
   type XFormat,
   xFormatting,
 } from '../headless/format.js';
-import { type ChartSeries, createChartModel } from '../headless/model.js';
+import type { ChartSeries } from '../headless/model.js';
 import type { XValue } from '../headless/scales.js';
 import { type ActivePoint, useChartPoint } from '../headless/use-chart-point.js';
 import { useLocale } from '../headless/use-environment.js';
 import { useWidth } from '../headless/use-width.js';
 import styles from './chart.module.css';
 import { DataTable } from './data-table.js';
-import { percent, Swatch } from './marker.js';
+import { percent } from './marker.js';
 import { Tooltip } from './tooltip.js';
-import { type ChartLabels, type ChartView, DEFAULT_LABELS } from './types.js';
+import { type ChartKind, type ChartLabels, type ChartView, DEFAULT_LABELS } from './types.js';
 
 export interface CartesianChartProps<Row, X extends XValue = XValue> {
   /** Names the chart. Say what it shows, for example "Revenue by month". */
@@ -71,8 +71,7 @@ export interface CartesianChartProps<Row, X extends XValue = XValue> {
 
 export interface CartesianChartInternalProps<Row, X extends XValue>
   extends CartesianChartProps<Row, X> {
-  /** Draws the data inside the plot. The one thing that differs between charts. */
-  marks: ComponentType<{ view: ChartView }>;
+  kind: ChartKind;
 }
 
 /**
@@ -80,7 +79,7 @@ export interface CartesianChartInternalProps<Row, X extends XValue>
  * See ADR 0010 for the accessibility model.
  */
 export function CartesianChart<Row, X extends XValue>({
-  marks: Marks,
+  kind,
   caption,
   captionHidden = false,
   summary,
@@ -126,8 +125,8 @@ export function CartesianChart<Row, X extends XValue>({
   // Moving the tooltip renders again with the same props, so a large chart does this work once.
   const yTickCount = Math.max(2, Math.min(8, Math.round(height / 56)));
   const model = useMemo(
-    () => createChartModel({ data, x, series, yMin, yMax, yTickCount }),
-    [data, x, series, yMin, yMax, yTickCount],
+    () => kind.createModel({ data, x, series, yMin, yMax, yTickCount }),
+    [kind, data, x, series, yMin, yMax, yTickCount],
   );
   const yText = useMemo(() => {
     const [low, high] = model.y.domain;
@@ -145,12 +144,15 @@ export function CartesianChart<Row, X extends XValue>({
       model,
       plotRef,
       tooltipRef,
+      seriesAt: kind.seriesAt,
       activePoint,
       defaultActivePoint,
       onActivePointChange,
     });
   const shown = model.empty ? null : active;
   const view: ChartView = {
+    id,
+    kind,
     model,
     width,
     active: shown,
@@ -159,6 +161,9 @@ export function CartesianChart<Row, X extends XValue>({
     labels,
   };
 
+  const { Marks, Swatch } = kind;
+  const cursorMark = kind.cursor(model, cursor);
+  const cursorTotal = model.totals?.[cursor.column];
   const cursorSeries = model.series[cursor.series];
   const cursorValue = cursorSeries?.values[cursor.column] ?? null;
   const cursorProps = {
@@ -169,15 +174,12 @@ export function CartesianChart<Row, X extends XValue>({
       series: cursorSeries?.label ?? '',
       x: xText.value(cursor.column),
       y: cursorValue === null ? labels.missing : yText.value(cursorValue),
+      ...(cursorTotal != null && { total: yText.value(cursorTotal) }),
       position: cursor.column + 1,
       count: model.xs.length,
       showSeries: model.series.length > 1,
     }),
-    style: {
-      insetInlineStart: percent(model.positions[cursor.column] ?? 0),
-      // A gap has no height, so the mark sits on the axis.
-      insetBlockEnd: percent(cursorValue === null ? 0 : model.y.at(cursorValue)),
-    },
+    style: cursorMark.style,
   };
 
   const [bottom] = model.y.domain;
@@ -199,7 +201,7 @@ export function CartesianChart<Row, X extends XValue>({
         <ul className={styles.legend} role="list">
           {model.series.map((item) => (
             <li key={item.id}>
-              <Swatch series={item} />
+              <Swatch series={item} chartId={id} />
               {item.label}
             </li>
           ))}
@@ -259,7 +261,7 @@ export function CartesianChart<Row, X extends XValue>({
                 <div
                   key={index}
                   ref={slotRefs[index]}
-                  className={styles.cursor}
+                  className={cursorMark.className ?? styles.cursor}
                   {...(index === slot ? cursorProps : { 'aria-hidden': true, tabIndex: -1 })}
                 />
               ))}

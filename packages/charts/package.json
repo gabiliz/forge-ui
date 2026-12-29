@@ -8,6 +8,7 @@
     "react",
     "charts",
     "line-chart",
+    "bar-chart",
     "data-visualization",
     "design-system",
     "accessibility",
@@ -34,6 +35,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./bar-chart": {
+      "types": "./dist/components/bar-chart/bar-chart.d.ts",
+      "default": "./dist/components/bar-chart/bar-chart.js"
     },
     "./line-chart": {
       "types": "./dist/components/line-chart/line-chart.d.ts",

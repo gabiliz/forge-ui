@@ -9,6 +9,8 @@ export interface GridSize {
   columns: number;
   /** The x axis runs from right to left. */
   rtl: boolean;
+  /** The first series is at the bottom, as in a stack, and not at the top of the legend. */
+  upwards?: boolean;
 }
 
 const clamp = (value: number, count: number) => Math.min(count - 1, Math.max(0, value));
@@ -26,6 +28,7 @@ export function moveInGrid(point: GridPoint, key: string, size: GridSize): GridP
     ...point,
     series: clamp(point.series + series, size.series),
   });
+  const down = size.upwards ? -1 : 1;
   const page = Math.max(1, Math.round(size.columns / 10));
   switch (key) {
     case 'ArrowRight':
@@ -33,9 +36,9 @@ export function moveInGrid(point: GridPoint, key: string, size: GridSize): GridP
     case 'ArrowLeft':
       return along(size.rtl ? 1 : -1);
     case 'ArrowDown':
-      return across(1);
+      return across(down);
     case 'ArrowUp':
-      return across(-1);
+      return across(-down);
     case 'PageDown':
       return along(page);
     case 'PageUp':

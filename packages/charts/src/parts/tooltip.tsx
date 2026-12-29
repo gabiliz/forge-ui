@@ -1,7 +1,6 @@
 import { type RefObject, useLayoutEffect } from 'react';
 import type { GridPoint } from '../headless/navigation.js';
 import styles from './chart.module.css';
-import { Swatch } from './marker.js';
 import type { ChartView } from './types.js';
 
 const MARGIN = 8;
@@ -22,7 +21,8 @@ export interface TooltipProps {
  * It is hidden from screen readers, which get the same values from the focused point and the table.
  */
 export function Tooltip({ view, point, plotRef, tooltipRef, handlers }: TooltipProps) {
-  const { model, formatX, formatY, labels } = view;
+  const { model, formatX, formatY, labels, kind } = view;
+  const total = model.totals?.[point.column];
   const position = model.positions[point.column] ?? 0;
 
   // On every render, because the content changes the size.
@@ -65,15 +65,18 @@ export function Tooltip({ view, point, plotRef, tooltipRef, handlers }: TooltipP
       {...handlers}
     >
       <div className={styles.tooltipTitle}>{formatX(point.column)}</div>
-      {model.series.map((series, index) => {
+      {/* A stack starts at the bottom, so its rows go from the last series to the first. */}
+      {(model.totals ? [...model.series].reverse() : model.series).map((series) => {
         const value = series.values[point.column] ?? null;
         return (
           <div
             key={series.id}
             className={styles.tooltipRow}
-            data-active={(model.series.length > 1 && index === point.series) || undefined}
+            data-active={
+              (model.series.length > 1 && series === model.series[point.series]) || undefined
+            }
           >
-            <Swatch series={series} />
+            <kind.Swatch series={series} chartId={view.id} />
             <span className={styles.tooltipLabel}>{series.label}</span>
             <span className={styles.tooltipValue}>
               {value === null ? labels.missing : formatY(value)}
@@ -81,6 +84,12 @@ export function Tooltip({ view, point, plotRef, tooltipRef, handlers }: TooltipP
           </div>
         );
       })}
+      {total != null && (
+        <div className={styles.tooltipRow} data-total="">
+          <span className={styles.tooltipLabel}>{labels.total}</span>
+          <span className={styles.tooltipValue}>{formatY(total)}</span>
+        </div>
+      )}
     </div>
   );
 }

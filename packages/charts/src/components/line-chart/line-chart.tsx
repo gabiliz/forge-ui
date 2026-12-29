@@ -2,7 +2,7 @@
 
 import type { XValue } from '../../headless/scales.js';
 import { CartesianChart, type CartesianChartProps } from '../../parts/cartesian-chart.js';
-import { LineMarks } from '../../parts/line-marks.js';
+import { LINES } from '../../parts/line-marks.js';
 
 export type LineChartProps<Row, X extends XValue = XValue> = CartesianChartProps<Row, X>;
 
@@ -22,7 +22,7 @@ export function LineChart<Row, X extends XValue = XValue>({
     <CartesianChart
       {...props}
       labels={{ ...labels, chart: labels?.chart ?? 'line chart' }}
-      marks={LineMarks}
+      kind={LINES}
     />
   );
 }

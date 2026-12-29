@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { Stack } from '../../primitives/stack.js';
 import { Button } from '../button/button.js';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '../dialog/dialog.js';
 import { type ToastOptions, ToastProvider, useToast } from './toast.js';
 
 function Trigger(options: ToastOptions) {
@@ -46,5 +54,38 @@ export const Tones: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     for (const button of canvas.getAllByRole('button')) await userEvent.click(button);
+  },
+};
+
+function ArchiveInDialog() {
+  const { toast } = useToast();
+  const [archived, setArchived] = useState(false);
+  const archive = () => {
+    setArchived(true);
+    toast({
+      title: 'Message archived',
+      action: { label: 'Undo', onClick: () => setArchived(false) },
+    });
+  };
+  return (
+    <Dialog>
+      <DialogTrigger>Open message</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Lunch on Friday?</DialogTitle>
+        <p>{archived ? 'In the archive.' : 'In the inbox.'}</p>
+        <Button onClick={archive}>Archive</Button>
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Tab goes from the dialog to the toast and back, although the page behind is inert. */
+export const OverDialog: Story = {
+  args: { children: <ArchiveInDialog /> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open message' }));
+    // The dialog is in a portal, outside the canvas, and starts with the focus on this button.
+    await userEvent.keyboard('{Enter}');
   },
 };

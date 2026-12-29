@@ -60,6 +60,26 @@ describe('Toast', () => {
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
+  it('pauses the time while the page is in the background', () => {
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    const setHidden = (value: boolean) => {
+      hidden.mockReturnValue(value);
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    };
+    setup();
+    show({ title: 'Saved' });
+    wait(4000);
+    setHidden(true);
+    wait(60_000);
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    setHidden(false);
+    wait(900);
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    wait(100);
+    expect(screen.queryByText('Saved')).toBeNull();
+    hidden.mockRestore();
+  });
+
   it('keeps a toast with an action, runs it and gives the focus back', () => {
     setup();
     const onClick = vi.fn();

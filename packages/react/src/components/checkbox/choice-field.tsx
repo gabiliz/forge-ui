@@ -1,5 +1,5 @@
 import { type InputHTMLAttributes, type ReactNode, type Ref, useId } from 'react';
-import fieldStyles from '../text-field/text-field.module.css';
+import fieldStyles from '../../primitives/field.module.css';
 import styles from './choice-field.module.css';
 
 export interface ChoiceFieldProps

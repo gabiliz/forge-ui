@@ -1,5 +1,6 @@
 import { Button } from '@gabiliz/forge-react/button';
 import { Tab, TabList, TabPanel, Tabs } from '@gabiliz/forge-react/tabs';
+import { useTheme } from '@gabiliz/forge-react/theme';
 import { useToast } from '@gabiliz/forge-react/toast';
 import {
   type ContrastResult,
@@ -53,7 +54,7 @@ export function EditorPage() {
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
   const draft = useDraft(set.id, set.version.document);
-  const { edits, document, changes, reset, discard, restore, removeSaved } = draft;
+  const { edits, palette, document, changes, reset, discard, restore, removeSaved } = draft;
   const { toast, dismiss } = useToast();
   /** One at a time: with two, using the older one first would lose the newer edits. */
   const undoToast = useRef<number>(undefined);
@@ -64,7 +65,10 @@ function Editor({ set }: { set: TokenSet }) {
     undoToast.current = undefined;
   }, [dismiss]);
   useEffect(() => dismissUndo, [dismissUndo]);
-  const [theme, setTheme] = useState<ThemeName>('light');
+  const { resolvedTheme } = useTheme();
+  /** Null until the person chooses one for the preview, which then stays. */
+  const [chosenTheme, setTheme] = useState<ThemeName | null>(null);
+  const theme = chosenTheme ?? resolvedTheme;
   const [tab, setTab] = useState<TabName>('colors');
   const [advanced, setAdvanced] = useState<AdvancedView>({ group: 'Theme colors', search: '' });
   const [showProblems, setShowProblems] = useState(false);
@@ -72,6 +76,8 @@ function Editor({ set }: { set: TokenSet }) {
   const [showPreview, setShowPreview] = useState(false);
   const controlsScroll = useRef(0);
   const problemsHeading = useRef<HTMLHeadingElement>(null);
+  /** Counts the requests to see the problems, because each one moves the focus there. */
+  const [problemsRequest, setProblemsRequest] = useState(0);
   /** A token whose field gets the focus after the next render. */
   const [target, setTarget] = useState<{ id: string } | null>(null);
   const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
@@ -178,10 +184,21 @@ function Editor({ set }: { set: TokenSet }) {
     // The toolbar stays above the preview, wherever the controls were.
     content.current?.querySelector('.preview-pane')?.scrollIntoView({ block: 'start' });
   };
-  // Opened by its button, which stays in place, so the focus follows what appeared.
+  /**
+   * Shows the contrast problems and moves the focus to their heading. A dialog can call this as it
+   * closes: the effect below runs after the dialog gives the focus back to its button.
+   */
+  const openProblems = () => {
+    setShowPreview(false);
+    setShowProblems(true);
+    setProblemsRequest((count) => count + 1);
+    // The preview shows a theme that has one of the problems.
+    const themes = problems.map(({ worst }) => worst.theme);
+    if (themes[0] && !themes.includes(theme)) setTheme(themes[0]);
+  };
   useEffect(() => {
-    if (showProblems) problemsHeading.current?.focus();
-  }, [showProblems]);
+    if (problemsRequest > 0) problemsHeading.current?.focus();
+  }, [problemsRequest]);
 
   const firstError = errors.keys().next().value;
   const reasonId = valid ? undefined : 'save-reason';
@@ -192,19 +209,15 @@ function Editor({ set }: { set: TokenSet }) {
     dismissUndo();
     const discarded = discard();
     setStatus(null);
-    const count = changes.length;
     undoToast.current = toast({
-      title: count === 1 ? '1 change discarded.' : `${count} changes discarded.`,
+      title: 'Changes discarded.',
       action: {
         label: 'Undo',
         onClick: () => {
           const kept = restore(discarded).length;
           if (kept === 0) return;
           toast({
-            title:
-              kept === 1
-                ? 'Kept your newer edit to 1 token.'
-                : `Kept your newer edits to ${kept} tokens.`,
+            title: 'Your newer edits were kept.',
             description: 'The other discarded changes are back.',
             duration: null,
           });
@@ -219,7 +232,7 @@ function Editor({ set }: { set: TokenSet }) {
       <SetHeader id={set.id} name={set.name} view="edit">
         <p className="muted">
           <span role="status">{status?.text ?? `Editing version ${set.version.number}.`}</span>{' '}
-          {changes.length > 0 && `Unsaved changes: ${changes.length}.`}
+          {changes.length > 0 && 'Unsaved changes'}
           {status?.saved && changes.length === 0 && (
             <Link to={`/sets/${set.id}/history`}>Release it</Link>
           )}
@@ -265,13 +278,7 @@ function Editor({ set }: { set: TokenSet }) {
                 className="status-button"
                 aria-expanded={showProblems}
                 aria-controls={showProblems ? 'contrast-problems' : undefined}
-                onClick={() => {
-                  setShowPreview(false);
-                  setShowProblems(!showProblems);
-                  // The preview shows a theme that has one of the problems.
-                  const themes = problems.map(({ worst }) => worst.theme);
-                  if (!showProblems && themes[0] && !themes.includes(theme)) setTheme(themes[0]);
-                }}
+                onClick={() => (showProblems ? setShowProblems(false) : openProblems())}
               >
                 <WarningIcon />
                 <span>
@@ -301,7 +308,6 @@ function Editor({ set }: { set: TokenSet }) {
           <SaveDialog
             disabled={!valid || changes.length === 0}
             reasonId={reasonId}
-            changeCount={changes.length}
             save={async (message) => {
               const undo = undoToast.current;
               const version = await api.saveSet(set.id, {
@@ -309,7 +315,7 @@ function Editor({ set }: { set: TokenSet }) {
                 message,
                 document,
               });
-              removeSaved(edits);
+              removeSaved(edits, palette);
               // What was discarded while this ran can still come back.
               if (undo === undoToast.current) dismissUndo();
               return version;
@@ -375,10 +381,10 @@ function Editor({ set }: { set: TokenSet }) {
             <TabPanel value="colors" keepMounted>
               <ColorsTab
                 document={document}
-                palette={draft.palette}
+                palette={palette}
                 changed={changedIds.some(isColor)}
                 onChange={change}
-                onReset={() => reset(changedIds.filter(isColor), 'colors', { palette: null })}
+                onReset={() => reset(changedIds.filter(isColor), 'colors', true)}
                 onOpenAdvanced={() => {
                   setAdvanced({ group: 'Palette', search: '' });
                   setTab('advanced');

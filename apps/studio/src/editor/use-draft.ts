@@ -6,6 +6,7 @@ import {
   type TokenDocument,
 } from '@gabiliz/forge-shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { readPalettes, writePalettes } from './palette-storage.ts';
 
 export type Edits = Record<string, unknown>;
 
@@ -29,12 +30,17 @@ function writeEdits(setId: string, edits: Edits) {
   }
 }
 
+const isBrand = (id: string) => id.startsWith('core/color.json#color.brand.');
+
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** What one Undo brings back. */
 interface Snapshot {
   edits: Edits;
-  /** The palette chosen last. The tokens only hold two of its colors, so the others live here. */
+  /**
+   * The palette chosen last. The tokens only hold two of its colors, so the others live here. Other
+   * edits can change the tokens after it, so `isOffered` and `isInUse` say if it still applies.
+   */
   palette: Palette | null;
 }
 
@@ -44,6 +50,8 @@ interface Step extends Snapshot {
 }
 
 interface State extends Snapshot {
+  /** The palette of the saved version, which discarding and resetting go back to. */
+  savedPalette: Palette | null;
   past: Step[];
   future: Step[];
   /** Changes with the same key in a row, such as typing in one field, are one step. */
@@ -54,7 +62,7 @@ interface State extends Snapshot {
 export interface ChangeOptions {
   label: string;
   key?: string;
-  /** The palette the change comes from. Null forgets it, and undefined keeps the one before. */
+  /** The palette the change comes from. Null is none, and undefined keeps the one before. */
   palette?: Palette | null;
 }
 
@@ -66,18 +74,22 @@ const SAME_STEP_MS = 1000;
  * signing in again, and when someone else saves first they simply apply to the newer version.
  */
 export function useDraft(setId: string, saved: TokenDocument) {
-  const [state, setState] = useState<State>(() => ({
-    edits: readEdits(setId),
-    palette: null,
-    past: [],
-    future: [],
-    key: undefined,
-    changedAt: 0,
-  }));
+  const [state, setState] = useState<State>(() => {
+    const palettes = readPalettes(setId);
+    return {
+      edits: readEdits(setId),
+      palette: palettes.current,
+      savedPalette: palettes.saved,
+      past: [],
+      future: [],
+      key: undefined,
+      changedAt: 0,
+    };
+  });
   const { edits, palette, past, future } = state;
   // For callbacks that outlive the render that made them, such as the Undo of a toast.
-  const latest = useRef(edits);
-  latest.current = edits;
+  const latest = useRef<Snapshot>(state);
+  latest.current = state;
 
   const document = useMemo(() => {
     const known = new Set(listTokens(saved).map((token) => token.id));
@@ -93,22 +105,29 @@ export function useDraft(setId: string, saved: TokenDocument) {
       setState((current) => {
         const next = change(current);
         if (next.edits !== current.edits) writeEdits(setId, next.edits);
+        if (next.palette !== current.palette || next.savedPalette !== current.savedPalette)
+          writePalettes(setId, { current: next.palette, saved: next.savedPalette });
         return next;
       }),
     [setId],
   );
 
   const commit = useCallback(
-    (change: (edits: Edits) => Edits, { label, key, palette: chosen }: ChangeOptions) => {
+    (
+      change: (edits: Edits) => Edits,
+      { label, key }: Omit<ChangeOptions, 'palette'>,
+      choosePalette: (state: State) => Palette | null = (current) => current.palette,
+    ) => {
       const now = Date.now();
       update((current) => {
         const next = change(current.edits);
-        const nextPalette = chosen === undefined ? current.palette : chosen;
+        const nextPalette = choosePalette(current);
         if (isSame(next, current.edits)) return { ...current, palette: nextPalette };
         const continues =
           key !== undefined && key === current.key && now - current.changedAt < SAME_STEP_MS;
         const step = { edits: current.edits, palette: current.palette, label };
         return {
+          ...current,
           edits: next,
           palette: nextPalette,
           past: continues ? current.past : [...current.past, step].slice(-MAX_STEPS),
@@ -127,16 +146,22 @@ export function useDraft(setId: string, saved: TokenDocument) {
     changes,
     palette,
     setValues: useCallback(
-      (values: Edits, options: ChangeOptions) =>
-        commit((current) => ({ ...current, ...values }), options),
+      (values: Edits, { palette: chosen, ...options }: ChangeOptions) =>
+        commit(
+          (current) => ({ ...current, ...values }),
+          options,
+          (current) => (chosen === undefined ? current.palette : chosen),
+        ),
       [commit],
     ),
+    /** Goes back to the saved values. With `withPalette`, also to the palette they came from. */
     reset: useCallback(
-      (ids: string[], label: string, options: Pick<ChangeOptions, 'palette'> = {}) =>
+      (ids: string[], label: string, withPalette = false) =>
         commit(
           (current) =>
             Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
-          { ...options, label: `reset of ${label}` },
+          { label: `reset of ${label}` },
+          (current) => (withPalette ? current.savedPalette : current.palette),
         ),
       [commit],
     ),
@@ -181,10 +206,14 @@ export function useDraft(setId: string, saved: TokenDocument) {
         }),
       [update],
     ),
-    /** Drops every edit, and returns them so they can be restored. */
-    discard: useCallback(() => {
+    /** Drops every edit, and returns what was there so it can be restored. */
+    discard: useCallback((): Snapshot => {
       const discarded = latest.current;
-      commit(() => ({}), { label: 'discarding changes', palette: null });
+      commit(
+        () => ({}),
+        { label: 'discarding changes' },
+        (current) => current.savedPalette,
+      );
       return discarded;
     }, [commit]),
     /**
@@ -192,11 +221,18 @@ export function useDraft(setId: string, saved: TokenDocument) {
      * ids of the tokens where that happened.
      */
     restore: useCallback(
-      (discarded: Edits) => {
-        const kept = Object.keys(discarded).filter(
-          (id) => id in latest.current && !isSame(latest.current[id], discarded[id]),
+      (discarded: Snapshot) => {
+        const newer = latest.current.edits;
+        const kept = Object.keys(discarded.edits).filter(
+          (id) => id in newer && !isSame(newer[id], discarded.edits[id]),
         );
-        commit((current) => ({ ...discarded, ...current }), { label: 'restoring changes' });
+        commit(
+          (current) => ({ ...discarded.edits, ...current }),
+          { label: 'restoring changes' },
+          // The palette goes with the main color, whichever edit that comes from.
+          (current) =>
+            Object.keys(current.edits).some(isBrand) ? current.palette : discarded.palette,
+        );
         return kept;
       },
       [commit],
@@ -206,9 +242,10 @@ export function useDraft(setId: string, saved: TokenDocument) {
      * because they started from the version before.
      */
     removeSaved: useCallback(
-      (sent: Edits) =>
+      (sent: Edits, sentPalette: Palette | null) =>
         update((current) => ({
           ...current,
+          savedPalette: sentPalette,
           edits: Object.fromEntries(
             Object.entries(current.edits).filter(
               ([id, value]) => !(id in sent && isSame(value, sent[id])),

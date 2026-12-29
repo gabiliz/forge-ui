@@ -15,9 +15,11 @@
   min-inline-size: 0;
 }
 
-/* Keeps a focused field from being under the toolbar. */
-html:has(.toolbar) {
-  scroll-padding-block-start: 4.5rem;
+/* Keeps what gets the focus from being under the toolbar. Not `scroll-padding` on the page, which also
+   counts for the toolbar itself: focusing one of its buttons would scroll the page. */
+.editor :is(a, button, input, select, textarea, h2, [tabindex]),
+.preview-pane {
+  scroll-margin-block-start: 4.5rem;
 }
 
 .toolbar {
@@ -830,6 +832,22 @@ html:has(.toolbar) {
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--forge-space-4);
+}
+
+/* A phone. The table needs every pixel to show all its values. */
+@container (max-width: 24rem) {
+  .app-bar,
+  .app-body {
+    padding-inline: var(--forge-space-3);
+  }
+
+  .app :is(th, td) {
+    padding-inline: var(--forge-space-2);
+  }
+
+  .app tr > :nth-child(2) {
+    display: none;
+  }
 }
 
 @container (min-width: 42rem) {

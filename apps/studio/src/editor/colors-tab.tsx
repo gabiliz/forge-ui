@@ -20,7 +20,7 @@ import { DEFAULTS } from './defaults.ts';
 import { Generator } from './generator.tsx';
 import { Group } from './group.tsx';
 import type { ChangeOptions } from './use-draft.ts';
-import { currentRoles, YourColors } from './your-colors.tsx';
+import { currentRoles, isInUse, isOffered, YourColors } from './your-colors.tsx';
 
 interface ColorsTabProps {
   document: TokenDocument;
@@ -42,7 +42,9 @@ export function ColorsTab({
   onOpenAdvanced,
 }: ColorsTabProps) {
   const suggested = useMemo(() => activePalette(document, DEFAULTS, PALETTES), [document]);
-  const palette = chosen ?? suggested ?? null;
+  const chosenRoles = currentRoles(document, chosen);
+  const offered = chosen && chosenRoles && isOffered(chosen, chosenRoles) ? chosen : null;
+  const palette = offered ?? suggested ?? null;
   const roles = currentRoles(document, palette);
 
   const choose = (next: Palette, say?: string) =>
@@ -73,7 +75,7 @@ export function ColorsTab({
         title="Your colors"
         hint={
           palette?.name
-            ? `From ${palette.name}. Pick another of its colors for each use, or type your own.`
+            ? `${isInUse(palette, roles, document) ? 'From' : 'Changed from'} ${palette.name}. Pick another of its colors for each use, or type your own.`
             : undefined
         }
         changed={changed}
@@ -117,7 +119,11 @@ export function ColorsTab({
           </TabPanel>
           {/* Kept, so the earlier results and the pasted text are there after a look at another tab. */}
           <TabPanel value="generate" keepMounted>
-            <Generator inUse={chosen} roles={roles} onUse={choose} />
+            <Generator
+              inUse={palette && isInUse(palette, roles, document) ? palette : null}
+              roles={roles}
+              onUse={choose}
+            />
           </TabPanel>
           <TabPanel value="color">
             <FromColor document={document} main={roles.main} onPick={choose} />

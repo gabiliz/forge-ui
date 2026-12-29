@@ -1,15 +1,16 @@
 import {
+  brandScale,
   brandValues,
   colorName,
   currentBrand,
   currentTint,
   listTokens,
   type Palette,
-  type PaletteRoles,
   paletteValues,
   parseColor,
   type TokenDocument,
   tintColor,
+  toHex,
 } from '@gabiliz/forge-shared';
 import { type ReactNode, useState } from 'react';
 import { ColorInput, type ColorSuggestion, SwatchButton } from './color-picker.tsx';
@@ -38,6 +39,35 @@ export interface CurrentRoles {
   tint: string | null | undefined;
 }
 
+/** One spelling per color, so colors can be compared. */
+const normalize = (color: string) => {
+  const parsed = parseColor(color);
+  return parsed ? toHex(parsed) : color;
+};
+
+/**
+ * True while the main color still comes from the palette or was chosen next to it. Its other colors
+ * are only worth offering then: tokens also change by hand, by Undo or by someone else's version.
+ */
+export const isOffered = (palette: Palette, roles: CurrentRoles): boolean =>
+  palette.roles.main === roles.main;
+
+/**
+ * True when both colors in use are colors of the palette and no shade was edited by hand, so it can
+ * be called the current one.
+ */
+export const isInUse = (
+  { colors }: Palette,
+  { main, tint }: CurrentRoles,
+  document: TokenDocument,
+): boolean =>
+  colors.includes(main) &&
+  (tint === null || (tint !== undefined && colors.includes(tint))) &&
+  brandScale(main).colors.join() ===
+    scale(document, 'brand')
+      .map(({ color }) => color)
+      .join();
+
 /** Null for sets created before the brand palette existed. */
 export function currentRoles(
   document: TokenDocument,
@@ -65,7 +95,12 @@ interface YourColorsProps {
 /** The main color and the tint: what they do, and how to change each one. */
 export function YourColors({ document, roles, palette, onChange }: YourColorsProps) {
   const { main, tint } = roles;
-  const setRoles = (next: CurrentRoles, label: string, key?: string) =>
+  const setRoles = (
+    { main: nextMain, tint: nextTint }: CurrentRoles,
+    label: string,
+    key?: string,
+  ) => {
+    const next = { main: normalize(nextMain), tint: nextTint && normalize(nextTint) };
     onChange(
       next.tint === undefined
         ? brandValues(document, next.main)
@@ -73,15 +108,15 @@ export function YourColors({ document, roles, palette, onChange }: YourColorsPro
       {
         label,
         ...(key && { key }),
-        // Keeps the exact color, which the grays do not.
-        ...(palette && { palette: { ...palette, roles: { ...next, tint: next.tint ?? null } } }),
-        ...(!palette &&
-          next.tint && {
-            palette: { name: '', mood: '', colors: [], roles: next as PaletteRoles },
-          }),
+        // It keeps the exact tint, which the grays do not. Grays edited by hand come from no color.
+        palette: {
+          ...(palette ?? { name: '', mood: '', colors: [] }),
+          roles: { main: next.main, tint: next.tint ?? null },
+        },
       },
     );
-  const colors = palette?.colors ?? [];
+  };
+  const colors = [...new Set(palette?.colors)];
   return (
     <div className="roles">
       <Role

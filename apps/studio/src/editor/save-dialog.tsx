@@ -18,21 +18,13 @@ interface SaveDialogProps {
   disabled: boolean;
   /** Id of the text that says why it is disabled. */
   reasonId: string | undefined;
-  changeCount: number;
   save: (message: string) => Promise<Version>;
   onSaved: (version: Version) => void;
   /** A newer version exists. The edits stay and now apply to it. */
   onStale: () => void;
 }
 
-export function SaveDialog({
-  disabled,
-  reasonId,
-  changeCount,
-  save,
-  onSaved,
-  onStale,
-}: SaveDialogProps) {
+export function SaveDialog({ disabled, reasonId, save, onSaved, onStale }: SaveDialogProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const mutation = useMutation({
@@ -66,9 +58,7 @@ export function SaveDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Save version</DialogTitle>
-        <DialogDescription>
-          {changeCount === 1 ? '1 token changed.' : `${changeCount} tokens changed.`}
-        </DialogDescription>
+        <DialogDescription>Your changes become a new version of this set.</DialogDescription>
         <form className="stack" onSubmit={submit}>
           <TextField
             label="What changed?"

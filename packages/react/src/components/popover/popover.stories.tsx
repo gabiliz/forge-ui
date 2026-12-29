@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stack } from '../../primitives/stack.js';
 import { DatePicker } from '../date-picker/date-picker.js';
+import { Radio, RadioGroup } from '../radio-group/radio-group.js';
 import { TextField } from '../text-field/text-field.js';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './popover.js';
 
@@ -32,6 +33,28 @@ export const Open: Story = {
   },
 };
 export const OnTheRight: Story = { ...Open, args: { placement: 'right' } };
+/** Tab leaves the radio group from any option and goes around to the first field. */
+export const WithRadioGroup: Story = {
+  args: {
+    children: (
+      <>
+        <PopoverTrigger variant="outline">Export</PopoverTrigger>
+        <PopoverContent aria-label="Export">
+          <Stack>
+            <TextField label="File name" />
+            <RadioGroup label="Format" defaultValue="csv">
+              <Radio value="csv" label="CSV" />
+              <Radio value="json" label="JSON" />
+            </RadioGroup>
+          </Stack>
+        </PopoverContent>
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Export' }));
+  },
+};
 /** The calendar opens from inside the popover and is not clipped by it. */
 export const WithNestedPopup: Story = {
   args: {

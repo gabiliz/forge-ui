@@ -72,4 +72,6 @@ jobs:
         if: failure()
         with:
           name: stories-report
-          path: packages/react/playwright-report
+          path: |
+            packages/react/playwright-report
+            packages/charts/playwright-report

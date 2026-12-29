@@ -77,7 +77,7 @@ export function ReleaseDialog({
           {release.isError && <ErrorMessage error={release.error} />}
           <div className="row end">
             <DialogClose>Cancel</DialogClose>
-            <Button type="submit" disabled={release.isPending}>
+            <Button type="submit" loading={release.isPending}>
               {release.isPending ? 'Opening…' : 'Open pull request'}
             </Button>
           </div>

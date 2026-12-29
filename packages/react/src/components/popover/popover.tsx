@@ -18,6 +18,13 @@ import {
   useId,
   useRef,
 } from 'react';
+import {
+  LeavingContext,
+  presenceProps,
+  useLeaving,
+  usePresence,
+} from '../../primitives/presence.js';
+import motion from '../../primitives/presence.module.css';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import { Button, type ButtonProps } from '../button/button.js';
 import styles from './popover.module.css';
@@ -61,12 +68,13 @@ export function Popover({
   onOpenChange,
   placement = 'bottom',
 }: PopoverProps) {
-  const [open, setOpen] = useControllableState({
+  const [isOpen, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
     onChange: onOpenChange,
     name: 'Popover',
   });
+  const open = !useLeaving() && isOpen;
   const contentId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const position = useAnchoredPosition({ open, placement });
@@ -109,22 +117,25 @@ export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
 /** Needs an accessible name: pass `aria-label` or `aria-labelledby`. */
 export function PopoverContent(props: PopoverContentProps) {
   const { open } = usePopoverContext('PopoverContent');
-  return open ? <PopoverContentImpl {...props} /> : null;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const shown = usePresence(open, contentRef, props);
+  return shown && <PopoverContentImpl {...shown} contentRef={contentRef} />;
 }
 
 function PopoverContentImpl({
+  contentRef,
   initialFocus,
   onKeyDown,
   className,
   style,
+  children,
   ref,
   ...props
-}: PopoverContentProps) {
-  const { setOpen, contentId, triggerRef, position } = usePopoverContext('PopoverContent');
-  const contentRef = useRef<HTMLDivElement>(null);
+}: PopoverContentProps & { contentRef: RefObject<HTMLDivElement | null> }) {
+  const { open, setOpen, contentId, triggerRef, position } = usePopoverContext('PopoverContent');
   const composedRef = useComposedRefs(contentRef, position.setPopup, ref);
-  useFocusTrap(contentRef, { initialFocus });
-  useOutsidePointerDown([contentRef, triggerRef], () => setOpen(false));
+  useFocusTrap(contentRef, { enabled: open, initialFocus });
+  useOutsidePointerDown([contentRef, triggerRef], () => setOpen(false), open);
 
   const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
   useEffect(() => {
@@ -137,12 +148,13 @@ function PopoverContentImpl({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: a dialog closes on Escape (APG).
     <div
       {...props}
+      {...presenceProps(open)}
       ref={composedRef}
       id={contentId}
       role="dialog"
       tabIndex={-1}
-      style={{ ...position.popupStyle, ...style }}
-      className={className ? `${styles.popover} ${className}` : styles.popover}
+      style={{ ...position.popupStyle, transformOrigin: position.transformOrigin, ...style }}
+      className={`${motion.presence} ${styles.popover} ${className ?? ''}`}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -151,7 +163,9 @@ function PopoverContentImpl({
         event.stopPropagation();
         setOpen(false);
       }}
-    />
+    >
+      <LeavingContext value={!open}>{children}</LeavingContext>
+    </div>
   );
 }
 

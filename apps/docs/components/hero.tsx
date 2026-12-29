@@ -3,8 +3,8 @@ import Link from 'next/link';
 const facts = [
   ['19', 'Components'],
   ['3', 'Themes'],
-  ['42', 'Contrast pairs checked'],
-  ['541 B', 'Button, gzipped'],
+  ['63', 'Contrast pairs checked'],
+  ['621 B', 'Button, gzipped'],
 ] as const;
 
 export function Hero() {

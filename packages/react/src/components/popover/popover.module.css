@@ -16,17 +16,4 @@
   .popover:focus-visible {
     outline: 2px solid var(--forge-color-border-focus);
   }
-
-  /* Fades only: a transform would make this the containing block of popups inside it. */
-  @media (prefers-reduced-motion: no-preference) {
-    .popover {
-      animation: fade-in 120ms ease-out;
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-  }
 }

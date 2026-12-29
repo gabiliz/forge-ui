@@ -45,6 +45,34 @@ async function save(page: Page, message: string) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
 }
 
+test('a request that is still running is not sent twice', async ({ page }) => {
+  await signIn(page);
+  let requests = 0;
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route('**/api/token-sets', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    requests++;
+    await answered;
+    return route.continue();
+  });
+
+  const name = page.getByLabel('Name');
+  await name.fill('Only one');
+  await name.press('Enter');
+  const button = page.getByRole('button', { name: 'Creating…' });
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await name.press('Enter');
+  await button.focus();
+  await button.press('Enter');
+  await expect(button).toBeFocused();
+  answer();
+  await expect(page.getByRole('heading', { level: 1, name: 'Only one' })).toBeVisible();
+  expect(requests).toBe(1);
+});
+
 test('edit, preview, save, compare and release', async ({ page }) => {
   await createSet(page, 'Brand refresh');
   const saveButton = page.getByRole('button', { name: 'Save version' });
@@ -99,7 +127,7 @@ test('one brand color themes the preview, and a project that loads the exported 
   await expect(main).toHaveValue('#e5ae00');
   // Dark text, because white is not readable on gold.
   await expect(solid).toHaveCSS('color', 'rgb(15, 17, 21)');
-  await expect(page.getByText('All 42 pairs pass')).toBeVisible();
+  await expect(page.getByText('All 63 pairs pass')).toBeVisible();
 
   const area = page.getByRole('slider', { name: 'Saturation and brightness' });
   await area.press('ArrowDown');
@@ -186,7 +214,7 @@ test('low contrast and invalid values block saving', async ({ page }) => {
   const muted = page.getByRole('textbox', { name: 'gray.600', exact: true });
 
   await muted.fill('#cccccc');
-  await expect(page.getByText('2 of 42 pairs fail.')).toBeVisible();
+  await expect(page.getByText('3 of 63 pairs fail.')).toBeVisible();
   await expect(page.getByRole('row', { name: /fg\.muted on bg\.canvas/ })).toContainText('Fail');
   await expect(saveButton).toBeDisabled();
 
@@ -196,7 +224,7 @@ test('low contrast and invalid values block saving', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Reset gray.600' }).click();
   await expect(muted).toHaveValue('#525b69');
-  await expect(page.getByText('All 42 pairs pass')).toBeVisible();
+  await expect(page.getByText('All 63 pairs pass')).toBeVisible();
   await expect(saveButton).toBeDisabled();
 });
 
@@ -376,14 +404,14 @@ test('focus moves to the heading of a new page, and only then', async ({ page })
 
   // The first load is left to the browser, and the skip link still works.
   await page.reload();
-  await expect(page.getByRole('link', { name: 'Focus' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Focus', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 
   // The set is not cached now, so its heading appears after the route has changed.
-  await page.getByRole('link', { name: 'Focus' }).click();
+  await page.getByRole('link', { name: 'Focus', exact: true }).click();
   await expect(heading(page, /Focus ?: edit/)).toBeFocused();
   await page.goBack();
   await expect(heading(page, 'Token sets')).toBeFocused();
@@ -418,7 +446,8 @@ test('discarded changes can be restored without losing newer ones', async ({ pag
   const red = field(page, 'red.700');
   const green = field(page, 'green.700');
   const discard = page.getByRole('button', { name: 'Discard changes' });
-  const undo = page.getByRole('button', { name: 'Undo' });
+  // The toast that was used is still fading when the next one appears.
+  const undo = page.locator('[data-state="open"]').getByRole('button', { name: 'Undo' });
   const green0 = await green.inputValue();
 
   // A half-typed value comes back exactly as it was.

@@ -6,6 +6,16 @@ A form field that opens a [Calendar](/components/calendar). Follows the [Date Pi
 
 Set `name` to submit the date as `YYYY-MM-DD` with a form. Dates are chosen from the calendar and cannot be typed.
 
+## Empty values
+
+The popup of an optional field has a Clear button. It calls `onChange` with `null`.
+
+With `required` there is no Clear button, and an empty field stops the form from submitting, as a native one does.
+
+## Translation
+
+`labels` replaces the built-in English text: `dialog`, `clear`, `required`, and the labels of the [Calendar](/components/calendar). `placeholder` is a prop of its own.
+
 ## Date range
 
 `DateRangePicker` closes once both dates are chosen.

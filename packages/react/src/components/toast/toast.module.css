@@ -19,6 +19,9 @@
   }
 
   .toast {
+    --_enter: var(--forge-motion-duration-toast-enter);
+    --_exit: var(--forge-motion-duration-toast-exit);
+    --_from: translateY(100%);
     display: flex;
     align-items: center;
     gap: var(--forge-space-2);
@@ -64,16 +67,17 @@
     color: var(--forge-color-fg-muted);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .toast {
-      animation: slide-in 150ms ease-out;
-    }
+  .toast[data-state="closed"] {
+    position: absolute;
+    inset-inline: var(--forge-space-4);
+    /* Behind the ones that take its place. */
+    z-index: -1;
   }
 
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-      transform: translateY(var(--forge-space-2));
+  /* Read by toast.tsx to move the toasts that stay. The list itself never moves. */
+  @media (prefers-reduced-motion: no-preference) {
+    .list {
+      transition: transform var(--forge-motion-duration-move) var(--forge-motion-easing-move);
     }
   }
 }

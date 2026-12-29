@@ -8,7 +8,14 @@
     padding: var(--forge-space-4);
   }
 
+  .overlay,
+  .content {
+    --_enter: var(--forge-motion-duration-dialog-enter);
+    --_exit: var(--forge-motion-duration-dialog-exit);
+  }
+
   .overlay {
+    --_from: none;
     position: fixed;
     inset: 0;
     background-color: var(--forge-color-bg-overlay);
@@ -45,27 +52,5 @@
   .description {
     margin: 0;
     color: var(--forge-color-fg-muted);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .overlay {
-      animation: fade-in 150ms ease-out;
-    }
-    .content {
-      animation: pop-in 150ms ease-out;
-    }
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes pop-in {
-    from {
-      opacity: 0;
-      transform: scale(0.97);
-    }
   }
 }

@@ -13,6 +13,7 @@ import {
   useState,
 } from 'react';
 import { keepFocus } from '../../primitives/keep-focus.js';
+import { useLeaving } from '../../primitives/presence.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
 import fieldStyles from '../text-field/text-field.module.css';
 import styles from './combobox.module.css';
@@ -160,7 +161,8 @@ export function Combobox({
   });
   const selectedLabel = value === null ? '' : (itemCache.current.get(value)?.label ?? '');
 
-  const [open, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const open = !useLeaving() && isOpen;
   const [inputValue, setInputValue] = useState(selectedLabel);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);

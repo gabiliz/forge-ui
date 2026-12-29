@@ -1,4 +1,4 @@
-# 0009 — Motion tokens and policy
+# 0009 — Motion tokens, policy and exit animations
 
 - **Status:** Accepted
 - **Date:** 2026-12-29
@@ -32,11 +32,28 @@ The values and most of the rules here follow Emil Kowalski's guidance on interfa
 - **Reduced motion means gentler, not nothing.** Under `prefers-reduced-motion: reduce` nothing moves or scales, but short color and opacity changes stay. Movement goes inside `@media (prefers-reduced-motion: no-preference)`.
 - **Hover only where there is a real pointer.** Hover styles go inside `@media (hover: hover) and (pointer: fine)`. Focus, active and selected styles stay outside it.
 
+### Leaving
+
+React removes an element as soon as it stops rendering, so an exit animation needs something to keep it. That is `usePresence` in `packages/react/src/primitives/presence.ts`, used by Dialog, Popover and Tooltip. Toast uses `useExit`, the part of it that waits.
+
+- **Only the pixels stay.** On close, the element gets `data-state="closed"` and `inert`, and in the same update the component turns off its focus trap, scroll lock, `inert` on the page, and its Escape and outside-press handlers. The focus is back on the trigger while the content still fades. `onOpenChange` runs when it always did.
+- **CSS decides how long.** After the update, `useExit` asks the element for its running transitions (`getAnimations()`) and unmounts it when they end or are canceled. If there are none, it unmounts before the next paint. That covers jsdom, `display: none`, a missing stylesheet and `transition: none`, without a timer that could disagree with the CSS.
+- **Reopening keeps the element.** The transition turns around from where it is, and what was typed in the content is still there.
+- **The content does not change while it leaves.** It renders with the last props it had when open, so a dialog controlled by `open={item !== null}` does not go blank.
+- **What is open inside closes too.** `LeavingContext` tells nested popups, also those in a portal, that the content around them is leaving.
+- **At rest there is no `transform`.** A transform makes an element the containing block of the `fixed` popups inside it (ADR 0004). When a popup opens inside a Dialog or Popover that is still growing, `useAnchoredPosition` ends the growth first.
+- **Popovers and tooltips grow from their trigger.** The origin comes from the side Floating UI chose and from how far it had to shift the popup. Both are physical, so RTL needs nothing else.
+- **Toasts glide.** A toast that leaves is taken out of the flow, and the others start from their old place with an additive animation, so several changes in a row add up. This is the one place that uses the Web Animations API, because the distance is only known at run time. The duration and the curve still come from the CSS.
+- **DropdownMenu, Select, Combobox and the date popups do not animate.** People open them often, mostly to pick something at once.
+- **Tooltips next to each other share a small module-level state**, instead of a provider that every app would have to add. Only effects and event handlers write to it, and it resets when the last tooltip unmounts.
+
 ## Alternatives considered
 
 - **A scale such as `duration.fast` and `duration.slow`.** Shorter, but each component would have to choose, which is how the values drifted before.
 - **Set the durations to zero for reduced motion.** One rule for everything, but it also removes the fades that help people see what changed.
 - **Motion in the Studio, with a migration of the saved sets.** Possible later. It is a lot of work for values that few projects change.
+- **Wait for `transitionend`.** The event does not come when the transition never starts or is canceled, so it needs a timer as a fallback, and the two can disagree.
+- **`allow-discrete` with the popover attribute or `<dialog>`.** The browser keeps the element, but React still removes it, and the top layer would put dialogs above the toasts.
 - **An animation library.** Adds weight to every app for effects that CSS already does.
 
 ## Consequences
@@ -45,4 +62,6 @@ The values and most of the rules here follow Emil Kowalski's guidance on interfa
 - The test that compares the Studio's variables with the built CSS leaves out exactly the tokens in `motion.json`. Any other difference still fails.
 - The tokens are public API: renaming one is a breaking change.
 - The Switch thumb moves by a distance calculated from the size of the track. An app that overrides that size also needs to override the transform.
-- The enter animations of Dialog, Popover and Toast still have their old values. They move to the tokens when they also get exit animations.
+- In a browser without `@starting-style`, content appears without its enter animation and still fades out.
+- Content stays in the DOM for a moment after closing. A test in a real browser has to wait for it to go, or ask whether it is still accessible. Tests in jsdom see it go at once.
+- A dialog, popover or toast that is unmounted together with its owner disappears without an exit animation.

@@ -72,7 +72,7 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | `Table`          |  1.88 kB |  2.1 kB |
 | `Toast`          |  2.45 kB |  2.5 kB |
 | `Calendar`       |  3.18 kB |  3.3 kB |
-| `Dialog`         |   3.5 kB |  3.5 kB |
+| `Dialog`         |   3.5 kB |  3.6 kB |
 | `Tooltip`        |  9.04 kB |  9.1 kB |
 | `Select`         | 10.04 kB | 10.6 kB |
 | `Popover`        | 10.46 kB | 10.5 kB |

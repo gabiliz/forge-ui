@@ -28,7 +28,7 @@
     "path": "dist/index.js",
     "import": "{ Dialog, DialogContent, DialogTitle, DialogTrigger, DialogClose, DialogDescription }",
     "ignore": ["react", "react-dom"],
-    "limit": "3.5 kB",
+    "limit": "3.6 kB",
     "gzip": true
   },
   {

@@ -238,7 +238,8 @@ describe('formats', () => {
     expect(ticks(20)).toHaveLength(1);
   });
 
-  describe('options of `Intl`', () => {
+  // Thousands of combinations: about a second on a laptop, and more than the default 5 s in CI.
+  describe('options of `Intl`', { timeout: 30_000 }, () => {
     const digits = [undefined, 0, 1, 2, 3, 20];
     const styles: Intl.NumberFormatOptions[] = [
       {},

@@ -1,0 +1,41 @@
+# Sparkline
+
+A small line without axes, for a table cell or next to a number.
+
+> **Not on npm yet.** This component is in `@gabiliz/forge-charts`, a separate package that is not published. You cannot install it today. The examples run the code in the repository.
+
+<Example name="sparkline-basic" />
+
+It shows the shape of a trend. Write the number that matters as text next to it. If people need to read the values, use a [LineChart](/components/line-chart).
+
+## In a table
+
+<Example name="sparkline-table" />
+
+Each line has its own scale, from its lowest value to its highest. Do not compare heights between two lines.
+
+- `null` leaves a gap.
+- The size is 5em by 1.25em, so it follows the text. Change it with `className`.
+- Use the `color` that the same data has in a larger chart.
+
+## Accessibility
+
+It is one image, with no tab stop and no tooltip. Its name is the `label` and a summary, such as "Visits, last 10 days: from 820 to 1,410, lowest 820, highest 1,410". Without values it says "No data".
+
+Translate the text with `labels`:
+
+```tsx
+<Sparkline
+  label="Visitas"
+  locale="pt-BR"
+  values={visits}
+  labels={{
+    summary: ({ label, first, last }) => `${label}: de ${first} a ${last}`,
+    empty: 'Sem dados',
+  }}
+/>
+```
+
+## Props
+
+<PropsTable of="Sparkline" />

@@ -1,0 +1,53 @@
+# BarChart
+
+Compares values between categories, with the series side by side or stacked.
+
+> **Not on npm yet.** This component is in `@gabiliz/forge-charts`, a separate package that is not published. You cannot install it today. The examples run the code in the repository.
+
+<Example name="bar-chart-basic" />
+
+Use it for separate categories. For dates or many points, use a [LineChart](/components/line-chart). Bars are always vertical, and dates or numbers become categories with the same distance between them.
+
+It takes its data and series [in the same way as LineChart](/components/line-chart#data).
+
+## Stacked
+
+Set `stacked` when the series are parts of a whole. The tooltip, the table and screen readers then have the total too.
+
+<Example name="bar-chart-stacked" />
+
+`labels.total` translates its name. If you write your own `labels.point`, it receives `total`.
+
+## Negative values
+
+Negative values go down from zero. In a stack they grow apart from the positive ones, so none hides another, and the total is what is left after adding them all.
+
+<Example name="bar-chart-negative" />
+
+## Zero and missing values
+
+- The y axis always has zero, also with `yMin` and `yMax`, because the length of a bar is its value.
+- A zero is read as "0", and `null` as "No data", in the tooltip, the table and screen readers.
+
+## Many bars
+
+Bars get thinner when there is no room, and some labels of the axis are left out. All categories stay in the tooltip, the keyboard and the table. The patterns are hard to see in bars thinner than about 8 pixels, so prefer few series when there are many categories.
+
+## Accessibility
+
+It works [like LineChart](/components/line-chart#accessibility): one tab stop, a name for each bar and a table with every value. Each series has its own pattern as well as its own color, also in forced colors.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Tab | Enters and leaves the plot |
+| Arrow Left, Arrow Right | Previous or next point, in the direction of the arrow |
+| Arrow Up, Arrow Down | Changes the series. In a stack, goes to the segment above or below |
+| Home, End | The first and last points |
+| Page Up, Page Down | Moves by a tenth of the points |
+| Escape | Hides the tooltip and keeps the focus |
+
+## Props
+
+<PropsTable of="BarChart" />

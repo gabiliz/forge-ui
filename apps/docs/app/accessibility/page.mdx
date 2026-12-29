@@ -1,6 +1,6 @@
 # Accessibility
 
-Each component follows a pattern from the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/), linked from its page.
+Each component follows a pattern from the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/), linked from its page. The guide has no pattern for charts, so [their pages](/components/line-chart) explain the model they use.
 
 ## What is tested
 
@@ -15,5 +15,6 @@ Components have not been tested by hand with VoiceOver, NVDA or JAWS. Automated 
 ## What you still need to do
 
 - Give every field a clear `label`, and every dialog a `DialogTitle`.
+- Give every chart a `caption` that says what it measures, and a `summary` that says what to notice.
 - Write error messages that say how to fix the problem.
-- Translate built-in text. `Alert`, `Calendar`, `Combobox`, `DatePicker`, `DateRangePicker`, `Pagination`, `Table` and `ToastProvider` have `labels`. `Combobox` also has `emptyMessage`, and `Select` and the date pickers have `placeholder`.
+- Translate built-in text. `Alert`, `Calendar`, `Combobox`, `DatePicker`, `DateRangePicker`, `Pagination`, `Table`, `ToastProvider` and the charts have `labels`. `Combobox` also has `emptyMessage`, and `Select` and the date pickers have `placeholder`.

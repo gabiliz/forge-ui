@@ -4,17 +4,18 @@ import { join } from 'node:path';
 import { withCustomConfig } from 'react-docgen-typescript';
 
 const root = join(import.meta.dirname, '../../..');
-const source = join(root, 'packages/react/src');
 
-const parser = withCustomConfig(join(root, 'packages/react/tsconfig.build.json'), {
-  shouldExtractLiteralValuesFromEnum: true,
-  shouldRemoveUndefinedFromOptional: true,
-  savePropValueAsString: true,
-  // Skip inherited DOM attributes: only props declared in this repo are documented.
-  propFilter: (prop) => !prop.parent?.fileName.includes('node_modules'),
-});
+/** Reads components of one package. Paths are relative to its `src`, without the extension. */
+const parse = (name: string, files: string[]) =>
+  withCustomConfig(join(root, 'packages', name, 'tsconfig.build.json'), {
+    shouldExtractLiteralValuesFromEnum: true,
+    shouldRemoveUndefinedFromOptional: true,
+    savePropValueAsString: true,
+    // Skip inherited DOM attributes: only props declared in this repo are documented.
+    propFilter: (prop) => !prop.parent?.fileName.includes('node_modules'),
+  }).parse(files.map((file) => join(root, 'packages', name, 'src', `${file}.tsx`)));
 
-const files = [
+const react = parse('react', [
   'components/accordion/accordion',
   'components/alert/alert',
   'components/badge/badge',
@@ -41,11 +42,15 @@ const files = [
   'components/toast/toast',
   'components/tooltip/tooltip',
   'primitives/stack',
-];
-const docs = parser.parse(files.map((file) => join(source, `${file}.tsx`)));
+]);
+const charts = parse('charts', [
+  'components/bar-chart/bar-chart',
+  'components/line-chart/line-chart',
+  'components/sparkline/sparkline',
+]);
 
 const output = Object.fromEntries(
-  docs.map((component) => [
+  [...react, ...charts].map((component) => [
     component.displayName,
     Object.values(component.props)
       .map((prop) => ({

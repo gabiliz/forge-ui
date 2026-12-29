@@ -12,6 +12,7 @@
     "lighthouse": "lhci autorun"
   },
   "dependencies": {
+    "@gabiliz/forge-charts": "workspace:^",
     "@gabiliz/forge-react": "workspace:^",
     "@gabiliz/forge-tokens": "workspace:^",
     "@mdx-js/loader": "^3.1.1",

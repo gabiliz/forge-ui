@@ -5,7 +5,7 @@
 
 ## Context
 
-The design system needs charts. They bring math and markup that most apps do not use, and they are hard to make accessible: many libraries draw an image that only a mouse can explore. Line charts come first. Bars and a sparkline will use the same parts.
+The design system needs charts. They bring math and markup that most apps do not use, and they are hard to make accessible: many libraries draw an image that only a mouse can explore. There are three: `LineChart`, `BarChart` and `Sparkline`.
 
 ## Decision
 
@@ -34,6 +34,11 @@ There is no WAI-ARIA APG pattern for charts. We looked at how others do it: High
 - **The tooltip touches the edge of the plot, above or below, at the x of the point.** It never covers the data, and a pointer that moves straight to it stays on the same x, which WCAG 1.4.13 needs. A tooltip next to the pointer would run away from it, or block the points under it. On touch screens it stays after the finger lifts, until a tap elsewhere.
 - **The tooltip is hidden from screen readers.** The focused point and the table have the same values, and hearing them twice would be slow.
 - **The data table is behind a button that everyone sees.** Swiping on a phone with a screen reader does not use arrow keys, so there the table is the way to read every value.
+- **The announced text, the tooltip and the table of a stack include the total.** The height of the stack shows it to everyone who sees the chart. It is the sum of the values, so negative ones count against it.
+- **In a stack, up means up.** The first series is at the bottom, so the up arrow goes to the next one, and the tooltip lists the series from top to bottom.
+- **Zero is not the same as missing.** A zero says "0" and draws a thin line on the axis, and a missing value says "No data" and draws nothing. In a stack a zero has no place of its own, so only the text says it.
+- **The active bar has an outline in the text color, and the focus has a second one around it.** Neither depends on the color of the series. In forced colors the bars have the text color, so the outline uses the color of a selection.
+- **`Sparkline` is an image with a text**: first, last, lowest and highest value. It has no tab stop, because ten of them in a table would be ten stops without anything to do. The whole text is in the name, because screen readers often skip the description of an image.
 - **In right-to-left pages the x axis starts on the right**, as the text does. The page has to use the `dir` attribute, because CSS mirrors the lines with `:dir()`.
 
 ### Colors
@@ -44,6 +49,15 @@ There is no WAI-ARIA APG pattern for charts. We looked at how others do it: High
 - **Color is never the only difference.** Each color has a marker shape. In forced colors, where the system replaces the colors, each also has its own dash.
 - **After six, the colors repeat** with dashed lines and hollow markers, and a warning in development suggests grouping. A chart with that many lines is hard to read in any color.
 - **They stay out of the Token Studio**, like motion (ADR 0009). They are in `core/data-color.json` and `themes/series/`, which are not in `TOKEN_FILES`, so saved sets stay valid. The Studio could not check them yet either: its rules look at one pair of colors at a time.
+
+### Bars
+
+- **Vertical bars over categories, side by side or stacked.** The y axis always has zero, also with `yMin` and `yMax`, because the length of a bar is its value. Dates and numbers become categories with the same distance between them, with a warning in development.
+- **Positive and negative values of a stack grow apart from zero**, so that none hides another.
+- **Each color has a pattern**, always visible and not only in forced colors. A marker, as in the line chart, does not fit in a small segment of a stack, and a pattern works at any height. The patterns are thin lines and dots in the color of the canvas, and never horizontal lines, which would look like the grid. In forced colors they are all that is left, and they are enough.
+- **Two pixels separate the bars of a category and the segments of a stack.** The gap is on the side of zero, so the other end is exactly at the value.
+- **After six series, the pattern is inverted and the bar has an outline**, like the hollow markers.
+- **Bars are at most 40 pixels wide, and get thinner when there is no room.** The labels of the axis thin out first. The gap shrinks with the bar, down to a quarter of its place. In bars of less than about 8 pixels the pattern is hard to see. The order in the category, the tooltip, the keyboard and the table still tell the series apart. There is no horizontal scroll.
 
 ## Alternatives considered
 
@@ -56,8 +70,8 @@ There is no WAI-ARIA APG pattern for charts. We looked at how others do it: High
 
 ## Consequences
 
-- `d3-scale` is more than half of the size of the package, because it also brings color and date formatting code that we do not use.
-- We own the drawing code, and each new kind of chart is work. Bars and the sparkline only need new marks: scales, keyboard, tooltip and table do not know about lines.
+- `d3-scale` is about half of the size of a line or bar chart, because it also brings color and date formatting code that we do not use. `Sparkline` does not need it.
+- We own the drawing code, and each new kind of chart is work. A chart with axes only brings its scale rules, its marks and where the pointer and the focus go (`ChartKind`). The rest is shared.
 - `useLocale` is copied from `@gabiliz/forge-react`, which does not export it.
 - `role="application"` turns off the reading commands of the screen reader inside the plot. That is why nothing else may go in there.
 - The automated tests cover roles, names, focus and colors. They do not replace listening to the chart in NVDA, JAWS and VoiceOver, which is still to be done.

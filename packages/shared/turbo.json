@@ -2,7 +2,14 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/tokens/src/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/tokens/src/**",
+        "$TURBO_ROOT$/packages/react/package.json",
+        "$TURBO_ROOT$/packages/react/src/index.ts",
+        "$TURBO_ROOT$/packages/react/src/styles.css",
+        "$TURBO_ROOT$/packages/react/src/theme/index.ts"
+      ]
     }
   }
 }

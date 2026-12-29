@@ -58,6 +58,18 @@ export function toOklch(color: Rgba): Oklch {
   };
 }
 
+/** How different two colors look, from 0 to about 1. Null when one of them is not valid. */
+export function colorDistance(a: string, b: string): number | null {
+  const [from, to] = [parseColor(a), parseColor(b)];
+  if (!from || !to) return null;
+  const [x, y] = [toOklch(from), toOklch(to)];
+  return Math.hypot(
+    x.l - y.l,
+    x.c * Math.cos(x.h) - y.c * Math.cos(y.h),
+    x.c * Math.sin(x.h) - y.c * Math.sin(y.h),
+  );
+}
+
 function oklchToLinear({ l: lightness, c, h }: Oklch): Triple {
   const y = c * Math.cos(h);
   const z = c * Math.sin(h);

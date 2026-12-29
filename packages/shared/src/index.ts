@@ -1,9 +1,16 @@
 export * from './api.ts';
 export * from './brand.ts';
 export * from './color.ts';
+export * from './color-name.ts';
 export * from './contrast.ts';
+export * from './contrast-fix.ts';
+export type { ColorRole, ContrastProblem } from './contrast-text.ts';
 export * from './css.ts';
 export * from './document.ts';
+export * from './export.ts';
+export * from './fonts.ts';
+export * from './palette.ts';
+export type { Parsed } from './parsed.ts';
 export * from './serialize.ts';
 export * from './style.ts';
 export * from './themes.ts';

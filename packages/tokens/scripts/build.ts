@@ -25,6 +25,7 @@ const themeSource = (name: string) => [
   src(`themes/series/${name}.json`),
 ];
 const isSemantic = (token: TransformedToken) => token.filePath.includes('/themes/');
+const isInVars = (token: TransformedToken) => !token.filePath.endsWith('/core/data-color.json');
 
 /** A CSS block for one theme: `color-scheme` + semantic variables, optionally inside a media query. */
 const cssThemeFormat: Format = {
@@ -133,7 +134,11 @@ async function buildTheme(theme: ThemeConfig) {
   await sd.buildAllPlatforms();
 }
 
-/** Every token (core + semantic) has the same name in every theme, so one theme is enough for `vars`. */
+/**
+ * Every token (core + semantic) has the same name in every theme, so one theme is enough for `vars`.
+ * The palette behind the series colors stays out: only `color.series` should use it, and every app
+ * that imports `vars` downloads all of it.
+ */
 async function buildVars() {
   const sd = new StyleDictionary({
     source: [...CORE_SOURCE, ...themeSource('light')],
@@ -144,8 +149,8 @@ async function buildVars() {
         prefix: PREFIX,
         buildPath: `${dist('js')}/`,
         files: [
-          { destination: 'vars.js', format: jsVarsFormat.name },
-          { destination: 'vars.d.ts', format: dtsVarsFormat.name },
+          { destination: 'vars.js', format: jsVarsFormat.name, filter: isInVars },
+          { destination: 'vars.d.ts', format: dtsVarsFormat.name, filter: isInVars },
         ],
       },
     },

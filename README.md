@@ -94,11 +94,11 @@ The charts are a separate package, so an app without them does not pay for them.
 
 | Import from `@gabiliz/forge-charts` |     Size |  Budget |
 | ----------------------------------- | -------: | ------: |
-| `Sparkline`                         |  2.66 kB | 2.75 kB |
-| `LineChart`                         | 19.68 kB | 20.3 kB |
-| `BarChart`                          | 20.17 kB | 20.6 kB |
-| Everything                          | 21.61 kB | 22.1 kB |
-| Chart styles                        |  2.23 kB |  2.3 kB |
+| `Sparkline`                         |   2.7 kB |  2.8 kB |
+| `LineChart`                         | 20.16 kB | 20.6 kB |
+| `BarChart`                          | 20.65 kB | 21.1 kB |
+| Everything                          | 22.07 kB | 22.5 kB |
+| Chart styles                        |  2.25 kB |  2.3 kB |
 
 ## Development
 
@@ -142,7 +142,7 @@ pnpm size        # Bundle budgets
 ## Accessibility
 
 - Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open popups, such as Dialog, Select and DropdownMenu. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
-- Every story is checked with axe in the three themes, with 0 violations. The same run compares 459 snapshots, one per story and theme.
+- Every story is checked with axe in the three themes, with 0 violations. The same run compares 468 snapshots, one per story and theme.
 - Lighthouse gives the docs 100 in accessibility, best practices, SEO and performance (median of 3 runs on 4 pages, with a simulated phone and slow 4G). CI fails below 100, or below 90 in performance.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 

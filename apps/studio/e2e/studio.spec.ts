@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Fails a test when the page logs an error or breaks the content security policy. */
 const test = base.extend<{ allowedErrors: RegExp }>({
@@ -349,4 +349,164 @@ test('no page scrolls sideways on a narrow screen', async ({ page }) => {
   await page.getByRole('link', { name: 'Token Studio' }).click();
   await expect(page.getByRole('heading', { name: 'New token set' })).toBeVisible();
   expect(await overflowing()).toEqual([]);
+});
+
+const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
+const heading = (page: Page, name: string | RegExp) =>
+  page.getByRole('heading', { level: 1, name });
+
+test('focus moves to the heading of a new page, and only then', async ({ page }) => {
+  await createSet(page, 'Focus');
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
+
+  await openGroup(page, 'Palette');
+  await field(page, 'brand.600').fill('#0b5cad');
+  await save(page, 'Accent');
+  await page.getByRole('link', { name: 'History and releases' }).click();
+  await expect(heading(page, /Focus ?: history and releases/)).toBeFocused();
+
+  // Changing what is compared stays on the same page.
+  await page.getByLabel('From').focus();
+  await page.getByLabel('From').selectOption('2');
+  await expect(page.getByText('These versions have the same values.')).toBeVisible();
+  await expect(page.getByLabel('From')).toBeFocused();
+
+  await page.getByRole('link', { name: 'Token Studio' }).click();
+  await expect(heading(page, 'Token sets')).toBeFocused();
+
+  // The first load is left to the browser, and the skip link still works.
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Focus' })).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+
+  // The set is not cached now, so its heading appears after the route has changed.
+  await page.getByRole('link', { name: 'Focus' }).click();
+  await expect(heading(page, /Focus ?: edit/)).toBeFocused();
+  await page.goBack();
+  await expect(heading(page, 'Token sets')).toBeFocused();
+});
+
+test('focus stays in place when Reset removes its own button', async ({ page }) => {
+  await createSet(page, 'Reset focus');
+
+  await openGroup(page, 'Palette');
+  await field(page, 'brand.600').fill('#0b5cad');
+  await page.getByRole('button', { name: 'Reset brand.600' }).press('Enter');
+  await expect(field(page, 'brand.600')).toBeFocused();
+  await expect(field(page, 'brand.600')).toHaveValue('#2557d6');
+
+  await openGroup(page, 'Theme colors');
+  const accent = page.getByRole('combobox', { name: 'accent.default' });
+  await accent.fill('brand.700');
+  await accent.press('Enter');
+  await page.getByRole('button', { name: 'Reset accent.default' }).press('Enter');
+  await expect(accent).toBeFocused();
+  await expect(page.getByRole('listbox')).toBeHidden();
+
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await page.getByRole('button', { name: 'Reset style' }).press('Enter');
+  await expect(page.getByRole('heading', { name: 'Project style' })).toBeFocused();
+});
+
+test('discarded changes can be restored without losing newer ones', async ({ page }) => {
+  await createSet(page, 'Undo');
+  await openGroup(page, 'Palette');
+  const brand = field(page, 'brand.600');
+  const red = field(page, 'red.700');
+  const green = field(page, 'green.700');
+  const discard = page.getByRole('button', { name: 'Discard changes' });
+  const undo = page.getByRole('button', { name: 'Undo' });
+  const green0 = await green.inputValue();
+
+  // A half-typed value comes back exactly as it was.
+  await brand.fill('#0b5cad');
+  await red.fill('#90');
+  await discard.press('Enter');
+  await expect(heading(page, /Undo ?: edit/)).toBeFocused();
+  await expect(page.getByText('2 changes discarded.')).toBeVisible();
+  await expect(brand).toHaveValue('#2557d6');
+  await expectNoViolations(page);
+  await undo.click();
+  await expect(brand).toHaveValue('#0b5cad');
+  await expect(red).toHaveValue('#90');
+  await expect(page.getByText('Unsaved changes: 2.')).toBeVisible();
+
+  // An edit made after discarding wins over the discarded one, and the person is told.
+  await discard.click();
+  await brand.fill('#123456');
+  await green.fill('#0f4d26');
+  await undo.click();
+  await expect(brand).toHaveValue('#123456');
+  await expect(green).toHaveValue('#0f4d26');
+  await expect(red).toHaveValue('#90');
+  await expect(page.getByText('Kept your newer edit to 1 token.')).toBeVisible();
+
+  // Saving ends the chance to undo, which would otherwise change what was just saved.
+  await discard.click();
+  await expect(green).toHaveValue(green0);
+  await brand.fill('#0b5cad');
+  await expect(undo).toBeVisible();
+  await save(page, 'Accent');
+  await expect(page.getByText('Version 2 saved.')).toBeVisible();
+  await expect(undo).toBeHidden();
+});
+
+test.describe('a session that ended', () => {
+  test.use({ allowedErrors: /status of 401/ });
+
+  test('offers to sign in again, and keeps the edits', async ({ page, context }) => {
+    await createSet(page, 'Expired');
+    const url = page.url();
+    await openGroup(page, 'Palette');
+    await field(page, 'brand.600').fill('#0b5cad');
+    await context.clearCookies();
+    await save(page, 'Accent');
+    await page.getByRole('dialog').getByRole('link', { name: 'Sign in with GitHub' }).click();
+    await expect(heading(page, 'Token sets')).toBeVisible();
+    await page.goto(url);
+    await openGroup(page, 'Palette');
+    await expect(field(page, 'brand.600')).toHaveValue('#0b5cad');
+  });
+});
+
+test('forced colors keep colors and show what is selected', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await createSet(page, 'Forced colors');
+  const style = (locator: Locator, property: string) =>
+    locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
+
+  const square = page.locator('.option', { hasText: 'Square' });
+  const background = await style(square, 'background-color');
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await expect(square).not.toHaveCSS('background-color', background);
+
+  const current = page.getByRole('link', { name: 'Edit', exact: true });
+  const other = page.getByRole('link', { name: 'History and releases' });
+  expect(await style(current, 'border-bottom-color')).not.toBe(
+    await style(other, 'border-bottom-color'),
+  );
+
+  await expect(page.locator('.brand-scale > span').nth(6)).toHaveCSS(
+    'background-color',
+    'rgb(37, 87, 214)',
+  );
+  await expect(page.locator('.sample').first()).toHaveCSS('forced-color-adjust', 'none');
+  await expect(page.getByTestId('preview').getByRole('button', { name: 'Solid' })).toHaveCSS(
+    'background-color',
+    'rgb(37, 87, 214)',
+  );
+
+  await page.getByRole('button', { name: 'Pick accent.default from the palette' }).click();
+  const pressed = page.locator('.swatch-button[aria-pressed="true"]');
+  const unpressed = page.locator('.swatch-button[aria-pressed="false"]').first();
+  await expect(pressed).toHaveCSS('border-top-width', '4px');
+  await expect(unpressed).toHaveCSS('border-top-width', '1px');
+  await expect(pressed).toHaveCSS('forced-color-adjust', 'none');
+  await expect(page.getByRole('button', { name: /^red\.600/ })).toHaveCSS(
+    'background-color',
+    'rgb(200, 40, 43)',
+  );
 });

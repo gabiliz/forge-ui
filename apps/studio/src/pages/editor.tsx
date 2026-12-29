@@ -1,4 +1,5 @@
 import { Button } from '@gabiliz/forge-react/button';
+import { useToast } from '@gabiliz/forge-react/toast';
 import {
   checkContrast,
   checkDocument,
@@ -9,7 +10,7 @@ import {
   type TokenSet,
 } from '@gabiliz/forge-shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, queries } from '../api.ts';
 import { ContrastPanel } from '../editor/contrast-panel.tsx';
@@ -45,10 +46,18 @@ export function EditorPage() {
 
 function Editor({ set }: { set: TokenSet }) {
   const queryClient = useQueryClient();
-  const { document, changes, setValue, setValues, reset, clear } = useDraft(
+  const { document, changes, setValue, setValues, reset, discard, restore, clear } = useDraft(
     set.id,
     set.version.document,
   );
+  const { toast, dismiss } = useToast();
+  const undoToasts = useRef<number[]>([]);
+  const content = useRef<HTMLDivElement>(null);
+  // Undo only makes sense for the draft it came from: not after saving it, or on another page.
+  const dismissUndo = useCallback(() => {
+    for (const id of undoToasts.current.splice(0)) dismiss(id);
+  }, [dismiss]);
+  useEffect(() => dismissUndo, [dismissUndo]);
   const [theme, setTheme] = useState<ThemeName>('light');
   const [groupName, setGroupName] = useState('Theme colors');
   const [status, setStatus] = useState<{ text: string; saved: boolean } | null>(null);
@@ -64,18 +73,44 @@ function Editor({ set }: { set: TokenSet }) {
   const group = GROUPS.find(({ name }) => name === groupName);
   const valid = errors.size === 0 && contrast.every((result) => result.pass);
 
+  const discardChanges = () => {
+    // This button is about to go away. The heading next to it stays.
+    const heading = content.current?.querySelector('h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    const discarded = discard();
+    setStatus(null);
+    const count = changes.length;
+    undoToasts.current.push(
+      toast({
+        title: count === 1 ? '1 change discarded.' : `${count} changes discarded.`,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            const kept = restore(discarded).length;
+            if (kept === 0) return;
+            toast({
+              title:
+                kept === 1
+                  ? 'Kept your newer edit to 1 token.'
+                  : `Kept your newer edits to ${kept} tokens.`,
+              description: 'The other discarded changes are back.',
+              duration: null,
+            });
+          },
+        },
+      }),
+    );
+  };
+
   return (
-    <>
+    <div className="editor-page" ref={content}>
       <title>{`${set.name} · Token Studio`}</title>
-      <SetHeader id={set.id} name={set.name}>
+      <SetHeader id={set.id} name={set.name} view="edit">
         {changes.length > 0 && (
-          <Button
-            variant="outline"
-            onClick={() => {
-              clear();
-              setStatus({ text: 'Changes discarded.', saved: false });
-            }}
-          >
+          <Button variant="outline" onClick={discardChanges}>
             Discard changes
           </Button>
         )}
@@ -91,6 +126,7 @@ function Editor({ set }: { set: TokenSet }) {
             queryClient.invalidateQueries({ queryKey: queries.versions(set.id).queryKey });
             queryClient.invalidateQueries({ queryKey: queries.sets.queryKey, exact: true });
             clear();
+            dismissUndo();
             setStatus({ text: `Version ${version.number} saved.`, saved: true });
           }}
           onStale={() => {
@@ -155,6 +191,6 @@ function Editor({ set }: { set: TokenSet }) {
         <Preview document={document} theme={theme} />
         <ContrastPanel results={contrast} theme={theme} />
       </div>
-    </>
+    </div>
   );
 }

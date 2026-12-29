@@ -4,9 +4,9 @@ import {
   setTokenValue,
   type TokenDocument,
 } from '@gabiliz/forge-shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
-type Edits = Record<string, unknown>;
+export type Edits = Record<string, unknown>;
 
 const storageKey = (setId: string) => `forge-studio-draft:${setId}`;
 
@@ -34,6 +34,9 @@ function writeEdits(setId: string, edits: Edits) {
  */
 export function useDraft(setId: string, saved: TokenDocument) {
   const [edits, setEdits] = useState(() => readEdits(setId));
+  // For callbacks that outlive the render that made them, such as the Undo of a toast.
+  const latest = useRef(edits);
+  latest.current = edits;
 
   const document = useMemo(() => {
     const known = new Set(listTokens(saved).map((token) => token.id));
@@ -69,6 +72,28 @@ export function useDraft(setId: string, saved: TokenDocument) {
         update((current) =>
           Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))),
         ),
+      [update],
+    ),
+    /** Drops every edit, and returns them so they can be restored. */
+    discard: useCallback(() => {
+      const discarded = latest.current;
+      update(() => ({}));
+      return discarded;
+    }, [update]),
+    /**
+     * Brings discarded edits back underneath the ones made since, which are newer and win. Returns the
+     * ids of the tokens where that happened.
+     */
+    restore: useCallback(
+      (discarded: Edits) => {
+        const kept = Object.keys(discarded).filter(
+          (id) =>
+            id in latest.current &&
+            JSON.stringify(latest.current[id]) !== JSON.stringify(discarded[id]),
+        );
+        update((current) => ({ ...discarded, ...current }));
+        return kept;
+      },
       [update],
     ),
     clear: useCallback(() => update(() => ({})), [update]),

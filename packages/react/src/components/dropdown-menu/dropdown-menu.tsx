@@ -140,7 +140,7 @@ export function DropdownMenuTrigger({
       }}
       onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || props.loading) return;
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
         event.preventDefault();
         setOpen(event.key === 'ArrowDown' ? 'first' : 'last');

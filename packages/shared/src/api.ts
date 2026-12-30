@@ -7,22 +7,12 @@ const timestamp = z.iso.datetime();
 export const userSchema = z.object({ id, login: z.string(), name: z.string() });
 export type User = z.infer<typeof userSchema>;
 
-export const releaseSchema = z.object({
-  id,
-  tokenVersionId: id,
-  /** OPENED means the pull request was opened. GitHub knows what happened to it after that. */
-  status: z.enum(['PENDING', 'OPENED', 'FAILED']),
-  prUrl: z.string().nullable(),
-});
-export type Release = z.infer<typeof releaseSchema>;
-
 export const versionSummarySchema = z.object({
   id,
   number: z.int(),
   message: z.string(),
   createdAt: timestamp,
   createdBy: z.string(),
-  release: releaseSchema.nullable(),
 });
 export type VersionSummary = z.infer<typeof versionSummarySchema>;
 
@@ -69,14 +59,6 @@ export const versionDiffSchema = z.object({
   changes: z.array(tokenChangeSchema),
 });
 export type VersionDiff = z.infer<typeof versionDiffSchema>;
-
-export const BUMPS = ['patch', 'minor', 'major'] as const;
-export const createReleaseSchema = z.object({
-  tokenVersionId: id,
-  bump: z.enum(BUMPS),
-  summary: z.string().trim().min(1).max(500),
-});
-export type CreateRelease = z.infer<typeof createReleaseSchema>;
 
 export const errorSchema = z.object({
   /** Stable, for code. */

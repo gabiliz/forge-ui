@@ -1,6 +1,6 @@
 # 0006 — Token Studio architecture
 
-- **Status:** Accepted
+- **Status:** Accepted. [ADR 0012](0012-studio-does-not-release.md) removed releases.
 - **Date:** 2026-12-21
 
 ## Context

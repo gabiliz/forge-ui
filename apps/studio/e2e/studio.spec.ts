@@ -43,7 +43,7 @@ async function createSetOnce(page: Page, setName: string) {
   expect(requests).toBe(1);
 }
 
-test('edit, preview, save, compare and release', async ({ page }) => {
+test('edit, preview, save and compare', async ({ page }) => {
   await createSetOnce(page, 'Brand refresh');
   const saveButton = page.getByRole('button', { name: 'Save version' });
   await expect(saveButton).toBeDisabled();
@@ -87,22 +87,14 @@ test('edit, preview, save, compare and release', async ({ page }) => {
   await message.press('Enter');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
   await expect(saveButton).toBeDisabled();
-  await page.getByRole('link', { name: 'Release it' }).click();
+  await page.getByRole('link', { name: 'See what changed' }).click();
 
   const row = page.getByRole('row', { name: /brand\.600/ });
   await expect(row).toContainText('#2557d6');
   await expect(row).toContainText('#0b5cad');
 
-  await page.getByRole('button', { name: 'Release version 2' }).click();
-  await page.getByLabel('Version bump').selectOption('minor');
-  await expect(page.getByLabel('Changelog entry')).toHaveValue('Calmer accent');
-  await page.getByRole('button', { name: 'Open pull request' }).click();
-
-  const link = page.getByRole('link', { name: /Pull request for version 2/ });
-  await expect(link).toBeVisible();
-  const pull = await (await fetch((await link.getAttribute('href')) ?? '')).text();
-  expect(pull).toContain('"@gabiliz/forge-tokens": minor');
-  expect(pull).toContain('=== packages/tokens/src/core/color.json');
+  // A look belongs to one project. The Studio does not change Forge UI itself.
+  await expect(page.getByRole('button', { name: /release/i })).toHaveCount(0);
 });
 
 test('corners, font, spacing and text size are one choice each', async ({ page, sharedSet }) => {
@@ -209,7 +201,7 @@ test('the longest message is fully visible, and Enter saves it in one line', asy
   await page.keyboard.press('Enter');
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
   expect(requests).toBe(1);
-  await page.getByRole('link', { name: 'History and releases' }).click();
+  await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByText(`2. ${longest}`, { exact: true }).first()).toBeVisible();
 });
 
@@ -350,12 +342,9 @@ for (const theme of ['light', 'dark', 'high-contrast']) {
     await expectNoViolations(page);
     await page.getByLabel('What changed?').fill('Accent');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await page.getByRole('link', { name: 'Release it' }).click();
+    await page.getByRole('link', { name: 'See what changed' }).click();
     await expect(page.getByRole('row', { name: /brand\.600/ })).toBeVisible();
     await expectNoViolations(page);
-    await page.getByRole('button', { name: 'Release version 2' }).click();
-    await expectNoViolations(page);
-    await page.getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('link', { name: 'Token Studio' }).click();
     await expect(page.getByRole('link', { name: `Axe ${theme}` })).toBeVisible();
     await expectNoViolations(page);
@@ -384,7 +373,7 @@ test('no page scrolls sideways on a narrow screen', async ({ page, sharedSet }) 
       await page.getByRole('button', { name: 'Generate', exact: true }).click();
     expect(await overflowing(page)).toEqual([]);
   }
-  await page.getByRole('link', { name: 'History and releases' }).click();
+  await page.getByRole('link', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Versions' })).toBeVisible();
   expect(await overflowing(page)).toEqual([]);
   await page.getByRole('link', { name: 'Token Studio' }).click();
@@ -405,8 +394,8 @@ test('focus moves to the heading of a new page, and only then', async ({ page })
   // The button that opened the dialog is disabled now.
   await expect(page.getByText('Version 2 saved.')).toBeVisible();
   await expect(heading(page, /Focus ?: edit/)).toBeFocused();
-  await page.getByRole('link', { name: 'History and releases' }).click();
-  await expect(heading(page, /Focus ?: history and releases/)).toBeFocused();
+  await page.getByRole('link', { name: 'History', exact: true }).click();
+  await expect(heading(page, /Focus ?: history/)).toBeFocused();
 
   // Changing what is compared stays on the same page.
   await page.getByLabel('From').focus();
@@ -699,7 +688,7 @@ test('forced colors keep colors and show what is selected', async ({ page, share
   );
 
   const current = page.getByRole('link', { name: 'Edit', exact: true });
-  const other = page.getByRole('link', { name: 'History and releases' });
+  const other = page.getByRole('link', { name: 'History', exact: true });
   expect(await style(current, 'border-bottom-color')).not.toBe(
     await style(other, 'border-bottom-color'),
   );

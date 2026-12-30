@@ -63,6 +63,7 @@ model TokenVersion {
   @@unique([tokenSetId, number])
 }
 
+// Not used since ADR 0012. Kept because dropping it deletes the record of past releases.
 enum ReleaseStatus {
   PENDING
   OPENED

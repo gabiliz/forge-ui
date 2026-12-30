@@ -6,7 +6,7 @@
 pnpm dev:studio
 ```
 
-This starts Postgres in Docker, then the API and the Studio. Open http://localhost:5173. Signing in uses a fake GitHub that runs next to the API, and releases open fake pull requests in memory. The API reference is at http://localhost:4000/api/docs.
+This starts Postgres in Docker, then the API and the Studio. Open http://localhost:5173. Signing in uses a fake GitHub that runs next to the API. The API reference is at http://localhost:4000/api/docs.
 
 ## The editor
 
@@ -47,12 +47,12 @@ A font file of your own is not part of the export. The instructions say which na
    - **Redirect URI (callback URL):** `<PUBLIC_URL>/api/auth/github/callback`, for example `http://localhost:5173/api/auth/github/callback`
    - **Expire user authorization tokens:** on
    - **Webhook:** off
-   - **Repository permissions:** Contents and Pull requests, both "Read and write"
+   - **Repository permissions:** Contents, "Read-only"
 2. Create a client secret for the app.
 3. Install the app on the repository, and only there.
 4. Copy `apps/api/.env.example` to `apps/api/.env` and fill it in.
 
-Anyone with a GitHub account can sign in and edit their own token sets. Only people who can write to the repository can release.
+Anyone with a GitHub account can sign in and edit their own token sets. Nothing in the Studio writes to the repository (ADR 0012).
 
 ## Production
 

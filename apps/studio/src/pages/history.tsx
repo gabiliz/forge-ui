@@ -1,19 +1,16 @@
-import { Stack } from '@gabiliz/forge-react';
 import { Card } from '@gabiliz/forge-react/card';
 import type { TokenChange, VersionSummary } from '@gabiliz/forge-shared';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router';
 import { queries } from '../api.ts';
 import { Swatch } from '../editor/fields.tsx';
 import { formatDate, formatValue, tokenLabel } from '../format.ts';
 import { Select } from '../select.tsx';
 import { ErrorMessage, Loading } from './messages.tsx';
-import { ReleaseDialog } from './release-dialog.tsx';
 import { SetHeader } from './set-header.tsx';
 
 export function HistoryPage() {
   const { id = '' } = useParams();
-  const queryClient = useQueryClient();
   const set = useQuery(queries.set(id));
   const versions = useQuery(queries.versions(id));
   const error = set.error ?? versions.error;
@@ -23,27 +20,17 @@ export function HistoryPage() {
   return (
     <>
       <title>{`History · ${set.data.name} · Token Studio`}</title>
-      <SetHeader id={id} name={set.data.name} view="history and releases" />
+      <SetHeader id={id} name={set.data.name} view="history" />
       <h2>Versions</h2>
       <ol className="cards" reversed>
         {versions.data.map((version) => (
           <Card as="li" key={version.id}>
-            <Stack direction="row" gap={3} align="center" justify="between" wrap>
-              <div>
-                <strong>
-                  {version.number}. {version.message}
-                </strong>
-                <div className="muted">
-                  {version.createdBy}, {formatDate(version.createdAt)}
-                </div>
-              </div>
-              <VersionRelease
-                version={version}
-                onReleased={() =>
-                  queryClient.invalidateQueries({ queryKey: queries.versions(id).queryKey })
-                }
-              />
-            </Stack>
+            <strong>
+              {version.number}. {version.message}
+            </strong>
+            <div className="muted">
+              {version.createdBy}, {formatDate(version.createdAt)}
+            </div>
           </Card>
         ))}
       </ol>
@@ -55,23 +42,6 @@ export function HistoryPage() {
       )}
     </>
   );
-}
-
-function VersionRelease({
-  version,
-  onReleased,
-}: {
-  version: VersionSummary;
-  onReleased: () => void;
-}) {
-  if (version.release?.status === 'OPENED' && version.release.prUrl)
-    return (
-      <a href={version.release.prUrl} target="_blank" rel="noreferrer">
-        Pull request for version {version.number} (opens in a new tab)
-      </a>
-    );
-  // Version 1 is the import from the repository, so there is nothing to release.
-  return version.number > 1 ? <ReleaseDialog version={version} onReleased={onReleased} /> : null;
 }
 
 function Compare({ versions }: { versions: VersionSummary[] }) {

@@ -83,7 +83,7 @@ function SignIn() {
         </span>
       </h1>
       <p className="lead">
-        Edit the Forge UI design tokens, check their contrast and open a release pull request.
+        Choose how Forge UI looks in your project, check the contrast and copy the result into it.
       </p>
       {params.get('error') === 'login' && (
         <ErrorMessage error={new Error('Sign-in did not finish. Try again.')} />

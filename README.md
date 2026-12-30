@@ -36,14 +36,13 @@ It needs React 19. The packages are at 0.x, so a minor version can still change 
 
 ## Token Studio
 
-Edit the design tokens in the browser and release them as a pull request. It runs at [studio.gabiliz.dev](https://studio.gabiliz.dev), where you sign in with GitHub.
+Choose how Forge UI looks in your project, in the browser. It runs at [studio.gabiliz.dev](https://studio.gabiliz.dev), where you sign in with GitHub.
 
-To give a project its own look, use "Project style": main color, corners, font, spacing and text size, one choice each. The main color generates a palette with shades that pass the contrast checks in every theme. "Use in a project" then gives you a stylesheet for that one app, without a release.
+To give a project its own look, use "Project style": main color, corners, font, spacing and text size, one choice each. The main color generates a palette with shades that pass the contrast checks in every theme. "Use in a project" then gives you a stylesheet for that one app. Forge UI itself stays the same for everyone else.
 
 - The published components update as you type, in the light, dark and high-contrast themes.
 - 63 color pairs are checked against WCAG. A failing pair blocks saving, in the browser and in the API.
 - Every save is a version, and any two versions can be compared.
-- Releasing opens a pull request from your GitHub account, with the changed token files and a changeset.
 
 Run it locally with only Docker. No GitHub setup is needed, because development uses a stand-in for GitHub:
 
@@ -158,6 +157,7 @@ pnpm size        # Bundle budgets
 - [0008: Brand color and themes per project](docs/adr/0008-brand-color.md)
 - [0009: Motion tokens](docs/adr/0009-motion-tokens.md)
 - [0010: Charts](docs/adr/0010-charts.md)
+- [0012: Token Studio does not release Forge UI](docs/adr/0012-studio-does-not-release.md)
 
 ## Roadmap
 
@@ -165,7 +165,7 @@ pnpm size        # Bundle budgets
 2. ✅ **Primitives & hooks**: Slot/asChild, polymorphic typing, useControllableState, focus utilities, Button/TextField/Dialog
 3. ✅ **Complex components**: Combobox (virtualized, async), DatePicker, DropdownMenu (nested), Table, Toast and the rest of the [component list](https://forge.gabiliz.dev)
 4. ✅ **Docs + publishing**: Next.js docs, Changesets, package checks, size budgets. [How a release works](docs/RELEASING.md)
-5. ✅ **Token Studio + API**: editor with live preview, contrast checks, versions and diff, release to pull request
+5. ✅ **Token Studio + API**: editor with live preview, contrast checks, versions and diff, export to a project
 
 The full spec is in [docs/SPEC.md](docs/SPEC.md).
 

@@ -1,5 +1,11 @@
 # @gabiliz/forge-tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- [#28](https://github.com/gabiliz/forge-ui/pull/28) [`6e4f5fa`](https://github.com/gabiliz/forge-ui/commit/6e4f5fa78ca93e3a448e875a6de47205c81fe742) Thanks [@gabiliz](https://github.com/gabiliz)! - Add six categorical colors for data series, `color.series.1` to `color.series.6`, in every theme. Each has at least 3:1 contrast with the canvas and the surface, and any two can be told apart with the common color vision deficiencies.
+
 ## 0.3.0
 
 ### Minor Changes

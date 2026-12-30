@@ -1,0 +1,41 @@
+@layer forge.components {
+  .card {
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-lg);
+    overflow-wrap: anywhere;
+  }
+
+  /* Keeps the border: shadows do not show in high contrast or in forced colors. */
+  .card[data-variant="elevated"] {
+    background-color: var(--forge-color-bg-surface);
+    box-shadow: var(--forge-shadow-lg);
+  }
+
+  .card[data-padding="0"] {
+    padding: 0;
+  }
+
+  .card[data-padding="2"] {
+    padding: var(--forge-space-2);
+  }
+
+  .card[data-padding="3"] {
+    padding: var(--forge-space-3);
+  }
+
+  .card[data-padding="4"] {
+    padding: var(--forge-space-4);
+  }
+
+  .card[data-padding="5"] {
+    padding: var(--forge-space-5);
+  }
+
+  .card[data-padding="6"] {
+    padding: var(--forge-space-6);
+  }
+
+  .card[data-padding="8"] {
+    padding: var(--forge-space-8);
+  }
+}

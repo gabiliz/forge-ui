@@ -1,0 +1,106 @@
+@layer forge.components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--forge-space-1);
+  }
+
+  .label {
+    font-size: var(--forge-font-size-sm);
+    font-weight: var(--forge-font-weight-medium);
+  }
+
+  .progress {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 0.75rem;
+    border: 1px solid var(--forge-color-border-strong);
+    border-radius: var(--forge-radius-full);
+    background: var(--forge-color-bg-subtle);
+    overflow: hidden;
+  }
+
+  .progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  /* Two rules: a browser drops a whole rule with a selector it does not know. */
+  .progress::-webkit-progress-value {
+    background: var(--forge-color-accent-fg);
+  }
+
+  .progress::-moz-progress-bar {
+    background: var(--forge-color-accent-fg);
+  }
+
+  /* Stripes, which no value looks like. The parts above would cover them. */
+  .progress:indeterminate {
+    background: repeating-linear-gradient(
+        135deg,
+        var(--forge-color-accent-fg) 0 0.5rem,
+        transparent 0.5rem 1rem
+      )
+      var(--forge-color-bg-subtle);
+    /* One stripe and one gap, measured along the bar. */
+    background-size: 1.4142rem 100%;
+    animation: stripes 1s linear infinite;
+  }
+
+  .progress:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+
+  @keyframes stripes {
+    to {
+      background-position-x: 1.4142rem;
+    }
+  }
+
+  .progress:indeterminate:dir(rtl) {
+    animation-direction: reverse;
+  }
+
+  /* Nothing moves, but a slow fade still shows that the work goes on. */
+  @media (prefers-reduced-motion: reduce) {
+    .progress:indeterminate {
+      animation: fade 2s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes fade {
+    to {
+      opacity: 0.5;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .progress {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    .progress::-webkit-progress-value {
+      background: Highlight;
+    }
+
+    .progress::-moz-progress-bar {
+      background: Highlight;
+    }
+
+    .progress:indeterminate {
+      /* The theme color of the gap could be close to the system color of the stripes. */
+      background-color: Canvas;
+      background-image: repeating-linear-gradient(
+        135deg,
+        Highlight 0 0.5rem,
+        transparent 0.5rem 1rem
+      );
+    }
+
+    .progress:indeterminate::-moz-progress-bar {
+      background: transparent;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+@layer forge.components {
+  /* Two classes, so these win over the control styles whatever the order of the two files. */
+  .textarea.textarea {
+    padding-block: var(--forge-space-2);
+    resize: vertical;
+  }
+
+  /* With `field-sizing`, `rows` no longer sets a height, so it is the minimum: lines, padding, border. */
+  .textarea[data-auto-grow] {
+    box-sizing: border-box;
+    field-sizing: content;
+    min-block-size: calc(var(--textarea-rows) * 1lh + 2 * var(--forge-space-2) + 2px);
+  }
+}

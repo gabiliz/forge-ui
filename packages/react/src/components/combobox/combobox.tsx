@@ -12,10 +12,10 @@ import {
   useRef,
   useState,
 } from 'react';
+import fieldStyles from '../../primitives/field.module.css';
 import { keepFocus } from '../../primitives/keep-focus.js';
 import { useLeaving } from '../../primitives/presence.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
-import fieldStyles from '../text-field/text-field.module.css';
 import styles from './combobox.module.css';
 
 export interface ComboboxItem {
@@ -336,7 +336,7 @@ export function Combobox({
           disabled={disabled}
           placeholder={placeholder}
           value={inputValue}
-          className={`${fieldStyles.input} ${styles.input}`}
+          className={`${fieldStyles.control} ${styles.input}`}
           onChange={(event) => {
             setInputValue(event.target.value);
             setQuery(event.target.value);

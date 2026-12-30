@@ -1,0 +1,24 @@
+# Card
+
+A surface that groups related content, with a border or a shadow.
+
+<Example name="card-basic" />
+
+ARIA has no pattern for it, and it adds no role. Choose the element with `as`: `li` for items of a list, `article` for content that makes sense on its own.
+
+```tsx
+<ul>
+  <Card as="li">First</Card>
+  <Card as="li">Second</Card>
+</ul>
+```
+
+## Linking a card
+
+A card is not clickable. A link or button around the whole card would read all its content as one name and could not hold other controls. Put a link in the title, with text that says where it goes, as the example does.
+
+## Props
+
+Other props, including `ref`, go to the rendered element.
+
+<PropsTable of="Card" />

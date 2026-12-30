@@ -4,7 +4,23 @@
     "path": "dist/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "27.2 kB",
+    "limit": "29.2 kB",
+    "gzip": true
+  },
+  {
+    "name": "Alert",
+    "path": "dist/index.js",
+    "import": "{ Alert }",
+    "ignore": ["react", "react-dom"],
+    "limit": "850 B",
+    "gzip": true
+  },
+  {
+    "name": "Badge",
+    "path": "dist/index.js",
+    "import": "{ Badge }",
+    "ignore": ["react", "react-dom"],
+    "limit": "200 B",
     "gzip": true
   },
   {
@@ -20,7 +36,7 @@
     "path": "dist/index.js",
     "import": "{ TextField }",
     "ignore": ["react", "react-dom"],
-    "limit": "500 B",
+    "limit": "530 B",
     "gzip": true
   },
   {
@@ -64,6 +80,14 @@
     "gzip": true
   },
   {
+    "name": "Card",
+    "path": "dist/index.js",
+    "import": "{ Card }",
+    "ignore": ["react", "react-dom"],
+    "limit": "220 B",
+    "gzip": true
+  },
+  {
     "name": "Checkbox",
     "path": "dist/index.js",
     "import": "{ Checkbox }",
@@ -96,6 +120,14 @@
     "gzip": true
   },
   {
+    "name": "Progress",
+    "path": "dist/index.js",
+    "import": "{ Progress }",
+    "ignore": ["react", "react-dom"],
+    "limit": "330 B",
+    "gzip": true
+  },
+  {
     "name": "RadioGroup",
     "path": "dist/index.js",
     "import": "{ RadioGroup, Radio }",
@@ -109,6 +141,22 @@
     "import": "{ Select }",
     "ignore": ["react", "react-dom"],
     "limit": "10.6 kB",
+    "gzip": true
+  },
+  {
+    "name": "Skeleton",
+    "path": "dist/index.js",
+    "import": "{ Skeleton }",
+    "ignore": ["react", "react-dom"],
+    "limit": "290 B",
+    "gzip": true
+  },
+  {
+    "name": "Slider",
+    "path": "dist/index.js",
+    "import": "{ Slider }",
+    "ignore": ["react", "react-dom"],
+    "limit": "1.18 kB",
     "gzip": true
   },
   {
@@ -144,6 +192,14 @@
     "gzip": true
   },
   {
+    "name": "Textarea",
+    "path": "dist/index.js",
+    "import": "{ Textarea }",
+    "ignore": ["react", "react-dom"],
+    "limit": "600 B",
+    "gzip": true
+  },
+  {
     "name": "Toast",
     "path": "dist/index.js",
     "import": "{ ToastProvider, useToast }",
@@ -170,7 +226,7 @@
   {
     "name": "components.css",
     "path": "dist/components.css",
-    "limit": "5.5 kB",
+    "limit": "6.2 kB",
     "gzip": true,
     "rolldown": false
   }

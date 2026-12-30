@@ -1,4 +1,13 @@
-import { Button, Combobox, DatePicker, Text, TextField } from '@gabiliz/forge-react';
+import {
+  Badge,
+  Button,
+  Card,
+  Combobox,
+  DatePicker,
+  Stack,
+  Text,
+  TextField,
+} from '@gabiliz/forge-react';
 import { cssVariables, type ThemeName, type TokenDocument } from '@gabiliz/forge-shared';
 import { type CSSProperties, useMemo } from 'react';
 
@@ -25,20 +34,22 @@ export function Preview({ document, theme }: { document: TokenDocument; theme: T
         <DatePicker label="Date" />
         <div className="row">
           {(['success', 'warning', 'danger'] as const).map((tone) => (
-            <span key={tone} className="badge" data-tone={tone}>
+            <Badge key={tone} tone={tone}>
               {tone}
-            </span>
+            </Badge>
           ))}
         </div>
-        <div className="preview-card">
-          <Text as="p" size="xl" weight="bold">
-            Card title
-          </Text>
-          <Text as="p" tone="muted">
-            Muted text on a surface, with the large shadow.
-          </Text>
-          <code>font.family.mono</code>
-        </div>
+        <Card variant="elevated">
+          <Stack gap={2} align="start">
+            <Text as="p" size="xl" weight="bold">
+              Card title
+            </Text>
+            <Text as="p" tone="muted">
+              Muted text on a surface, with the large shadow.
+            </Text>
+            <code>font.family.mono</code>
+          </Stack>
+        </Card>
       </div>
     </section>
   );

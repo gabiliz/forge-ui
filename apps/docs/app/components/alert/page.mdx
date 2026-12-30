@@ -1,0 +1,27 @@
+# Alert
+
+A message that stays on the page, with an icon and a tone.
+
+<Example name="alert-basic" />
+
+The tone is shown by color and by the shape of the icon. Screen readers get it as a word before the message: "Success", "Warning" or "Error". Translate them with `labels`. A `neutral` alert has none.
+
+## Announcing
+
+Live regions only announce what appears or changes after the page has loaded, so choose by when the message shows up.
+
+| The message | Use | Result |
+| --- | --- | --- |
+| Is there when the page loads | no `announce` | No role; read in its place on the page |
+| Reports the result of an action | `announce="polite"` | `role="status"`, read when the screen reader is idle |
+| Needs attention now | `announce="assertive"` | `role="alert"`, interrupts the screen reader |
+
+`announce="assertive"` follows the [APG alert pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alert/). Screen readers miss some status messages that are added to the page together with their region. For those, keep one element on the page and change its content, as the example does.
+
+An alert does not move the focus. If the person must answer before going on, use a [Dialog](/components/dialog).
+
+## Props
+
+Other props go to the `<div>` element.
+
+<PropsTable of="Alert" />

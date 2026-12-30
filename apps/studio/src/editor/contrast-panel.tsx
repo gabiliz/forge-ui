@@ -1,3 +1,4 @@
+import { Alert } from '@gabiliz/forge-react/alert';
 import type { ContrastResult, ThemeName } from '@gabiliz/forge-shared';
 
 /** Rounds down, so 4.499 never reads as a passing 4.5. */
@@ -12,13 +13,13 @@ export function ContrastPanel({ results, theme }: { results: ContrastResult[]; t
   return (
     <section aria-labelledby="contrast-title">
       <h2 id="contrast-title">Contrast</h2>
-      <p role="status" className="notice" data-tone={failing.length > 0 ? 'danger' : 'success'}>
+      <Alert tone={failing.length > 0 ? 'danger' : 'success'} announce="polite">
         {failing.length === 0
           ? `All ${results.length} pairs pass in every theme.`
           : `${failing.length} of ${results.length} pairs fail. Fix them to save.`}
         {elsewhere.length > 0 &&
           ` Failing in other themes: ${[...new Set(elsewhere.map((r) => r.theme))].join(', ')}.`}
-      </p>
+      </Alert>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions must be focusable (WCAG 2.1.1). */}
       <section className="table-scroll" aria-label="Contrast pairs" tabIndex={0}>
         <table>

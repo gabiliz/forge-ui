@@ -38,6 +38,14 @@
       "types": "./dist/components/accordion/accordion.d.ts",
       "default": "./dist/components/accordion/accordion.js"
     },
+    "./alert": {
+      "types": "./dist/components/alert/alert.d.ts",
+      "default": "./dist/components/alert/alert.js"
+    },
+    "./badge": {
+      "types": "./dist/components/badge/badge.d.ts",
+      "default": "./dist/components/badge/badge.js"
+    },
     "./button": {
       "types": "./dist/components/button/button.d.ts",
       "default": "./dist/components/button/button.js"
@@ -45,6 +53,10 @@
     "./calendar": {
       "types": "./dist/components/calendar/index.d.ts",
       "default": "./dist/components/calendar/index.js"
+    },
+    "./card": {
+      "types": "./dist/components/card/card.d.ts",
+      "default": "./dist/components/card/card.js"
     },
     "./checkbox": {
       "types": "./dist/components/checkbox/checkbox.d.ts",
@@ -74,6 +86,10 @@
       "types": "./dist/components/popover/popover.d.ts",
       "default": "./dist/components/popover/popover.js"
     },
+    "./progress": {
+      "types": "./dist/components/progress/progress.d.ts",
+      "default": "./dist/components/progress/progress.js"
+    },
     "./radio-group": {
       "types": "./dist/components/radio-group/radio-group.d.ts",
       "default": "./dist/components/radio-group/radio-group.js"
@@ -81,6 +97,14 @@
     "./select": {
       "types": "./dist/components/select/select.d.ts",
       "default": "./dist/components/select/select.js"
+    },
+    "./skeleton": {
+      "types": "./dist/components/skeleton/skeleton.d.ts",
+      "default": "./dist/components/skeleton/skeleton.js"
+    },
+    "./slider": {
+      "types": "./dist/components/slider/slider.d.ts",
+      "default": "./dist/components/slider/slider.js"
     },
     "./switch": {
       "types": "./dist/components/switch/switch.d.ts",
@@ -97,6 +121,10 @@
     "./text-field": {
       "types": "./dist/components/text-field/text-field.d.ts",
       "default": "./dist/components/text-field/text-field.js"
+    },
+    "./textarea": {
+      "types": "./dist/components/textarea/textarea.d.ts",
+      "default": "./dist/components/textarea/textarea.js"
     },
     "./toast": {
       "types": "./dist/components/toast/toast.d.ts",

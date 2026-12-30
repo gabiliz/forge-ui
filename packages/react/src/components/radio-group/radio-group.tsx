@@ -2,8 +2,8 @@
 
 import { useControllableState } from '@gabiliz/forge-hooks';
 import { createContext, type ReactNode, useContext, useId } from 'react';
+import fieldStyles from '../../primitives/field.module.css';
 import { ChoiceField, type ChoiceFieldProps } from '../checkbox/choice-field.js';
-import fieldStyles from '../text-field/text-field.module.css';
 import styles from './radio-group.module.css';
 
 interface RadioGroupContextValue {

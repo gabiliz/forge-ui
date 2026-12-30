@@ -2,6 +2,7 @@
 
 import { useControllableState, useFocusTrap, useOutsidePointerDown } from '@gabiliz/forge-hooks';
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
+import fieldStyles from '../../primitives/field.module.css';
 import { useLeaving } from '../../primitives/presence.js';
 import { RequiredInput } from '../../primitives/required-input.js';
 import { useAnchoredPosition } from '../../primitives/use-anchored-position.js';
@@ -20,7 +21,6 @@ import {
   formatRange,
   toISODate,
 } from '../calendar/date-utils.js';
-import fieldStyles from '../text-field/text-field.module.css';
 import styles from './date-picker.module.css';
 
 export interface DatePickerLabels extends CalendarLabels {
@@ -132,7 +132,7 @@ function PickerField({
           aria-expanded={open}
           aria-invalid={error ? true : undefined}
           disabled={disabled}
-          className={`${fieldStyles.input} ${styles.trigger}`}
+          className={`${fieldStyles.control} ${styles.trigger}`}
           onClick={(event) => {
             // Safari does not focus a button on click, and focus has to come back here.
             event.currentTarget.focus();

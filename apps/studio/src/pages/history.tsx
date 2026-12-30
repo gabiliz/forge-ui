@@ -1,3 +1,5 @@
+import { Stack } from '@gabiliz/forge-react';
+import { Card } from '@gabiliz/forge-react/card';
 import type { TokenChange, VersionSummary } from '@gabiliz/forge-shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router';
@@ -25,22 +27,24 @@ export function HistoryPage() {
       <h2>Versions</h2>
       <ol className="cards" reversed>
         {versions.data.map((version) => (
-          <li key={version.id} className="card">
-            <div>
-              <strong>
-                {version.number}. {version.message}
-              </strong>
-              <div className="muted">
-                {version.createdBy}, {formatDate(version.createdAt)}
+          <Card as="li" key={version.id}>
+            <Stack direction="row" gap={3} align="center" justify="between" wrap>
+              <div>
+                <strong>
+                  {version.number}. {version.message}
+                </strong>
+                <div className="muted">
+                  {version.createdBy}, {formatDate(version.createdAt)}
+                </div>
               </div>
-            </div>
-            <VersionRelease
-              version={version}
-              onReleased={() =>
-                queryClient.invalidateQueries({ queryKey: queries.versions(id).queryKey })
-              }
-            />
-          </li>
+              <VersionRelease
+                version={version}
+                onReleased={() =>
+                  queryClient.invalidateQueries({ queryKey: queries.versions(id).queryKey })
+                }
+              />
+            </Stack>
+          </Card>
         ))}
       </ol>
       <h2>Compare</h2>

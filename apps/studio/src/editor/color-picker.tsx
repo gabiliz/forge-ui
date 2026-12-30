@@ -1,5 +1,6 @@
 import { Button } from '@gabiliz/forge-react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@gabiliz/forge-react/popover';
+import { Slider } from '@gabiliz/forge-react/slider';
 import { TextField } from '@gabiliz/forge-react/text-field';
 import { parseColor, type Rgba, toHex } from '@gabiliz/forge-shared';
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from 'react';
@@ -138,29 +139,21 @@ function Picker({ value, onChange, alpha, suggestions }: PickerProps) {
           }}
         />
       </div>
-      <label className="picker-slider">
-        Hue
-        <input
-          type="range"
-          className="picker-hue"
-          min={0}
-          max={359}
-          value={Math.round(h) % 360}
-          onChange={(event) => pick({ h: Number(event.target.value) })}
-        />
-      </label>
+      <Slider
+        label="Hue"
+        className="picker-hue"
+        max={359}
+        value={Math.round(h) % 360}
+        formatValue={(hue) => `${hue}°`}
+        onValueChange={(hue) => pick({ h: hue })}
+      />
       {alpha && (
-        <label className="picker-slider">
-          Opacity
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={percent(a)}
-            aria-valuetext={`${percent(a)}%`}
-            onChange={(event) => pick({ a: Number(event.target.value) / 100 })}
-          />
-        </label>
+        <Slider
+          label="Opacity"
+          value={percent(a)}
+          formatValue={(opacity) => `${opacity}%`}
+          onValueChange={(opacity) => pick({ a: opacity / 100 })}
+        />
       )}
       {suggestions && (
         <fieldset className="swatches">

@@ -1,0 +1,81 @@
+@layer forge.components {
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--forge-space-2);
+    padding: var(--forge-space-3);
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-md);
+    background-color: var(--forge-color-bg-subtle);
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+  }
+
+  /* Each pair is checked for contrast, so all the text takes the tone color. */
+  .alert[data-tone="success"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-success-bg);
+    color: var(--forge-color-success-fg);
+  }
+
+  .alert[data-tone="warning"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-warning-bg);
+    color: var(--forge-color-warning-fg);
+  }
+
+  .alert[data-tone="danger"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-danger-bg);
+    color: var(--forge-color-danger-fg);
+  }
+
+  .alert a {
+    color: inherit;
+  }
+
+  .icon {
+    flex: none;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    /* Centers the icon on the first line of text. */
+    margin-block-start: calc((1lh - 1.25em) / 2);
+  }
+
+  .content {
+    /* Keeps the visually hidden label inside, so it does not scroll the page. */
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-weight: var(--forge-font-weight-semibold);
+  }
+
+  .title > * {
+    margin: 0;
+    font: inherit;
+  }
+
+  .body > * {
+    margin-block: 0;
+  }
+
+  .body > * + * {
+    margin-block-start: var(--forge-space-1);
+  }
+
+  .body ul,
+  .body ol {
+    padding-inline-start: var(--forge-space-5);
+  }
+
+  .action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--forge-space-2);
+    margin-block-start: var(--forge-space-2);
+  }
+}

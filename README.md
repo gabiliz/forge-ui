@@ -59,28 +59,35 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 
 | Import           |     Size |  Budget |
 | ---------------- | -------: | ------: |
+| `Badge`          |    144 B |   200 B |
+| `Card`           |    166 B |   220 B |
 | `Stack`          |    208 B |   250 B |
-| `TextField`      |    423 B |   500 B |
-| `Switch`         |    541 B |   600 B |
+| `Skeleton`       |    236 B |   290 B |
+| `Progress`       |    271 B |   330 B |
+| `TextField`      |    484 B |   530 B |
+| `Switch`         |    545 B |   600 B |
+| `Textarea`       |    578 B |   600 B |
 | `Button`         |    621 B |   650 B |
 | `ThemeProvider`  |    630 B |   700 B |
-| `Checkbox`       |    714 B |   800 B |
+| `Checkbox`       |    716 B |   800 B |
+| `Alert`          |    763 B |   850 B |
 | `Accordion`      |    854 B |   950 B |
 | `Pagination`     |    938 B |  1.1 kB |
+| `Slider`         |  1.12 kB | 1.18 kB |
 | `Tabs`           |  1.13 kB |  1.3 kB |
-| `RadioGroup`     |  1.14 kB |  1.3 kB |
+| `RadioGroup`     |  1.15 kB |  1.3 kB |
 | `Table`          |  1.88 kB |  2.1 kB |
 | `Toast`          |  2.45 kB |  2.5 kB |
-| `Calendar`       |  3.18 kB |  3.3 kB |
+| `Calendar`       |  3.19 kB |  3.3 kB |
 | `Dialog`         |   3.5 kB |  3.6 kB |
 | `Tooltip`        |  9.04 kB |  9.1 kB |
-| `Select`         | 10.04 kB | 10.6 kB |
+| `Select`         | 10.03 kB | 10.6 kB |
 | `Popover`        | 10.46 kB | 10.5 kB |
 | `Combobox`       | 10.51 kB | 11.2 kB |
 | `DropdownMenu`   | 10.64 kB | 11.3 kB |
 | `DatePicker`     | 13.02 kB | 13.1 kB |
-| Everything       | 27.17 kB | 27.2 kB |
-| Component styles |  4.83 kB |  5.5 kB |
+| Everything       | 28.73 kB | 29.2 kB |
+| Component styles |  6.08 kB |  6.2 kB |
 
 ## Development
 
@@ -124,7 +131,7 @@ pnpm size        # Bundle budgets
 ## Accessibility
 
 - Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open popups, such as Dialog, Select and DropdownMenu. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
-- Every story is checked with axe in the three themes, with 0 violations. The same run compares 258 snapshots, one per story and theme.
+- Every story is checked with axe in the three themes, with 0 violations. The same run compares 354 snapshots, one per story and theme.
 - Lighthouse gives the docs 100 in accessibility, best practices, SEO and performance (median of 3 runs on 4 pages, with a simulated phone and slow 4G). CI fails below 100, or below 90 in performance.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 

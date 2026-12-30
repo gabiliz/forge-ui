@@ -1,0 +1,33 @@
+@layer forge.components {
+  .badge {
+    display: inline-block;
+    padding-block: var(--forge-space-1);
+    padding-inline: var(--forge-space-3);
+    /* The shape stays visible where the background is the same as the page, or is removed. */
+    border: 1px solid var(--forge-color-border-default);
+    border-radius: var(--forge-radius-full);
+    background-color: var(--forge-color-bg-subtle);
+    color: var(--forge-color-fg-default);
+    font-size: var(--forge-font-size-sm);
+    line-height: var(--forge-font-line-height-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .badge[data-tone="success"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-success-bg);
+    color: var(--forge-color-success-fg);
+  }
+
+  .badge[data-tone="warning"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-warning-bg);
+    color: var(--forge-color-warning-fg);
+  }
+
+  .badge[data-tone="danger"] {
+    border-color: currentColor;
+    background-color: var(--forge-color-danger-bg);
+    color: var(--forge-color-danger-fg);
+  }
+}

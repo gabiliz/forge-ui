@@ -1,0 +1,57 @@
+# LineChart
+
+Shows how values change over time, along numbers or through ordered categories.
+
+> **Not on npm yet.** This component is in `@gabiliz/forge-charts`, a separate package that is not published. You cannot install it today. The examples run the code in the repository.
+
+<Example name="line-chart-basic" />
+
+Use it for trends. To compare separate categories, use a [BarChart](/components/bar-chart). To show a trend next to a number, use a [Sparkline](/components/sparkline).
+
+## Data
+
+All series share one list of rows, as in [Table](/components/table). `x` places a row, and each series reads its own value from it.
+
+- `x` picks the scale by what it returns: `Date` for time, a number for a linear scale, a string for categories.
+- Dates use UTC unless you set `timeZone`, so `new Date('2027-01-31')` is January 31 everywhere.
+- `yLabel` is a good place for the unit. Screen readers say it with the plot and the table, and not on every point.
+- Names that are too long for the axis are cut. The tooltip and the table have them whole.
+- `null` leaves a gap in the line. The table and screen readers say "No data".
+- The y axis does not have to start at zero. Set `yMin={0}` if it should.
+- Keep `data`, `x` and `series` outside the component, or memoize them, so the chart is not calculated again on every render.
+
+## Accessibility
+
+There is no APG pattern for charts. The plot is one tab stop with `role="application"`, and the arrow keys move the focus between points, as in the [APG grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/). The reasons are in [ADR 0010](https://github.com/gabiliz/forge-ui/blob/main/docs/adr/0010-charts.md).
+
+- Each point has a name, such as "Feb 1, 2027, Online, $45,800, 2 of 6".
+- A button under the chart opens the same values as a table. On a phone with a screen reader, this is the way to read them all.
+- Each series has its own marker as well as its own color. In forced colors it also has its own dash.
+
+It has not been tested by hand with a screen reader yet.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Tab | Enters and leaves the plot |
+| Arrow Left, Arrow Right | Previous or next point, in the direction of the arrow |
+| Arrow Up, Arrow Down | Changes the series |
+| Home, End | The first and last points |
+| Page Up, Page Down | Moves by a tenth of the points |
+| Escape | Hides the tooltip and keeps the focus |
+
+## Series
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Stable and unique. `activePoint` uses it |
+| `label` | `string` | Shown in the legend, the tooltip and the table |
+| `y` | `(row) => number \| null \| undefined` | The value of a row. Without one, there is a gap |
+| `color` | `1` to `6` | Defaults to the position in the list. Set it when people can filter series, so the others keep their color |
+
+After six series the colors repeat, with dashed lines and hollow markers. Group the smallest ones instead.
+
+## Props
+
+<PropsTable of="LineChart" />

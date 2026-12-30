@@ -1,0 +1,25 @@
+{
+  "color": {
+    "series": {
+      "$type": "color",
+      "1": {
+        "$value": "{color.data.blue.700}"
+      },
+      "2": {
+        "$value": "{color.data.orange.700}"
+      },
+      "3": {
+        "$value": "{color.data.teal.700}"
+      },
+      "4": {
+        "$value": "{color.data.magenta.700}"
+      },
+      "5": {
+        "$value": "{color.data.gold.700}"
+      },
+      "6": {
+        "$value": "{color.data.violet.700}"
+      }
+    }
+  }
+}

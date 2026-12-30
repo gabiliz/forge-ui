@@ -1,4 +1,5 @@
 import '@gabiliz/forge-react/styles.css';
+import '@gabiliz/forge-charts/styles.css';
 import './globals.css';
 import { getThemeScript, ThemeProvider } from '@gabiliz/forge-react/theme';
 import type { Metadata } from 'next';

@@ -26,9 +26,13 @@ const keys = (tree: unknown, prefix = ''): string[] =>
     return value && typeof value === 'object' && '$value' in value ? [path] : keys(value, path);
   });
 
-const motionNames = keys(
-  JSON.parse(readFileSync(join(root, 'src/core/motion.json'), 'utf8')) as TokenTree,
-).map((path) => `--forge-${path.replaceAll('.', '-')}`);
+/** CSS variables of files the Token Studio does not edit: motion (ADR 0009) and series colors (ADR 0010). */
+const namesIn = (...files: string[]) =>
+  files.flatMap((file) =>
+    keys(JSON.parse(readFileSync(join(root, 'src', file), 'utf8')) as TokenTree).map(
+      (path) => `--forge-${path.replaceAll('.', '-')}`,
+    ),
+  );
 
 it('every value is valid', () => {
   expect(checkDocument(document)).toEqual([]);
@@ -53,14 +57,20 @@ describe('Token Studio preview', () => {
 
   it.each(THEME_NAMES)('uses the same CSS values as the build (%s)', (theme) => {
     const core = parse('core.css');
-    // The Studio does not edit motion (ADR 0009). Remove exactly the tokens of that file, so any
-    // other variable the Studio does not know still fails here.
-    for (const name of motionNames) {
-      expect(core).toHaveProperty([name]);
-      delete core[name];
+    const themed = parse(`themes/${theme}.css`);
+    // Remove exactly the tokens of the files the Studio does not edit, so any other variable it does
+    // not know still fails here.
+    for (const [built, names] of [
+      [core, namesIn('core/motion.json', 'core/data-color.json')],
+      [themed, namesIn(`themes/series/${theme}.json`)],
+    ] as const) {
+      for (const name of names) {
+        expect(built).toHaveProperty([name]);
+        delete built[name];
+      }
     }
     const semantic = Object.fromEntries(
-      Object.entries(parse(`themes/${theme}.css`)).map(([name, value]) => [
+      Object.entries(themed).map(([name, value]) => [
         name,
         value.replace(/^var\((.+)\)$/, (_, reference: string) => core[reference] ?? ''),
       ]),

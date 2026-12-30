@@ -47,6 +47,14 @@ const sections = [
       ['/components/tooltip', 'Tooltip'],
     ],
   },
+  {
+    title: 'Charts',
+    links: [
+      ['/components/bar-chart', 'BarChart'],
+      ['/components/line-chart', 'LineChart'],
+      ['/components/sparkline', 'Sparkline'],
+    ],
+  },
 ] as const;
 
 export function Nav() {

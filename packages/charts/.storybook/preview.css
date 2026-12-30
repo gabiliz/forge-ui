@@ -1,0 +1,7 @@
+/* The base styles an app gets from `@gabiliz/forge-react/styles.css`. */
+:root {
+  background-color: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+  font-family: var(--forge-font-family-sans);
+  line-height: var(--forge-font-line-height-normal);
+}

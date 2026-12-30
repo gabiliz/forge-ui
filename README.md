@@ -26,6 +26,7 @@ It needs React 19. The packages are at 0.x, so a minor version can still change 
 | [`@gabiliz/forge-tokens`](packages/tokens) | DTCG design tokens compiled to CSS variables and TypeScript        |
 | [`@gabiliz/forge-hooks`](packages/hooks)   | Headless hooks: controllable state, focus trap, inert, scroll lock |
 | [`@gabiliz/forge-react`](packages/react)   | React components and the theme runtime                             |
+| [`@gabiliz/forge-charts`](packages/charts) | Line chart, bar chart and sparkline. **Not on npm yet**            |
 
 | App                          | Description                                                         |
 | ---------------------------- | ------------------------------------------------------------------- |
@@ -89,6 +90,16 @@ Minified and gzipped, with every dependency except React. CI fails if an entry g
 | Everything       | 28.73 kB | 29.2 kB |
 | Component styles |  6.08 kB |  6.2 kB |
 
+The charts are a separate package, so an app without them does not pay for them. It is not on npm yet.
+
+| Import from `@gabiliz/forge-charts` |     Size |  Budget |
+| ----------------------------------- | -------: | ------: |
+| `Sparkline`                         |   2.7 kB |  2.8 kB |
+| `LineChart`                         | 20.16 kB | 20.6 kB |
+| `BarChart`                          | 20.65 kB | 21.1 kB |
+| Everything                          | 22.07 kB | 22.5 kB |
+| Chart styles                        |  2.25 kB |  2.3 kB |
+
 ## Development
 
 ```bash
@@ -131,7 +142,7 @@ pnpm size        # Bundle budgets
 ## Accessibility
 
 - Every docs page is checked with axe in the light, dark and high-contrast themes, along with the open popups, such as Dialog, Select and DropdownMenu. The screens and dialogs of Token Studio get the same check. CI fails on any violation.
-- Every story is checked with axe in the three themes, with 0 violations. The same run compares 354 snapshots, one per story and theme.
+- Every story is checked with axe in the three themes, with 0 violations. The same run compares 468 snapshots, one per story and theme.
 - Lighthouse gives the docs 100 in accessibility, best practices, SEO and performance (median of 3 runs on 4 pages, with a simulated phone and slow 4G). CI fails below 100, or below 90 in performance.
 - Not done yet: testing with real screen readers, Safari or Firefox. Automated checks do not replace that.
 
@@ -145,6 +156,8 @@ pnpm size        # Bundle budgets
 - [0006: Token Studio architecture](docs/adr/0006-token-studio.md)
 - [0007: Visual and accessibility tests on the stories](docs/adr/0007-visual-and-accessibility-tests.md)
 - [0008: Brand color and themes per project](docs/adr/0008-brand-color.md)
+- [0009: Motion tokens](docs/adr/0009-motion-tokens.md)
+- [0010: Charts](docs/adr/0010-charts.md)
 
 ## Roadmap
 

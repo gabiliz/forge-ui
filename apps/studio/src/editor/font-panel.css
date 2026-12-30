@@ -1,0 +1,218 @@
+.font-panel,
+.font-section,
+.font-current,
+.font-pending {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.font-panel {
+  gap: var(--forge-space-5);
+}
+
+.font-panel h3 {
+  display: inline;
+  margin: 0;
+  font-size: var(--forge-font-size-sm);
+}
+
+.font-notices {
+  display: grid;
+  gap: var(--forge-space-3);
+}
+
+.font-notices:empty {
+  display: none;
+}
+
+.font-disclosure {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--forge-color-border-default);
+}
+
+.font-disclosure > summary {
+  padding-block: var(--forge-space-3);
+  cursor: pointer;
+}
+
+.font-disclosure > summary:focus-visible {
+  outline: 2px solid var(--forge-color-border-focus);
+  /* Inside, so a container that clips does not cut it. */
+  outline-offset: -2px;
+}
+
+.font-card > [data-tone] {
+  margin: 0 var(--forge-space-2) var(--forge-space-2);
+}
+
+.font-section {
+  justify-items: start;
+}
+
+.font-section > * {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.font-section > button {
+  inline-size: auto;
+}
+
+.font-current {
+  gap: var(--forge-space-2);
+  justify-items: start;
+}
+
+.font-specimen {
+  max-inline-size: 100%;
+  font-size: var(--forge-font-size-xl);
+  overflow-wrap: anywhere;
+}
+
+/* An empty live region stays in the page, but takes no room. */
+.font-status:empty {
+  position: absolute;
+}
+
+.font-status,
+.font-note {
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+}
+
+.font-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.font-list legend,
+.font-choices legend {
+  padding: 0;
+  padding-block-end: var(--forge-space-2);
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.font-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-md);
+}
+
+.font-card label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--forge-space-2);
+  padding: var(--forge-space-3);
+  cursor: pointer;
+}
+
+.font-card input {
+  margin: 0;
+  accent-color: var(--forge-color-accent-fg);
+}
+
+.font-name {
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.font-sample,
+.font-card .font-note {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.font-sample {
+  font-size: var(--forge-font-size-md);
+}
+
+.font-card:has(:checked) {
+  border-color: var(--forge-color-accent-fg);
+  box-shadow: inset 0 0 0 1px var(--forge-color-accent-fg);
+}
+
+.font-card .font-actions {
+  padding: 0 var(--forge-space-2) var(--forge-space-2);
+}
+
+.font-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+}
+
+.font-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.font-drop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-2);
+  padding: var(--forge-space-4);
+  border: 2px dashed var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-md);
+}
+
+.font-drop[data-over] {
+  border-style: solid;
+  border-color: var(--forge-color-accent-fg);
+  background: var(--forge-color-bg-subtle);
+}
+
+.font-drop label {
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.font-drop input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  font-size: var(--forge-font-size-sm);
+}
+
+.font-drop input::file-selector-button {
+  min-block-size: 2.25rem;
+  margin-inline-end: var(--forge-space-3);
+  padding-inline: var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.font-pending {
+  padding: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+}
+
+@media (forced-colors: active) {
+  /* The checked radio already shows it. The thicker border keeps the card easy to find. */
+  .font-card:has(:checked) {
+    border: 3px solid Highlight;
+    box-shadow: none;
+  }
+}

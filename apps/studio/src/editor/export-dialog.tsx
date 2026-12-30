@@ -1,3 +1,4 @@
+import { Alert } from '@gabiliz/forge-react/alert';
 import { Button } from '@gabiliz/forge-react/button';
 import {
   Dialog,
@@ -7,107 +8,296 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@gabiliz/forge-react/dialog';
-import { activeOption, listTokens, type TokenDocument, themeCss } from '@gabiliz/forge-shared';
-import { useMemo, useState } from 'react';
-import { DEFAULTS, STYLE } from './defaults.ts';
+import { Tab, TabList, TabPanel, Tabs } from '@gabiliz/forge-react/tabs';
+import {
+  type ExportBlocker,
+  type ExportPart,
+  explainContrast,
+  exportProject,
+  type ProjectExport,
+  type TokenDocument,
+} from '@gabiliz/forge-shared';
+import { useMemo, useRef, useState } from 'react';
+import { groupBy } from './contrast-problems.tsx';
+import { DEFAULTS } from './defaults.ts';
+import { useFonts } from './font-store.ts';
+import './export-dialog.css';
 
-const FILE_NAME = 'forge-theme.css';
-const USAGE = `import '@gabiliz/forge-react/styles.css';\nimport './${FILE_NAME}';`;
+const AGENT_FILE = 'forge-ui-setup.md';
 
-/** How to load the chosen font. The stylesheet only names it. Null when there is nothing to load. */
-function fontSetup(tokens: TokenDocument): string | null {
-  const name = activeOption(tokens, STYLE.font)?.name;
-  if (!name || name === 'System') return null;
-  const font = `@fontsource/${name.toLowerCase().replaceAll(' ', '-')}`;
-  const weights = [
-    ...new Set(
-      listTokens(tokens)
-        .filter(({ type }) => type === 'fontWeight')
-        .map(({ value }) => value),
-    ),
-  ];
-  return [
-    `// npm install ${font}`,
-    ...weights.map((weight) => `import '${font}/${weight}.css';`),
-  ].join('\n');
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+type Ready = Extract<ProjectExport, { parts: ExportPart[] }>;
+/** Copies `text`. `name` says which part it is, and `box` holds it, to select if copying is blocked. */
+type Copy = (text: string, name: string, box: HTMLElement | null) => void;
+
+function download(fileName: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** The tokens as a stylesheet for one app. Forge UI itself does not change. */
+/** How a project gets this look. Forge UI itself does not change. */
 export function ExportDialog({
   document: tokens,
-  disabled,
+  onFix,
 }: {
   document: TokenDocument;
-  disabled: boolean;
+  /** Called when the person chooses to fix failing contrast, after the dialog closes. */
+  onFix: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('');
-  const css = useMemo(() => (disabled ? null : themeCss(tokens, DEFAULTS)), [tokens, disabled]);
+  // Also brings back this set's fonts, so the preview has them while the font panel is closed.
+  const { sources } = useFonts(tokens);
 
-  const font = useMemo(() => fontSetup(tokens), [tokens]);
-
-  const copy = async () => {
+  const copy: Copy = async (text, name, box) => {
+    setStatus('');
     try {
-      await navigator.clipboard.writeText(css ?? '');
-      setStatus('Copied.');
+      await navigator.clipboard.writeText(text);
+      setStatus(`Copied: ${name}.`);
     } catch {
-      setStatus('The browser blocked the copy. Select the text or download the file.');
+      if (box) {
+        box.focus();
+        window.getSelection()?.selectAllChildren(box);
+      }
+      setStatus(
+        `The browser blocked the copy of ${name}. Its text is selected: press Ctrl+C, or ⌘C on a Mac.`,
+      );
     }
   };
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([css ?? ''], { type: 'text/css' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = FILE_NAME;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  const fix = () => {
+    setOpen(false);
+    // After the dialog has given the focus back, so that `onFix` can move it.
+    setTimeout(onFix);
   };
 
   return (
-    <Dialog onOpenChange={() => setStatus('')}>
-      <DialogTrigger variant="outline" disabled={disabled}>
-        Use in a project
-      </DialogTrigger>
-      <DialogContent>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setStatus('');
+      }}
+    >
+      <DialogTrigger variant="outline">Use in a project</DialogTrigger>
+      <DialogContent className="export-dialog">
         <DialogTitle>Use in a project</DialogTitle>
         <DialogDescription>
-          This stylesheet gives one project these tokens. Forge UI stays the same for everyone else.
+          Give one project this look. Forge UI stays the same for everyone else.
         </DialogDescription>
-        {css === null ? (
-          <p>These are the default tokens, so a project needs no extra stylesheet.</p>
-        ) : (
-          <>
-            <Code label="Load it after Forge UI's styles" text={USAGE} />
-            {font && <Code label="Load the font" text={font} />}
-            <Code label={FILE_NAME} text={css} />
-          </>
-        )}
-        <p role="status" className="muted">
-          {status}
-        </p>
-        <div className="row end">
-          <DialogClose>Close</DialogClose>
-          {css !== null && (
-            <>
-              <Button variant="outline" onClick={download}>
-                Download
-              </Button>
-              <Button onClick={copy}>Copy CSS</Button>
-            </>
-          )}
-        </div>
+        <ExportBody
+          tokens={tokens}
+          sources={sources}
+          status={status}
+          copy={copy}
+          onFix={fix}
+          // What was copied is on the other tab now.
+          onTab={() => setStatus('')}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
-function Code({ label, text }: { label: string; text: string }) {
+function ExportBody({
+  tokens,
+  sources,
+  status,
+  copy,
+  onFix,
+  onTab,
+}: {
+  onTab: () => void;
+  tokens: TokenDocument;
+  sources: Parameters<typeof exportProject>[2];
+  status: string;
+  copy: Copy;
+  onFix: () => void;
+}) {
+  const result = useMemo(() => exportProject(tokens, DEFAULTS, sources), [tokens, sources]);
+  const blocked = result.state === 'blocked';
   return (
-    <figure className="code">
-      <figcaption>{label}</figcaption>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions must be focusable (WCAG 2.1.1). */}
-      <section tabIndex={0} aria-label={label}>
-        <pre>{text}</pre>
-      </section>
-    </figure>
+    <>
+      {blocked ? (
+        <Blocked reasons={result.reasons} onFix={onFix} />
+      ) : (
+        <Setup result={result} copy={copy} onTab={onTab} />
+      )}
+      <div className="export-footer">
+        <p role="status">{status}</p>
+        <DialogClose>{blocked ? 'Back to the editor' : 'Close'}</DialogClose>
+      </div>
+    </>
+  );
+}
+
+function Blocked({ reasons, onFix }: { reasons: ExportBlocker[]; onFix: () => void }) {
+  const byColor = groupBy(
+    reasons.filter((reason) => reason.kind === 'contrast'),
+    ({ result }) => result.foreground,
+  );
+  const contrast = byColor.length > 0;
+  return (
+    <>
+      <Alert tone="warning" title="This look cannot be used in a project yet">
+        {contrast
+          ? 'Some text or borders are hard to see. Fix them, then come back here.'
+          : 'Some values are not valid. Fix them, then come back here.'}
+      </Alert>
+      <ul className="export-reasons">
+        {byColor.map((failures) => (
+          // The reason depends only on the color in front, so it is said once for all of them.
+          <li key={failures[0].result.foreground}>
+            <strong>{capitalize(explainContrast(failures[0].result).foregroundName)}</strong>
+            <span>{explainContrast(failures[0].result).why}</span>
+            <ul>
+              {failures.map((failure) => (
+                <li key={failure.message}>{failure.message}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+        {reasons.map(
+          (reason) =>
+            reason.kind === 'value' && (
+              <li key={reason.message}>
+                <strong>A value in the token list is not valid.</strong>
+                <span>{reason.message}</span>
+              </li>
+            ),
+        )}
+      </ul>
+      {contrast && (
+        <div className="export-actions">
+          <Button onClick={onFix}>Fix the contrast</Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Setup({ result, copy, onTab }: { result: Ready; copy: Copy; onTab: () => void }) {
+  const ownFont = result.parts.some(({ id, language }) => id === 'font' && language === 'css');
+  const instructions = useRef<HTMLElement>(null);
+  return (
+    <>
+      {result.warnings.length > 0 && (
+        <Alert tone="warning" title="Check this first">
+          {result.warnings.map((warning) => (
+            <p key={warning}>{warning}</p>
+          ))}
+        </Alert>
+      )}
+      {result.state === 'default' && (
+        <Alert title="This is the default look">
+          No theme file is needed. You only install Forge UI and load it.
+        </Alert>
+      )}
+      <Tabs defaultValue="self" onValueChange={onTab}>
+        <TabList aria-label="How to set it up">
+          <Tab value="self">Set it up yourself</Tab>
+          <Tab value="agent">For your AI agent</Tab>
+        </TabList>
+        <TabPanel value="self">
+          <ol className="export-steps">
+            {result.parts.map((part, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: two parts can have the same id, and the list only changes as a whole.
+              <Step key={`${part.id}-${index}`} part={part} copy={copy} />
+            ))}
+          </ol>
+        </TabPanel>
+        <TabPanel value="agent">
+          <div className="export-block">
+            <p>
+              Paste these instructions into a coding agent, such as Claude Code or Cursor, inside
+              your project, and it sets this up for you.
+            </p>
+            {ownFont && (
+              <p>
+                Your font file is not in the text. Put it in the project yourself: the first tab
+                says where.
+              </p>
+            )}
+            <Code ref={instructions} label="Instructions for your agent" wrap>
+              {result.agentInstructions}
+            </Code>
+            <div className="export-actions">
+              <Button
+                onClick={() =>
+                  copy(result.agentInstructions, 'the instructions', instructions.current)
+                }
+              >
+                Copy instructions
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => download(AGENT_FILE, result.agentInstructions, 'text/markdown')}
+              >
+                Download as Markdown
+              </Button>
+            </div>
+          </div>
+        </TabPanel>
+      </Tabs>
+    </>
+  );
+}
+
+function Step({ part, copy }: { part: ExportPart; copy: Copy }) {
+  const box = useRef<HTMLElement>(null);
+  const { title, code, fileName, note } = part;
+  return (
+    <li>
+      <div className="export-block">
+        <h3>{title}</h3>
+        {note && <p className="export-note">{note}</p>}
+        <Code ref={box} label={`Code: ${title}`}>
+          {code}
+        </Code>
+        <div className="export-actions">
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Copy: ${title}`}
+            onClick={() => copy(code, title, box.current)}
+          >
+            Copy
+          </Button>
+          {fileName && (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`Download ${fileName}`}
+              onClick={() => download(fileName, code, 'text/css')}
+            >
+              Download {fileName}
+            </Button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function Code({
+  ref,
+  label,
+  wrap,
+  children,
+}: {
+  ref: React.Ref<HTMLElement>;
+  label: string;
+  wrap?: boolean;
+  children: string;
+}) {
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable regions must be focusable (WCAG 2.1.1).
+    <section ref={ref} tabIndex={0} aria-label={label} className="export-code">
+      <pre data-wrap={wrap || undefined}>{children}</pre>
+    </section>
   );
 }

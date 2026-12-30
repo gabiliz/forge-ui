@@ -156,7 +156,7 @@ export function TokenRow({ token, changed, error, palette, onChange, onReset }: 
   const change = (value: unknown) => onChange(token.id, value);
   const row = useRef<HTMLLIElement>(null);
   return (
-    <li className="token-row" ref={row}>
+    <li className="token-row" ref={row} data-token={token.id}>
       {token.file.startsWith('themes/') ? (
         <PaletteField
           token={token}

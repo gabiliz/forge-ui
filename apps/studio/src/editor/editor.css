@@ -1,0 +1,933 @@
+/* The page to edit a token set. Shared pieces, such as fields and tables, are in studio.css. */
+
+/* A narrow screen shows the controls or the preview. A wide one shows both. */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--forge-space-6);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-5);
+  min-inline-size: 0;
+}
+
+/* Keeps what gets the focus from being under the toolbar. Not `scroll-padding` on the page, which also
+   counts for the toolbar itself: focusing one of its buttons would scroll the page. */
+.editor :is(a, button, input, select, textarea, h2, [tabindex]),
+.preview-pane {
+  scroll-margin-block-start: 4.5rem;
+}
+
+.toolbar {
+  display: contents;
+}
+
+.toolbar-state {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--forge-space-1);
+  margin-inline: calc(-1 * var(--forge-space-4));
+  padding: var(--forge-space-2) var(--forge-space-4);
+  border-block-end: 1px solid var(--forge-color-border-default);
+  background: var(--forge-color-bg-canvas);
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-2);
+}
+
+.icon-button {
+  inline-size: 2.5rem;
+  padding-inline: 0;
+}
+
+.contrast-status {
+  display: flex;
+  align-items: center;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin-inline: var(--forge-space-2) auto;
+  font-size: var(--forge-font-size-sm);
+}
+
+.contrast-status svg {
+  flex: none;
+}
+
+.contrast-status[data-ok="true"] {
+  color: var(--forge-color-success-fg);
+}
+
+.status-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forge-space-2);
+  min-block-size: 2.25rem;
+  padding: var(--forge-space-1) var(--forge-space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-danger-bg);
+  color: var(--forge-color-danger-fg);
+  font: inherit;
+  font-weight: var(--forge-font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+.wide-only {
+  display: none;
+}
+
+.editor[data-showing="controls"] > .preview-pane,
+.editor[data-showing="preview"] > .controls {
+  display: none;
+}
+
+.changed-dot {
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-start: var(--forge-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--forge-radius-full);
+  background: var(--forge-color-accent-fg);
+}
+
+@media (min-width: 64rem) {
+  .toolbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--forge-space-4);
+    margin-inline: calc(-1 * var(--forge-space-6));
+    padding: var(--forge-space-2) var(--forge-space-6);
+    border-block: 1px solid var(--forge-color-border-default);
+    background: var(--forge-color-bg-canvas);
+  }
+
+  .toolbar-state {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .toolbar-actions {
+    flex-wrap: nowrap;
+  }
+
+  .preview-toggle {
+    display: none;
+  }
+
+  .wide-only {
+    display: inline;
+  }
+
+  .editor {
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    gap: var(--forge-space-8);
+  }
+
+  .editor[data-showing] > .preview-pane {
+    position: sticky;
+    inset-block-start: 4.5rem;
+    display: flex;
+    max-block-size: calc(100dvh - 5.5rem);
+  }
+
+  .editor[data-showing] > .controls {
+    display: grid;
+  }
+
+  .preview-scroll {
+    overflow: auto;
+  }
+}
+
+/* Groups of the tabs */
+.editor-tabs > [role="tabpanel"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-8);
+  padding-block-start: var(--forge-space-5);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-3);
+  min-inline-size: 0;
+}
+
+.group h2,
+.preview-tools h2 {
+  font-size: var(--forge-font-size-lg);
+}
+
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-2) var(--forge-space-3);
+  min-block-size: 2rem;
+}
+
+.group-head h3 {
+  margin: 0;
+  font-size: var(--forge-font-size-md);
+}
+
+.group-head > button:last-child {
+  margin-inline-start: auto;
+}
+
+.hint {
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+  line-height: var(--forge-font-line-height-normal);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--forge-color-accent-fg);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Your colors */
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: var(--forge-space-5);
+}
+
+.role {
+  display: grid;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+}
+
+.role .brand-scale > span {
+  block-size: 1rem;
+}
+
+.role-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--forge-space-1);
+  border: 0;
+}
+
+.role-options .swatch-button {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--forge-space-1);
+  min-block-size: 1.75rem;
+  padding-inline: var(--forge-space-2);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--forge-font-size-xs);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--forge-color-fg-default);
+  background: var(--forge-color-fg-default);
+  color: var(--forge-color-bg-canvas);
+}
+
+/* The ways to find a palette: tabs inside a tab, so they look like one control. */
+.ways > [role="tablist"] {
+  gap: var(--forge-space-1);
+  padding: var(--forge-space-1);
+  border: 0;
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-subtle);
+}
+
+.ways > [role="tablist"] > [role="tab"] {
+  flex: 1 0 auto;
+  min-block-size: 2.25rem;
+  padding-inline: var(--forge-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--forge-radius-md);
+  text-align: center;
+}
+
+.ways > [role="tablist"] > [aria-selected="true"] {
+  border-color: var(--forge-color-border-strong);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+}
+
+.ways > [role="tabpanel"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--forge-space-3);
+}
+
+.ways > [role="tabpanel"] > * {
+  min-inline-size: 0;
+}
+
+.ways > [role="tabpanel"] > :is(fieldset, form, .generator) {
+  inline-size: 100%;
+}
+
+/* Choices with a picture */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--forge-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices[data-compact] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--forge-space-1);
+  padding: var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-lg);
+  cursor: pointer;
+}
+
+.choice-picture {
+  display: block;
+  min-inline-size: 0;
+  margin-block-end: var(--forge-space-1);
+}
+
+.choice-name {
+  padding-inline-end: var(--forge-space-5);
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+/* The radio covers the label invisibly, so it keeps its keyboard and screen reader behavior. */
+:is(.choice, .segment) input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border-color: var(--forge-color-accent-fg);
+  box-shadow: inset 0 0 0 1px var(--forge-color-accent-fg);
+}
+
+.choice:has(:checked) .choice-name::after {
+  content: "✓" / "";
+  position: absolute;
+  inset-inline-end: var(--forge-space-3);
+  color: var(--forge-color-accent-fg);
+  font-weight: var(--forge-font-weight-bold);
+}
+
+:is(.choice, .segment):has(:focus-visible) {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Not in forced colors, where it would cover the highlight of a chosen one. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :is(.choice, .segment, .toggle:not([aria-pressed="true"])):hover {
+    background: var(--forge-color-bg-subtle);
+  }
+}
+
+.strip {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+}
+
+.strip > span {
+  flex: 1;
+  block-size: 2.5rem;
+}
+
+/* The main color takes more room, as it will on the page. */
+.strip > [data-main] {
+  flex: 2;
+}
+
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-1);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--forge-space-1);
+  border: 0;
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-subtle);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding-inline: var(--forge-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--forge-radius-md);
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+  white-space: nowrap;
+}
+
+.segment:has(:checked) {
+  border-color: var(--forge-color-border-strong);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+}
+
+/* Generator */
+.generator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-3);
+}
+
+.generated {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--forge-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.generated > li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+}
+
+.generated-color {
+  block-size: 6rem;
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+}
+
+.generated-text {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  font-size: var(--forge-font-size-sm);
+  line-height: var(--forge-font-line-height-tight);
+}
+
+.generated-text strong {
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.generated-text strong::first-letter {
+  text-transform: uppercase;
+}
+
+.generated-role {
+  min-block-size: 1.25em;
+  color: var(--forge-color-accent-fg);
+  font-size: var(--forge-font-size-xs);
+}
+
+@media (max-width: 30rem) {
+  .generated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .generated > li {
+    grid-template-rows: auto;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .generated-color {
+    block-size: 3rem;
+  }
+
+  .generated-role {
+    min-block-size: 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .ways > [role="tablist"] {
+    gap: 0;
+  }
+
+  .ways > [role="tablist"] > [role="tab"] {
+    padding-inline: var(--forge-space-2);
+  }
+}
+
+/* Save dialog */
+.save-changes {
+  display: grid;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+}
+
+.save-changes h3 {
+  margin: 0;
+  font-size: var(--forge-font-size-sm);
+}
+
+.save-changes ul {
+  display: grid;
+  gap: var(--forge-space-1);
+  margin: 0;
+  padding-inline-start: var(--forge-space-5);
+  font-size: var(--forge-font-size-sm);
+}
+
+.save-changes li {
+  overflow-wrap: anywhere;
+}
+
+.save-changes .swatch {
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: var(--forge-space-1);
+  vertical-align: -0.125em;
+}
+
+.save-change-name {
+  font-weight: var(--forge-font-weight-medium);
+}
+
+/* Browsers that cannot grow the field with its text get room for the longest message. */
+@supports not (field-sizing: content) {
+  .save-message textarea {
+    min-block-size: 8.75rem;
+  }
+
+  @media (max-width: 32rem) {
+    .save-message textarea {
+      min-block-size: 16rem;
+    }
+  }
+}
+
+/* Shape */
+.shape {
+  display: grid;
+  place-items: center;
+  block-size: 6rem;
+  overflow: hidden;
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-bg-subtle);
+}
+
+.shape-card,
+.shape-spacing {
+  display: grid;
+  inline-size: 80%;
+  border: 1px solid var(--forge-color-border-strong);
+  background: var(--forge-color-bg-canvas);
+}
+
+.shape-card {
+  gap: 0.5rem;
+  padding: 0.625rem;
+  border-radius: var(--forge-radius-lg);
+}
+
+.shape-spacing {
+  gap: var(--forge-space-2);
+  padding: var(--forge-space-3);
+}
+
+.shape-field {
+  block-size: 1.25rem;
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-md);
+}
+
+.shape-button {
+  block-size: 1.25rem;
+  inline-size: 60%;
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-accent-default);
+}
+
+.shape-spacing .shape-button {
+  block-size: 0.75rem;
+}
+
+.shape-line {
+  block-size: 0.25rem;
+  background: var(--forge-color-border-strong);
+}
+
+.shape-text {
+  display: grid;
+  justify-items: center;
+  line-height: var(--forge-font-line-height-tight);
+}
+
+.shape-text > :first-child {
+  font-size: var(--forge-font-size-2xl);
+  font-weight: var(--forge-font-weight-bold);
+}
+
+.shape-text > :last-child {
+  font-size: var(--forge-font-size-md);
+}
+
+/* Contrast problems */
+.problems {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-3);
+  padding: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-strong);
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-surface);
+}
+
+.problems h2 {
+  font-size: var(--forge-font-size-lg);
+}
+
+.problem-list,
+.fix-changes {
+  display: grid;
+  gap: var(--forge-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problem {
+  display: grid;
+  gap: var(--forge-space-3);
+  padding: var(--forge-space-4);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+  background: var(--forge-color-bg-canvas);
+  font-size: var(--forge-font-size-sm);
+}
+
+.problem strong {
+  font-weight: var(--forge-font-weight-semibold);
+}
+
+.before-after {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--forge-space-3);
+}
+
+.before-after figure {
+  display: grid;
+  gap: var(--forge-space-1);
+  margin: 0;
+}
+
+.before-after figcaption {
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-xs);
+}
+
+.problem-sample {
+  display: grid;
+  place-items: center;
+  min-block-size: 4rem;
+  padding: var(--forge-space-3);
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-md);
+  background: var(--sample-bg);
+  color: var(--sample-fg);
+}
+
+.problem-sample[data-role="accent.fg"] {
+  text-decoration: underline;
+}
+
+.problem-sample[data-role="fg.on-accent"] {
+  background: none;
+}
+
+.problem-sample[data-role="fg.on-accent"] > span {
+  padding: var(--forge-space-2) var(--forge-space-4);
+  border-radius: var(--forge-radius-md);
+  background: var(--sample-bg);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.problem-sample[data-role^="border."] > span {
+  inline-size: 8rem;
+  block-size: 2rem;
+  border: 1px solid var(--sample-fg);
+  border-radius: var(--forge-radius-md);
+}
+
+.problem-sample[data-role="border.focus"] > span {
+  border-color: transparent;
+  outline: 2px solid var(--sample-fg);
+}
+
+/* Advanced */
+.advanced-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-3) var(--forge-space-4);
+}
+
+.advanced-tools > :last-child {
+  flex: 1 1 100%;
+}
+
+/* Preview */
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--forge-space-3);
+  min-inline-size: 0;
+}
+
+.preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forge-space-2) var(--forge-space-3);
+}
+
+.preview-tools h2 {
+  margin-inline-end: auto;
+}
+
+.skip-preview:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.preview-scroll {
+  min-inline-size: 0;
+  border-radius: var(--forge-radius-lg);
+}
+
+.preview-scroll:focus-visible {
+  outline: 2px solid var(--forge-color-border-focus);
+  outline-offset: 2px;
+}
+
+.frames {
+  display: grid;
+  gap: var(--forge-space-3);
+}
+
+.frames figure {
+  display: grid;
+  gap: var(--forge-space-2);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.frames figcaption {
+  font-size: var(--forge-font-size-sm);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+@media (min-width: 64rem) {
+  .frames {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  /* Smaller, so a whole page fits in each column. */
+  .frames .preview {
+    zoom: 0.65;
+  }
+}
+
+/* The variables come from an inline style, so everything here follows the unsaved tokens. */
+.preview {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--forge-color-border-default);
+  border-radius: var(--forge-radius-lg);
+  background: var(--forge-color-bg-canvas);
+  color: var(--forge-color-fg-default);
+  font-family: var(--forge-font-family-sans);
+  font-size: var(--forge-font-size-md);
+  line-height: var(--forge-font-line-height-normal);
+}
+
+.preview :is(h3, h4) {
+  margin: 0;
+  line-height: var(--forge-font-line-height-tight);
+}
+
+/* Badges can break anywhere, and here the names have to give the room instead. */
+.app td {
+  white-space: nowrap;
+}
+
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forge-space-2) var(--forge-space-4);
+  padding: var(--forge-space-3) var(--forge-space-5);
+  border-block-end: 1px solid var(--forge-color-border-default);
+  background: var(--forge-color-bg-surface);
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-space-1);
+}
+
+.app-nav a {
+  padding: var(--forge-space-1) var(--forge-space-3);
+  border-radius: var(--forge-radius-md);
+  color: var(--forge-color-fg-muted);
+  font-size: var(--forge-font-size-sm);
+  text-decoration: none;
+}
+
+.app-nav a[aria-current] {
+  background: var(--forge-color-bg-subtle);
+  color: var(--forge-color-accent-fg);
+  font-weight: var(--forge-font-weight-medium);
+}
+
+.app-nav a:focus-visible {
+  outline: 2px solid var(--forge-color-border-focus);
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forge-space-4);
+  padding: var(--forge-space-5);
+}
+
+.app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forge-space-3);
+}
+
+.app-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--forge-space-4);
+}
+
+/* A phone. The table needs every pixel to show all its values. */
+@container (max-width: 24rem) {
+  .app-bar,
+  .app-body {
+    padding-inline: var(--forge-space-3);
+  }
+
+  .app :is(th, td) {
+    padding-inline: var(--forge-space-2);
+  }
+
+  .app tr > :nth-child(2) {
+    display: none;
+  }
+}
+
+@container (min-width: 42rem) {
+  .app-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@media (forced-colors: active) {
+  /* Here the color is the content, so it stays. */
+  :is(.strip, .generated-color, .problem-sample) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  :is(.choice, .segment):has(:checked),
+  .ways > [role="tablist"] > [aria-selected="true"],
+  .toggle[aria-pressed="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    box-shadow: none;
+    color: HighlightText;
+  }
+
+  /* A pseudo-element does not work inside `:is()`. */
+  .choice:has(:checked) :is(.choice-name, .hint),
+  .choice:has(:checked) .choice-name::after {
+    color: HighlightText;
+  }
+
+  /* These are drawn with backgrounds, which would all become the color of the page. */
+  .choice:not(:has(:checked)) :is(.shape-button, .shape-line) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  :is(.choice, .segment):has(:focus-visible) {
+    outline-color: CanvasText;
+  }
+
+  .changed-dot {
+    border-color: CanvasText;
+  }
+}

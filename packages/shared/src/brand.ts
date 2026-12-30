@@ -62,18 +62,30 @@ export function brandScale(hex: string): { colors: string[]; exact: number } {
   };
 }
 
-/** The brand color in use. Null for sets created before the brand palette existed. */
-export function currentBrand(document: TokenDocument): string | null {
+const brandColors = (document: TokenDocument): string[] => {
   const palette = paletteOf(document);
-  const colors = STEPS.flatMap(({ name }) => palette.get(`color.brand.${name}`) ?? []);
-  if (colors.length < STEPS.length) return null;
+  return STEPS.flatMap(({ name }) => palette.get(`color.brand.${name}`) ?? []);
+};
+
+/** False for sets created before the brand palette existed. */
+export const hasBrandPalette = (document: TokenDocument): boolean =>
+  brandColors(document).length === STEPS.length;
+
+/**
+ * The brand color in use, which is always opaque. Null when the set has no brand palette, and while
+ * the accent is half-typed, see-through or a reference to nothing.
+ */
+export function currentBrand(document: TokenDocument): string | null {
+  if (!hasBrandPalette(document)) return null;
+  const colors = brandColors(document);
   const accent = resolveTheme(document, 'light').get('accent.default') ?? '';
   // The accent can be another step, when the brand color itself does not show on a light page.
   // The brand color is the one that generates this same palette.
+  const isOpaque = (color: string) => parseColor(color)?.a === 1;
   const source = [accent, ...colors].find(
-    (color) => parseColor(color)?.a === 1 && brandScale(color).colors.join() === colors.join(),
+    (color) => isOpaque(color) && brandScale(color).colors.join() === colors.join(),
   );
-  return source ?? accent;
+  return source ?? (isOpaque(accent) ? accent : null);
 }
 
 /**

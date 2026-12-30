@@ -43,10 +43,13 @@ export type TokenSet = z.infer<typeof tokenSetSchema>;
 export const createTokenSetSchema = z.object({ name: z.string().trim().min(1).max(80) });
 export type CreateTokenSet = z.infer<typeof createTokenSetSchema>;
 
+/** Of the message of a version. */
+export const MAX_MESSAGE_LENGTH = 200;
+
 export const saveTokenSetSchema = z.object({
   /** The version the edit started from. Saving fails if a newer one exists. */
   baseVersionId: id,
-  message: z.string().trim().min(1).max(200),
+  message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
   document: tokenDocumentSchema,
 });
 export type SaveTokenSet = z.infer<typeof saveTokenSetSchema>;

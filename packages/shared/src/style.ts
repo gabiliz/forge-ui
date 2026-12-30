@@ -1,4 +1,5 @@
 import { listTokens, type Token, type TokenDocument } from './document.ts';
+import { BUILT_IN_FONTS, SANS_FONT } from './fonts.ts';
 
 /** A named look for one group of tokens: `token id -> value`. */
 export interface StyleOption {
@@ -9,20 +10,6 @@ export interface StyleOption {
 const RADIUS = 'core/dimension.json#radius.';
 const SPACE = 'core/dimension.json#space.';
 const TEXT_SIZE = 'core/typography.json#font.size.';
-export const SANS_FONT = 'core/typography.json#font.family.sans';
-
-const SANS_FALLBACK = ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'];
-
-/** Fonts for the whole interface. All but `System` are open source and on Fontsource. */
-const FONTS: { name: string; families: string[] }[] = [
-  { name: 'Inter', families: ['Inter', ...SANS_FALLBACK] },
-  { name: 'System', families: SANS_FALLBACK },
-  { name: 'DM Sans', families: ['DM Sans', ...SANS_FALLBACK] },
-  { name: 'Manrope', families: ['Manrope', ...SANS_FALLBACK] },
-  { name: 'Nunito', families: ['Nunito', ...SANS_FALLBACK] },
-  { name: 'Space Grotesk', families: ['Space Grotesk', ...SANS_FALLBACK] },
-  { name: 'Source Serif 4', families: ['Source Serif 4', 'Georgia', 'serif'] },
-];
 
 const rem = (value: number) => `${Number(value.toFixed(4))}rem`;
 
@@ -44,7 +31,7 @@ export function styleOptions(defaults: TokenDocument) {
     }));
   return {
     corners: scale(RADIUS, { Square: 0, Subtle: 0.5, Default: 1, Round: 1.75 }),
-    font: FONTS.map(
+    font: BUILT_IN_FONTS.map(
       ({ name, families }): StyleOption => ({
         name,
         values: { [SANS_FONT]: families },

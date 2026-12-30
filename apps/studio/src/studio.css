@@ -274,10 +274,27 @@ body:has(.sign-in) {
   color: var(--forge-color-fg-muted);
 }
 
+/* The browser's own arrow ignores the padding and sticks to the edge, so this draws one. */
+.select-control {
+  position: relative;
+  display: inline-flex;
+}
+
+.select-control svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--forge-space-3);
+  margin-block: auto;
+  color: var(--forge-color-fg-muted);
+  pointer-events: none;
+}
+
 .select select {
+  appearance: none;
   min-block-size: 2rem;
   max-inline-size: 18rem;
-  padding-inline: var(--forge-space-2);
+  padding-inline: var(--forge-space-3) var(--forge-space-8);
+  text-overflow: ellipsis;
   border: 1px solid var(--forge-color-border-strong);
   border-radius: var(--forge-radius-md);
   background: var(--forge-color-bg-canvas);

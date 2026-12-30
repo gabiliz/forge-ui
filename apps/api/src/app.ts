@@ -14,7 +14,6 @@ import {
 } from 'fastify-type-provider-zod';
 import { createAuth, type Deps } from './auth.ts';
 import { HttpError } from './errors.ts';
-import { releaseRoutes } from './releases.ts';
 import { tokenSetRoutes } from './token-sets.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -113,7 +112,6 @@ export async function buildApp(deps: Deps) {
       });
       await api.register(auth.routes);
       await api.register(tokenSetRoutes(deps, auth.requireUser));
-      await api.register(releaseRoutes(deps, auth.requireUser));
     },
     { prefix: '/api' },
   );

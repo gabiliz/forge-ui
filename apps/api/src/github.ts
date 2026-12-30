@@ -1,32 +1,15 @@
-import {
-  type CreateRelease,
-  diffDocuments,
-  hasSameShape,
-  serializeJson,
-  setTokenValue,
-  TOKEN_FILES,
-  type TokenChange,
-  type TokenDocument,
-} from '@gabiliz/forge-shared';
+import { TOKEN_FILES, type TokenDocument } from '@gabiliz/forge-shared';
 import { Octokit } from '@octokit/rest';
 import { z } from 'zod';
 import type { Config } from './config.ts';
 import { HttpError } from './errors.ts';
 
 const TOKENS_DIR = 'packages/tokens/src';
-const PACKAGE = '@gabiliz/forge-tokens';
 
 const tokenResponse = z.union([
   z.object({ access_token: z.string(), expires_in: z.number().optional() }),
   z.object({ error: z.string() }),
 ]);
-
-export interface PullRequestInput extends Pick<CreateRelease, 'bump' | 'summary'> {
-  document: TokenDocument;
-  versionId: string;
-  setName: string;
-  versionNumber: number;
-}
 
 /** Everything the API asks GitHub, always with the signed-in user's own token. */
 export function createGitHub(config: Config) {
@@ -91,121 +74,7 @@ export function createGitHub(config: Config) {
 
     /** The tokens on the base branch right now. */
     readTokens: (accessToken: string) => readDocument(octokit(accessToken), base),
-
-    /**
-     * One commit on a new branch with the changed token files and a changeset, then a pull request.
-     * Running it again for the same version reuses the branch and the pull request.
-     */
-    async openPullRequest(accessToken: string, input: PullRequestInput): Promise<string> {
-      const client = octokit(accessToken);
-      const { data: baseRef } = await client.git.getRef({ owner, repo, ref: `heads/${base}` });
-      const parent = baseRef.object.sha;
-      const current = await readDocument(client, parent);
-
-      if (!hasSameShape(current, input.document))
-        throw new HttpError(
-          409,
-          'tokens_moved',
-          `Tokens were added or removed on ${base} since this set was created. Create a new set to continue.`,
-        );
-      const changes = diffDocuments(current, input.document);
-      if (changes.length === 0)
-        throw new HttpError(409, 'nothing_to_release', `${base} already has these values.`);
-
-      // Only the changed values go in, so the rest of each file stays exactly as it is.
-      const next = changes.reduce(
-        (document, { id, after }) => setTokenValue(document, id, after),
-        current,
-      );
-      const slug = `studio-${input.versionId.slice(0, 8)}`;
-      const files = [...new Set(changes.map((change) => change.file))].map((file) => ({
-        path: `${TOKENS_DIR}/${file}`,
-        content: serializeJson(next[file]),
-      }));
-      files.push({ path: `.changeset/${slug}.md`, content: changeset(input) });
-
-      const { data: parentCommit } = await client.git.getCommit({
-        owner,
-        repo,
-        commit_sha: parent,
-      });
-      const { data: tree } = await client.git.createTree({
-        owner,
-        repo,
-        base_tree: parentCommit.tree.sha,
-        tree: files.map((file) => ({ ...file, mode: '100644' as const, type: 'blob' as const })),
-      });
-      const title = 'feat(tokens): update tokens from token studio';
-      const { data: commit } = await client.git.createCommit({
-        owner,
-        repo,
-        message: title,
-        tree: tree.sha,
-        parents: [parent],
-      });
-
-      const branch = `tokens/${slug}`;
-      try {
-        await client.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
-      } catch (error) {
-        if (statusOf(error) !== 422) throw error;
-        // An earlier attempt created the branch and then failed.
-        await client.git.updateRef({
-          owner,
-          repo,
-          ref: `heads/${branch}`,
-          sha: commit.sha,
-          force: true,
-        });
-      }
-
-      const { data: existing } = await client.pulls.list({
-        owner,
-        repo,
-        head: `${owner}:${branch}`,
-        state: 'open',
-      });
-      if (existing[0]) return existing[0].html_url;
-      const { data: pull } = await client.pulls.create({
-        owner,
-        repo,
-        head: branch,
-        base,
-        title,
-        body: pullRequestBody(input, changes),
-      });
-      return pull.html_url;
-    },
   };
 }
 
 export type GitHub = ReturnType<typeof createGitHub>;
-
-export const statusOf = (error: unknown): number | undefined =>
-  error instanceof Error && 'status' in error && typeof error.status === 'number'
-    ? error.status
-    : undefined;
-
-const changeset = ({ bump, summary }: PullRequestInput) =>
-  `---\n"${PACKAGE}": ${bump}\n---\n\n${summary}\n`;
-
-function pullRequestBody(input: PullRequestInput, changes: TokenChange[]): string {
-  const show = (value: unknown) =>
-    `\`${typeof value === 'string' ? value : JSON.stringify(value)}\``;
-  const rows = changes.map(
-    ({ file, path, before, after }) =>
-      `| \`${path}\` | ${file.split('/')[1]} | ${show(before)} | ${show(after)} |`,
-  );
-  return [
-    input.summary,
-    '',
-    `Opened from Token Studio: **${input.setName.replace(/[*_`<>[\]@#\\]/g, '')}**, version ${input.versionNumber}.`,
-    '',
-    '| Token | File | Before | After |',
-    '| --- | --- | --- | --- |',
-    ...rows,
-    '',
-    'Every checked color pair meets its contrast target.',
-    '',
-  ].join('\n');
-}

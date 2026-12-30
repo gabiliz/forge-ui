@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { serializeJson, setTokenValue, type TokenDocument } from '@gabiliz/forge-shared';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { setTokenValue, type TokenDocument } from '@gabiliz/forge-shared';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestStack } from '../scripts/test-stack.ts';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
@@ -126,7 +124,6 @@ describe('access', () => {
     ['GET', `/api/token-sets/${MISSING}`, undefined],
     ['GET', `/api/token-sets/${MISSING}/versions`, undefined],
     ['GET', `/api/versions/${MISSING}/diff/${MISSING}`, undefined],
-    ['POST', '/api/releases', { tokenVersionId: MISSING, bump: 'patch', summary: 'x' }],
   ] as const)('%s %s needs a session', async (method, url, payload) => {
     const response = await app.inject({
       method,
@@ -151,7 +148,7 @@ describe('access', () => {
     }
   });
 
-  it('hides sets, versions and releases from other users', async () => {
+  it('hides sets and versions from other users', async () => {
     const owner = await signIn();
     const set = await createSet(owner);
     const other = await signIn(grace);
@@ -161,13 +158,8 @@ describe('access', () => {
       other.get(`/api/token-sets/${set.id}/versions`),
       other.get(`/api/versions/${versionId}/diff/${versionId}`),
       saveColor(other, set, '#0000ff'),
-      other.send('POST', '/api/releases', {
-        tokenVersionId: versionId,
-        bump: 'patch',
-        summary: 'x',
-      }),
     ]);
-    expect(responses.map((r) => r.statusCode)).toEqual([404, 404, 404, 404, 404]);
+    expect(responses.map((r) => r.statusCode)).toEqual([404, 404, 404, 404]);
     expect((await other.get('/api/token-sets')).json()).toEqual([]);
   });
 
@@ -185,7 +177,7 @@ describe('versions', () => {
   it('starts from the repository, saves versions and diffs them', async () => {
     const client = await signIn();
     const set = await createSet(client);
-    expect(set.version).toMatchObject({ number: 1, createdBy: ada.name, release: null });
+    expect(set.version).toMatchObject({ number: 1, createdBy: ada.name });
 
     const saved = await saveColor(client, set, '#0b5cad');
     expect(saved.statusCode).toBe(200);
@@ -244,90 +236,6 @@ describe('versions', () => {
   });
 });
 
-describe('releases', () => {
-  let client: Client;
-  let versionId: string;
-  let document: TokenDocument;
-
-  beforeEach(async () => {
-    stack.github.state.canWrite = true;
-    stack.github.state.pulls.length = 0;
-    client = await signIn();
-    const saved = (await saveColor(client, await createSet(client), '#0b5cad')).json();
-    versionId = saved.id;
-    document = saved.document;
-  });
-
-  const release = () =>
-    client.send('POST', '/api/releases', {
-      tokenVersionId: versionId,
-      bump: 'minor',
-      summary: 'Use a calmer accent color.',
-    });
-
-  it('opens one pull request with only the changed file and a changeset', async () => {
-    const response = await release();
-    expect(response.statusCode).toBe(201);
-    const [pull] = stack.github.state.pulls;
-    expect(response.json()).toMatchObject({ status: 'OPENED', prUrl: pull?.html_url });
-    expect(pull?.body).toContain('| `color.brand.600` | color.json | `#2557d6` | `#0b5cad` |');
-
-    const changeset = `.changeset/studio-${versionId.slice(0, 8)}.md`;
-    expect(pull?.files).toEqual({
-      'packages/tokens/src/core/color.json': serializeJson(document['core/color.json']),
-      [changeset]: '---\n"@gabiliz/forge-tokens": minor\n---\n\nUse a calmer accent color.\n',
-    });
-
-    // The stored JSON kept its key order: the file differs from the repository in one line.
-    const original = readFileSync(
-      join(import.meta.dirname, '../../../packages/tokens/src/core/color.json'),
-      'utf8',
-    ).split('\n');
-    const released = pull?.files['packages/tokens/src/core/color.json']?.split('\n') ?? [];
-    expect(released.filter((line, i) => line !== original[i])).toEqual([
-      '        "$value": "#0b5cad"',
-    ]);
-  });
-
-  it('returns the same pull request the second time', async () => {
-    const first = await release();
-    const second = await release();
-    expect(second.statusCode).toBe(200);
-    expect(second.json()).toEqual(first.json());
-    expect(stack.github.state.pulls).toHaveLength(1);
-  });
-
-  it('opens one pull request when asked twice at once', async () => {
-    const both = await Promise.all([release(), release()]);
-    expect(both.filter((r) => r.statusCode === 201)).toHaveLength(1);
-    expect(stack.github.state.pulls).toHaveLength(1);
-  });
-
-  it('can be retried after GitHub fails halfway', async () => {
-    stack.github.state.failNextPull = true;
-    expect((await release()).statusCode).toBe(502);
-    expect((await release()).statusCode).toBe(201);
-    expect(stack.github.state.pulls).toHaveLength(1);
-  });
-
-  it('explains when the account cannot write to the repository', async () => {
-    stack.github.state.canWrite = false;
-    const response = await release();
-    expect(response.statusCode).toBe(403);
-    expect(response.json().error).toBe('no_write_access');
-  });
-
-  it('refuses a version that matches the repository', async () => {
-    const set = await createSet(client);
-    const response = await client.send('POST', '/api/releases', {
-      tokenVersionId: set.version.id,
-      bump: 'patch',
-      summary: 'x',
-    });
-    expect(response.json().error).toBe('nothing_to_release');
-  });
-});
-
 describe('the rest', () => {
   it('describes every route in OpenAPI', async () => {
     const { paths } = (await app.inject({ url: '/api/docs/json' })).json();
@@ -336,7 +244,6 @@ describe('the rest', () => {
       '/api/auth/github/callback',
       '/api/auth/logout',
       '/api/me',
-      '/api/releases',
       '/api/token-sets',
       '/api/token-sets/{id}',
       '/api/token-sets/{id}/versions',

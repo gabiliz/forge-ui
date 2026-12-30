@@ -24,7 +24,6 @@ const MAX_SETS_PER_USER = 20;
 
 const summaryInclude = {
   createdBy: { select: { name: true } },
-  release: { select: { id: true, tokenVersionId: true, status: true, prUrl: true } },
 } as const;
 
 type VersionRow = Prisma.TokenVersionGetPayload<{
@@ -38,14 +37,13 @@ const toSummary = (row: VersionRow): VersionSummary => ({
   message: row.message,
   createdAt: row.createdAt.toISOString(),
   createdBy: row.createdBy.name,
-  release: row.release,
 });
 
-export const documentOf = (row: { json: Prisma.JsonValue }) => row.json as unknown as TokenDocument;
+const documentOf = (row: { json: Prisma.JsonValue }) => row.json as unknown as TokenDocument;
 const toJson = (document: TokenDocument) => document as unknown as Prisma.InputJsonObject;
 
 /** Refuses anything that would fail the tokens package's own tests. */
-export function assertReleasable(document: TokenDocument) {
+function assertValid(document: TokenDocument) {
   const issues = checkDocument(document);
   if (issues.length > 0)
     throw new HttpError(
@@ -219,7 +217,7 @@ export const tokenSetRoutes =
         if (base.id !== baseVersionId) throw stale;
         if (!hasSameShape(documentOf(base), document))
           throw new HttpError(422, 'shape_changed', 'Tokens cannot be added or removed here.');
-        assertReleasable(document);
+        assertValid(document);
         if (diffDocuments(documentOf(base), document).length === 0)
           throw new HttpError(409, 'no_changes', 'There is nothing to save.');
 

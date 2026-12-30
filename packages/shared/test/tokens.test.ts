@@ -12,7 +12,6 @@ import {
   diffDocuments,
   hasSameShape,
   resolveTheme,
-  serializeJson,
   setTokenValue,
   styleOptions,
   type ThemeName,
@@ -36,10 +35,6 @@ describe('the tokens in the repository', () => {
   it('are a valid document', () => {
     expect(tokenDocumentSchema.parse(document)).toEqual(document);
     expect(checkDocument(document)).toEqual([]);
-  });
-
-  it.each(TOKEN_FILES)('%s is serialized exactly as it is on disk', (file) => {
-    expect(serializeJson(document[file])).toBe(read(file));
   });
 });
 

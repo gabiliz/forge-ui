@@ -234,7 +234,7 @@ function Editor({ set }: { set: TokenSet }) {
           <span role="status">{status?.text ?? `Editing version ${set.version.number}.`}</span>{' '}
           {changes.length > 0 && 'Unsaved changes'}
           {status?.saved && changes.length === 0 && (
-            <Link to={`/sets/${set.id}/history`}>Release it</Link>
+            <Link to={`/sets/${set.id}/history`}>See what changed</Link>
           )}
         </p>
       </SetHeader>

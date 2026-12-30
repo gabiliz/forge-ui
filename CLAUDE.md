@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*` on npm), plus a web Token Studio for editing tokens and releasing versions.
+Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*` on npm), plus a web Token Studio for giving a project its own look.
 
 `docs/SPEC.md` has the scope and `docs/STANDARDS.md` the cross-project standards. Both predate the code: where they disagree with the repo or this file (package names, Storybook 8), the repo wins. `docs/adr/` explains the decisions behind most rules below.
 
@@ -41,12 +41,12 @@ Forge UI is an accessible, headless-first React design system (`@gabiliz/forge-*
 - A new public component needs an export in `src/index.ts`, an entry in `vite.config.ts`, an `exports` subpath in `package.json`, a budget in `.size-limit.json`, a docs page and an example.
 - Changes to published packages need a changeset (`pnpm changeset`). Leave publishing to me: the first release is manual and later ones run in GitHub Actions (`docs/RELEASING.md`).
 
-## Token Studio (ADR 0006)
+## Token Studio (ADR 0006, 0012)
 
 - `packages/shared`, `apps/api` and the token scripts run on Node's type stripping: imports end in `.ts`, and enums, namespaces and parameter properties don't work.
 - Token rules go in `packages/shared`, so the Studio, the API and CI agree on what is valid. The API re-checks everything, because the Studio's checks can be bypassed.
 - Someone else's resource answers 404, so the API doesn't reveal that it exists.
-- GitHub calls use the signed-in user's token, which can write to the repository. Keep it out of responses and logs.
+- GitHub calls use the signed-in user's token. The API only reads from the repository. Keep the token out of responses and logs.
 - Don't add a test-only sign-in: it could be left on in production. Extend `apps/api/scripts/fake-github.ts` when the API uses a new GitHub endpoint.
 - After changing `schema.prisma`, add a migration (`pnpm --filter @gabiliz/forge-api exec prisma migrate dev`), because the tests run the real ones.
 - Style the preview through the DOM (`style={…}`). The content security policy blocks inline `<style>` and `<script>`.

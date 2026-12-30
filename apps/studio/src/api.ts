@@ -1,8 +1,6 @@
 import type {
   ApiError,
-  CreateRelease,
   CreateTokenSet,
-  Release,
   SaveTokenSet,
   TokenSet,
   TokenSetSummary,
@@ -49,7 +47,6 @@ export const api = {
   logout: () => request<void>('POST', '/auth/logout'),
   createSet: (body: CreateTokenSet) => request<TokenSet>('POST', '/token-sets', body),
   saveSet: (id: string, body: SaveTokenSet) => request<Version>('PUT', `/token-sets/${id}`, body),
-  release: (body: CreateRelease) => request<Release>('POST', '/releases', body),
 };
 
 export const queries = {

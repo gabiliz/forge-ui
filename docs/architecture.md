@@ -18,7 +18,7 @@ flowchart LR
 
 `tokens`, `hooks` and `react` are published to npm. The rest is private. `charts` is ready to publish, but a new package needs a first manual release ([ADR 0010](adr/0010-charts.md)).
 
-## From an edit to npm
+## From an edit to a project
 
 ```mermaid
 sequenceDiagram
@@ -26,8 +26,7 @@ sequenceDiagram
   participant Studio
   participant API
   participant DB as Postgres
-  participant GitHub
-  participant npm
+  participant Project as Their project
 
   Person->>Studio: Change a token
   Studio->>Studio: Validate, check contrast, update preview
@@ -35,16 +34,12 @@ sequenceDiagram
   Studio->>API: PUT /token-sets/:id
   API->>API: Validate and check contrast again
   API->>DB: Insert a new version
-  Person->>Studio: Release
-  Studio->>API: POST /releases
-  API->>GitHub: Read token files on main
-  API->>GitHub: Branch, commit, pull request (as the user)
-  GitHub-->>Person: CI runs, a person reviews and merges
-  GitHub->>GitHub: Changesets opens the "version packages" PR
-  GitHub->>npm: Merging it publishes the packages
+  Person->>Studio: Use in a project
+  Studio-->>Person: Stylesheet and setup steps
+  Person->>Project: Add them
 ```
 
-The last two steps need the one-time setup in [RELEASING.md](RELEASING.md).
+The default look of Forge UI changes in a normal pull request, and [RELEASING.md](RELEASING.md) explains how it gets to npm ([ADR 0012](adr/0012-studio-does-not-release.md)).
 
 ## Data model
 
@@ -53,7 +48,6 @@ erDiagram
   User ||--o{ Session : has
   User ||--o{ TokenSet : owns
   TokenSet ||--|{ TokenVersion : has
-  TokenVersion ||--o| Release : "released as"
 ```
 
 The reasons behind these choices are in the [ADRs](adr/).

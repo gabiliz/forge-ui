@@ -13,6 +13,5 @@ export * from './export.ts';
 export * from './fonts.ts';
 export * from './palette.ts';
 export type { Parsed } from './parsed.ts';
-export * from './serialize.ts';
 export * from './style.ts';
 export * from './themes.ts';

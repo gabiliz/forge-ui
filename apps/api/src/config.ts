@@ -14,7 +14,7 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, 'Use at least 32 random characters.'),
   GITHUB_CLIENT_ID: z.string().min(1),
   GITHUB_CLIENT_SECRET: z.string().min(1),
-  /** Where releases go, as `owner/name`. */
+  /** Where new token sets start from, as `owner/name`. */
   GITHUB_REPO: z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'Use owner/name.'),
   GITHUB_BASE_BRANCH: z.string().default('main'),
   GITHUB_URL: url.default('https://github.com'),

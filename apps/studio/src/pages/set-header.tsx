@@ -24,7 +24,7 @@ export function SetHeader({
         <NavLink to={`/sets/${id}`} end>
           Edit
         </NavLink>
-        <NavLink to={`/sets/${id}/history`}>History and releases</NavLink>
+        <NavLink to={`/sets/${id}/history`}>History</NavLink>
       </nav>
       <div className="row">{children}</div>
     </div>

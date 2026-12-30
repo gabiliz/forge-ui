@@ -1,6 +1,6 @@
 {
   "name": "@gabiliz/forge-react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Accessible, themeable React components: Combobox, date pickers, Dialog and more.",
   "license": "MIT",
   "keywords": [

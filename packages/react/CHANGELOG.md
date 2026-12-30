@@ -1,5 +1,19 @@
 # @gabiliz/forge-react
 
+## 0.3.0
+
+### Minor Changes
+
+- [#27](https://github.com/gabiliz/forge-ui/pull/27) [`fc1c5ed`](https://github.com/gabiliz/forge-ui/commit/fc1c5edf1963235b407b05a622c423cb6e54986a) Thanks [@gabiliz](https://github.com/gabiliz)! - Add `Slider`, `Progress` and `Skeleton`.
+
+- [#27](https://github.com/gabiliz/forge-ui/pull/27) [`8e2ac66`](https://github.com/gabiliz/forge-ui/commit/8e2ac66793f28445a73ebc80c2251aa1bacf7c89) Thanks [@gabiliz](https://github.com/gabiliz)! - Add `Textarea`, `Alert`, `Badge` and `Card`.
+
+### Patch Changes
+
+- [#27](https://github.com/gabiliz/forge-ui/pull/27) [`e2212a2`](https://github.com/gabiliz/forge-ui/commit/e2212a20bff3e9beedd5da0ab87d800804677173) Thanks [@gabiliz](https://github.com/gabiliz)! - `TextField` keeps the `aria-invalid` it is given when it has no `error`.
+- Updated dependencies [[`6e4f5fa`](https://github.com/gabiliz/forge-ui/commit/6e4f5fa78ca93e3a448e875a6de47205c81fe742)]:
+  - @gabiliz/forge-tokens@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes
